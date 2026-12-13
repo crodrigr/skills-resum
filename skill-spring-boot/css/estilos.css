@@ -151,3 +151,8 @@ pre .a { color: #e0af68; }
 .consola .j-clave { color: #7dcfff; }
 .consola .j-texto { color: #9ece6a; }
 .consola .j-valor { color: #ff9e64; }
+#secuencia .uml { --escala: 1; max-height: none; }
+/* Los pasos del diagrama de secuencia, en letra pequeña */
+.figura-extra { font-size: .82rem; line-height: 1.4; }
+.figura-extra .rotulo { margin-top: .6rem; font-size: inherit; }
+.figura-extra .puntos li { margin-bottom: .2rem; }

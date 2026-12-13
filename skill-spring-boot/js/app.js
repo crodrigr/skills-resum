@@ -54,7 +54,7 @@
   };
   const consolaHtml = salida => formatear(salida).split("\n").map(pintarLinea).join("\n");
 
-  const figura = svg => svg ? `
+  const figura = (svg, extra = "") => svg ? `
     <div class="figura" data-zoom="1">
       <div class="figura-barra">
         <span class="rotulo">📐 Diagrama</span>
@@ -67,6 +67,7 @@
         </span>
       </div>
       <div class="uml" hidden style="--ancho:${svg.match(/width="(\d+)"/)[1]}">${svg}</div>
+      ${extra && `<div class="figura-extra" hidden>${extra}</div>`}
     </div>` : "";
 
   function accionDiagrama(boton) {
@@ -74,6 +75,7 @@
     const lienzo = fig.querySelector(".uml");
     if (boton.hasAttribute("data-ver")) {
       lienzo.hidden = !lienzo.hidden;
+      fig.querySelector(".figura-extra")?.toggleAttribute("hidden", lienzo.hidden);
       fig.querySelector(".zoom").hidden = lienzo.hidden;
       boton.textContent = lienzo.hidden ? "👁️ Mostrar" : "🙈 Ocultar";
       boton.setAttribute("aria-expanded", !lienzo.hidden);
@@ -240,6 +242,11 @@
         <p class="frase">${texto(u.frase)}</p>
         <div class="analogia">💡 <b>Para explicarlo:</b> ${texto(u.analogia)}<br><button type="button" class="mas" data-mas="" aria-haspopup="dialog">📖 Ver más</button></div>
       </section>
+      ${u.secuencia ? `<section class="bloque" id="secuencia">
+        <h2>🔄 Cómo funciona: autenticación y autorización</h2>
+        <p><b>Autenticar</b> es saber quién eres; <b>autorizar</b>, decidir si puedes. Sigue los números del diagrama de arriba abajo.</p>
+        ${figura(u.secuencia.svg, `<p class="rotulo">📝 Los pasos en palabras</p><ol class="puntos">${u.secuencia.pasos.map(p => `<li>${texto(p).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")}</li>`).join("")}</ol>`)}
+      </section>` : ""}
       <section class="bloque">
         <h2>🧠 Mapa mental</h2>
         <div class="mapa">${u.svg}</div>

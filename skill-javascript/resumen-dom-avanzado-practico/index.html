@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>El DOM avanzado en 17 ejemplos prácticos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <div class="barra">
+      <strong>🧰 Herramientas:</strong>
+      <button type="button" id="btn-todos">▶ Ejecutar todos</button>
+      <button type="button" id="btn-reiniciar-todos">↺ Reiniciar todos</button>
+      <button type="button" id="btn-abrir">📂 Mostrar todos los ejemplos</button>
+      <button type="button" id="btn-cerrar">📁 Ocultar todos los ejemplos</button>
+    </div>
+
+    <div class="contenedor">
+      <h1>🏗️ El DOM avanzado en 17 ejemplos prácticos</h1>
+      <p class="subtitulo">Resumen rápido del módulo 07: <b>crear y mover</b> nodos, cambiar <b>propiedades</b> y estilos, <b>insertar</b> en un lugar exacto, <b>navegar</b> por el árbol y <b>animar</b>. En cada ejemplo ves <b>el HTML, el CSS, el JavaScript y el resultado en vivo</b>, uno al lado del otro.</p>
+
+      <nav id="indice"></nav>
+
+      <section class="intro">
+        <h2>0. Antes de empezar</h2>
+
+        <h3>¿Qué se agrega respecto al módulo 06?</h3>
+        <p>En el módulo 06 aprendiste a <b>buscar</b> elementos y a <b>cambiarlos</b> (texto, atributos, clases). Ahora vas a <b>construir la página desde JavaScript</b>: crear elementos nuevos, ponerlos donde quieras, moverlos, copiarlos, borrarlos, recorrer el árbol y darles <b>movimiento</b>.</p>
+
+        <div class="analogia">
+          🏗️ <b>Analogía:</b> en el módulo 06 eras el <b>decorador</b> (cambiabas lo que ya estaba). Ahora sos el <b>constructor</b>: levantás paredes, mudás muebles y hasta ponés una puerta que se abre sola.
+        </div>
+
+        <h3>Los cinco bloques del módulo</h3>
+        <table>
+          <tr><th>Bloque</th><th>Qué se hace</th><th>Ejemplos de esta página</th></tr>
+          <tr><td>🧱 <b>Nodos</b></td><td>Crear, insertar, mover, clonar, reemplazar y eliminar</td><td>1 a 5</td></tr>
+          <tr><td>🏷️ <b>Propiedades</b></td><td><code>id</code>, <code>className</code>, <code>hidden</code>, <code>href</code>, <code>dataset</code>, <code>style</code></td><td>6 a 8</td></tr>
+          <tr><td>📍 <b>Inserción y navegación</b></td><td><code>insertAdjacent…</code>, padre, hijos, hermanos, <code>closest</code></td><td>9 a 12</td></tr>
+          <tr><td>🎞️ <b>Animación</b></td><td>Transiciones, <code>animate()</code>, <code>requestAnimationFrame</code>, <code>@keyframes</code></td><td>13 a 16</td></tr>
+          <tr><td>🧩 <b>Juntar</b></td><td>Tarjetas que aparecen y se cierran</td><td>17</td></tr>
+        </table>
+
+        <h3>Cómo usar esta página</h3>
+        <ol>
+          <li>Leé el resumen y la analogía de cada ejemplo. Después seguí <b>el orden de los bloques</b>: <b>el HTML</b> que ya está en la página, <b>el CSS</b> (en los ejemplos que lo usan), <b>el JavaScript</b> que lo modifica, <b>el resultado en vivo</b> y <b>la consola</b>.</li>
+          <li>Tocá <b>▶ Ejecutar</b>: el código corre sobre el <b>laboratorio</b> y la consola cuenta lo que pasó. Cada laboratorio es una <b>mini-página</b> con solo el HTML de ese ejemplo, así que <code>document</code> es esa mini-página: el código se escribe <b>igual que en tu proyecto</b>.</li>
+          <li>Tocá <b>↺ Reiniciar</b> para devolver el laboratorio a su estado original y probar de nuevo.</li>
+          <li>Con <b>🙈 Ocultar código</b> agrandás el laboratorio; con el título del ejemplo lo <b>ocultás o mostrás</b> entero.</li>
+          <li>En los ejemplos con <b>botones o clics</b> (closest, animate, el integrador) interactuá con el laboratorio <b>después</b> de ejecutar.</li>
+          <li>Abrí la consola del navegador (<b>F12</b> → <i>Console</i>): cada <code>console.log</code> del ejemplo también se imprime ahí. <code>console.warn</code> sale en amarillo y <code>console.error</code> en rojo.</li>
+        </ol>
+
+        <div class="analogia">
+          💡 <b>Dato:</b> el código que ves <b>es</b> el que se ejecuta (la página lo toma de la misma función). Podés abrir <code>js/ejemplos.js</code>, cambiarlo y recargar para experimentar.
+        </div>
+      </section>
+
+      <main id="ejemplos"></main>
+
+      <section class="intro" id="chuleta">
+        <h2>🧾 Chuleta final: todo el módulo en cuatro tablas</h2>
+
+        <h3>¿Cómo creo, inserto y quito nodos?</h3>
+        <table>
+          <tr><th>Quiero…</th><th>Uso…</th><th>Nota</th></tr>
+          <tr><td>Crear un elemento / un texto</td><td><code>document.createElement('li')</code> · <code>document.createTextNode('…')</code></td><td>No aparece hasta insertarlo</td></tr>
+          <tr><td>Insertar <b>dentro</b></td><td><code>padre.append(x)</code> (al final) · <code>padre.prepend(x)</code> (al principio)</td><td>Un nodo que ya existe se <b>mueve</b></td></tr>
+          <tr><td>Insertar <b>junto</b></td><td><code>ref.before(x)</code> · <code>ref.after(x)</code></td><td>Hermano, afuera del elemento</td></tr>
+          <tr><td>Posición exacta</td><td><code>insertAdjacentElement / Text / HTML</code> con <code>beforebegin · afterbegin · beforeend · afterend</code></td><td>Con datos ajenos: <code>insertAdjacentText</code></td></tr>
+          <tr><td>Copiar</td><td><code>cloneNode(true)</code> (con hijos) · <code>cloneNode(false)</code></td><td>Cambiar el <code>id</code> del clon</td></tr>
+          <tr><td>Reemplazar / quitar / vaciar</td><td><code>replaceWith</code> · <code>remove()</code> · <code>replaceChildren()</code></td><td></td></tr>
+        </table>
+
+        <h3>¿Qué propiedad uso?</h3>
+        <table>
+          <tr><th>Quiero…</th><th>Uso…</th></tr>
+          <tr><td>Cambiar id, clases, tooltip, ocultar, deshabilitar</td><td><code>id</code> · <code>className</code> (reemplaza todas) · <code>title</code> · <code>hidden</code> · <code>disabled</code></td></tr>
+          <tr><td>Leer o cambiar una dirección</td><td><code>href</code> / <code>src</code> (devuelven la ruta <b>completa</b>) · <code>getAttribute</code> (lo escrito)</td></tr>
+          <tr><td>Guardar datos propios en el elemento</td><td><code>dataset.nombre</code> (de <code>data-nombre</code>, siempre <b>texto</b>)</td></tr>
+          <tr><td>Escribir un estilo en línea</td><td><code>style.backgroundColor = '…'</code> (camelCase)</td></tr>
+          <tr><td>Saber el estilo <b>real</b></td><td><code>getComputedStyle(el).propiedad</code></td></tr>
+        </table>
+
+        <h3>¿Cómo navego por el árbol?</h3>
+        <table>
+          <tr><th>Quiero…</th><th>Uso…</th><th>Evitá…</th></tr>
+          <tr><td>El padre</td><td><code>parentElement</code></td><td><code>parentNode</code> (puede ser <code>document</code>)</td></tr>
+          <tr><td>Los hijos</td><td><code>children</code> · <code>firstElementChild</code> · <code>lastElementChild</code></td><td><code>childNodes</code> / <code>firstChild</code> (cuentan saltos de línea)</td></tr>
+          <tr><td>Los hermanos</td><td><code>nextElementSibling</code> · <code>previousElementSibling</code></td><td></td></tr>
+          <tr><td>El ancestro que cumple algo</td><td><code>el.closest('.tarjeta')</code> (o <code>null</code>)</td><td></td></tr>
+          <tr><td>Eliminar mientras recorro</td><td>Recorrer una copia: <code>[...el.children]</code> o <code>querySelectorAll</code></td><td>Un <code>for</code> sobre <code>children</code> (colección viva)</td></tr>
+        </table>
+
+        <h3>¿Qué técnica de animación uso?</h3>
+        <table>
+          <tr><th>Técnica</th><th>Cuándo</th><th>Claves</th></tr>
+          <tr><td><b>Transición CSS</b> + <code>classList</code></td><td>Cambios simples de A a B (la más usada)</td><td>Un elemento nuevo necesita que el navegador vea el estado inicial (<code>getComputedStyle</code>)</td></tr>
+          <tr><td><b><code>element.animate()</code></b></td><td>Animar desde JS con control (pausa, reversa, promesa)</td><td><code>finished.then(...)</code> para encadenar acciones</td></tr>
+          <tr><td><b><code>@keyframes</code></b></td><td>Animaciones con varios pasos definidas en CSS</td><td><code>animationend</code></td></tr>
+          <tr><td><b><code>requestAnimationFrame</code></b></td><td>Control total cuadro por cuadro</td><td>Pedir el siguiente cuadro dentro de la función</td></tr>
+          <tr><td><b>Accesibilidad</b></td><td>Siempre</td><td><code>prefers-reduced-motion</code> / <code>matchMedia</code></td></tr>
+        </table>
+
+        <h3>Los errores más comunes</h3>
+        <table>
+          <tr><th>Síntoma</th><th>Causa probable</th></tr>
+          <tr><td>Creé el elemento y «no aparece»</td><td>Falta insertarlo con <code>append</code>, <code>prepend</code>, <code>before</code>…</td></tr>
+          <tr><td>Al «copiar» un elemento desapareció del lugar original</td><td>Se <b>movió</b> el mismo nodo; para copiar hay que usar <code>cloneNode(true)</code></td></tr>
+          <tr><td>Hay dos elementos con el mismo <code>id</code></td><td>Se clonó sin quitar el <code>id</code></td></tr>
+          <tr><td>Los botones viejos dejaron de funcionar</td><td>Se usó <code>innerHTML +=</code>: reconstruye todo y pierde los oyentes</td></tr>
+          <tr><td><code>style.color</code> devuelve <code>""</code></td><td><code>style</code> solo ve lo escrito en línea: usá <code>getComputedStyle</code></td></tr>
+          <tr><td>Al borrar en un bucle se «saltan» elementos</td><td><code>children</code> es viva: recorré una copia</td></tr>
+          <tr><td><code>firstChild</code> no es el primer elemento</td><td>Es un nodo de texto (salto de línea): usá <code>firstElementChild</code></td></tr>
+          <tr><td>La transición no se anima</td><td>El elemento nació con la clase final, o no hay un estado inicial visto por el navegador</td></tr>
+        </table>
+      </section>
+    </div>
+
+    <script src="js/ejemplos.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>El DOM en 15 ejemplos prácticos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <div class="barra">
+      <strong>🧰 Herramientas:</strong>
+      <button type="button" id="btn-todos">▶ Ejecutar todos</button>
+      <button type="button" id="btn-reiniciar-todos">↺ Reiniciar todos</button>
+      <button type="button" id="btn-abrir">📂 Mostrar todos los ejemplos</button>
+      <button type="button" id="btn-cerrar">📁 Ocultar todos los ejemplos</button>
+    </div>
+
+    <div class="contenedor">
+      <h1>🌳 El DOM en 15 ejemplos prácticos</h1>
+      <p class="subtitulo">Resumen rápido del módulo 06: <b>buscar</b> elementos, <b>cambiar</b> atributos, clases, texto y HTML, y <b>evitar</b> el riesgo de <code>innerHTML</code>. En cada ejemplo ves <b>el código</b> y <b>el resultado en vivo</b>, uno al lado del otro.</p>
+
+      <nav id="indice"></nav>
+
+      <section class="intro">
+        <h2>0. Antes de empezar</h2>
+
+        <h3>¿Qué es el DOM?</h3>
+        <p>El <b>DOM</b> (<i>Document Object Model</i>) es la <b>representación de tu página como objetos</b> que JavaScript puede leer y modificar. Cuando el navegador lee el HTML, arma un <b>árbol</b>; con el objeto <code>document</code> entrás a ese árbol.</p>
+
+        <div class="analogia">
+          🏠 <b>Analogía:</b> el HTML es el <b>plano</b> de una casa; el DOM es la <b>casa construida</b>. Con JavaScript podés pintar una pared, cambiar un cartel o mover un mueble… sin tocar el plano.
+        </div>
+
+        <h3>Las tres cosas que se hacen con el DOM</h3>
+        <table>
+          <tr><th>Paso</th><th>Qué se hace</th><th>Ejemplos de esta página</th></tr>
+          <tr><td>1️⃣ <b>Buscar</b></td><td>Conseguir el elemento: <code>getElementById</code>, <code>querySelector</code>…</td><td>1 a 7</td></tr>
+          <tr><td>2️⃣ <b>Cambiar</b></td><td>Atributos, clases, texto y HTML</td><td>8 a 13</td></tr>
+          <tr><td>3️⃣ <b>Cuidar</b></td><td>No ejecutar código ajeno con <code>innerHTML</code></td><td>14</td></tr>
+          <tr><td>🧩 <b>Juntar</b></td><td>Un menú con vida: todo lo anterior</td><td>15</td></tr>
+        </table>
+
+        <h3>Cómo usar esta página</h3>
+        <ol>
+          <li>Leé el resumen y la analogía de cada ejemplo. Después seguí <b>el orden de los bloques</b>: <b>el HTML</b> que ya está en la página, <b>el CSS</b> (en los ejemplos que lo usan), <b>el JavaScript</b> que lo modifica, <b>el resultado en vivo</b> y <b>lo que informa el código</b>.</li>
+          <li>Tocá <b>▶ Ejecutar</b>: el código de la izquierda corre sobre el <b>laboratorio</b> y la consola cuenta lo que pasó. Cada laboratorio es una <b>mini-página</b> con solo el HTML de ese ejemplo, así que <code>document</code> es esa mini-página: el código se escribe <b>igual que en tu proyecto</b>.</li>
+          <li>Tocá <b>↺ Reiniciar</b> para devolver el laboratorio a su estado original y probar de nuevo.</li>
+          <li>Con <b>🙈 Ocultar código</b> agrandás el laboratorio; con el título del ejemplo lo <b>ocultás o mostrás</b> entero.</li>
+          <li>Abrí la consola del navegador (<b>F12</b> → <i>Console</i>): cada <code>console.log</code> del ejemplo también se imprime ahí. <code>console.warn</code> sale en amarillo y <code>console.error</code> en rojo.</li>
+        </ol>
+
+        <div class="analogia">
+          💡 <b>Dato:</b> el código que ves <b>es</b> el que se ejecuta (la página lo toma de la misma función). Podés abrir <code>js/ejemplos.js</code>, cambiarlo y recargar para experimentar.
+        </div>
+      </section>
+
+      <main id="ejemplos"></main>
+
+      <section class="intro" id="chuleta">
+        <h2>🧾 Chuleta final: todo el módulo en tres tablas</h2>
+
+        <h3>¿Qué método de búsqueda uso?</h3>
+        <table>
+          <tr><th>Método</th><th>Busca por…</th><th>Devuelve</th><th>Si no hay</th></tr>
+          <tr><td><code>getElementById('x')</code></td><td>id (sin <code>#</code>)</td><td>un elemento</td><td><code>null</code></td></tr>
+          <tr><td><code>getElementsByClassName('x')</code></td><td>clase (sin punto)</td><td><code>HTMLCollection</code> <b>viva</b></td><td>vacía</td></tr>
+          <tr><td><code>getElementsByTagName('li')</code></td><td>etiqueta</td><td><code>HTMLCollection</code> <b>viva</b></td><td>vacía</td></tr>
+          <tr><td><code>querySelector('.x')</code></td><td>cualquier selector CSS</td><td>el <b>primero</b></td><td><code>null</code></td></tr>
+          <tr><td><code>querySelectorAll('.x')</code></td><td>cualquier selector CSS</td><td><code>NodeList</code> <b>estática</b></td><td>vacía</td></tr>
+        </table>
+        <p>👉 Regla práctica: <b>un solo elemento con id</b> → <code>getElementById</code>; <b>todo lo demás</b> → <code>querySelector</code> / <code>querySelectorAll</code>.</p>
+
+        <h3>¿Cómo cambio cada cosa?</h3>
+        <table>
+          <tr><th>Quiero…</th><th>Uso…</th></tr>
+          <tr><td>Leer o cambiar un atributo</td><td><code>getAttribute</code> · <code>setAttribute</code> · <code>hasAttribute</code> · <code>removeAttribute</code></td></tr>
+          <tr><td>Activar o quitar un atributo booleano</td><td><code>toggleAttribute('disabled')</code> (importa que <b>esté</b>, no su valor)</td></tr>
+          <tr><td>Cambiar el aspecto</td><td><code>classList.add</code> · <code>remove</code> · <code>toggle</code> · <code>contains</code> · <code>replace</code></td></tr>
+          <tr><td>Mostrar un dato como texto</td><td><code>textContent</code> (seguro)</td></tr>
+          <tr><td>Construir HTML a partir de un texto <b>propio</b></td><td><code>innerHTML</code> · <code>outerHTML</code></td></tr>
+          <tr><td>Mostrar HTML de <b>otra persona</b></td><td><code>setHTML()</code> (si existe) o <code>textContent</code></td></tr>
+        </table>
+
+        <h3>Los errores más comunes</h3>
+        <table>
+          <tr><th>Síntoma</th><th>Causa probable</th></tr>
+          <tr><td><code>Cannot set properties of null</code></td><td>El elemento no existe (id mal escrito) o el script corre <b>antes</b> del HTML</td></tr>
+          <tr><td><code>querySelector('mi-id')</code> no encuentra nada</td><td>Faltó el <code>#</code> (o el <code>.</code> en una clase). <code>getElementById</code> es el único que <b>no</b> lo lleva</td></tr>
+          <tr><td><code>coleccion.forEach is not a function</code></td><td>Es una <code>HTMLCollection</code>: usá <code>for…of</code></td></tr>
+          <tr><td>La colección «cambia sola» al recorrerla</td><td>Es <b>viva</b>: si modificás la página, cambia su tamaño</td></tr>
+          <tr><td>Un atributo booleano no se quita con <code>="false"</code></td><td>Para quitarlo hay que usar <code>removeAttribute</code> o <code>toggleAttribute</code></td></tr>
+          <tr><td>Se ejecuta código «raro» al mostrar un comentario</td><td>Se usó <code>innerHTML</code> con datos de personas: usá <code>textContent</code></td></tr>
+        </table>
+      </section>
+    </div>
+
+    <script src="js/ejemplos.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

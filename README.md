@@ -1,0 +1,15 @@
+# 📚 Resúmenes prácticos
+
+Abre `index.html` con doble clic para elegir un tema.
+
+| Tema | Carpeta | Contenido |
+|---|---|---|
+| ☕ Java | [skill-java/](skill-java/) | 20 unidades, mini proyecto y proyecto final |
+| ⚡ JavaScript | [skill-javascript/](skill-javascript/) | 6 resúmenes: módulos 03 y 05 a 09 |
+| 🍃 Spring Boot | [skill-spring-boot/](skill-spring-boot/) | 8 unidades y un apartado sobre DTO |
+
+## Añadir un resumen
+
+1. Copia su carpeta aquí, por ejemplo `skill-python/`, con su `index.html`.
+2. En `index.html`, copia un bloque `<a class="skill">…</a>` y cambia carpeta, color, icono y textos.
+3. Añade una fila a la tabla de este archivo.

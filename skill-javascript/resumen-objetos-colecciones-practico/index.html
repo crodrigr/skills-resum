@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Objetos y colecciones en 19 ejemplos prácticos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <div class="barra">
+      <strong>🧰 Herramientas:</strong>
+      <button type="button" id="btn-todos">▶ Ejecutar todos</button>
+      <button type="button" id="btn-reiniciar-todos">↺ Reiniciar todos</button>
+      <button type="button" id="btn-abrir">📂 Mostrar todos los ejemplos</button>
+      <button type="button" id="btn-cerrar">📁 Ocultar todos los ejemplos</button>
+    </div>
+
+    <div class="contenedor">
+      <h1>🧰 Objetos y colecciones en 19 ejemplos prácticos</h1>
+      <p class="subtitulo">Resumen rápido del módulo 03: <b>objetos</b> y <code>this</code>, <b>JSON</b>, <b>desestructuración</b> y <i>spread</i>, <b>arreglos</b>, <code>Set</code>, <code>Map</code> y <code>FormData</code>. En cada ejemplo ves <b>el HTML, el CSS, el JavaScript y el resultado en vivo</b>, uno al lado del otro.</p>
+
+      <nav id="indice"></nav>
+
+      <section class="intro">
+        <h2>0. Antes de empezar</h2>
+
+        <h3>¿Qué se agrega respecto a los módulos 01 y 02?</h3>
+        <p>Hasta ahora guardabas <b>cada dato en una variable suelta</b>. Ahora vas a <b>agrupar datos</b> en objetos, convertirlos en texto, copiarlos y guardar <b>muchos valores</b> en colecciones.</p>
+
+        <div class="analogia">
+          🗄️ <b>Analogía:</b> antes tenías papelitos sueltos sobre la mesa. Ahora tenés <b>fichas</b> (objetos), <b>ficheros</b> (arreglos), <b>listas sin repetidos</b> (Set) y <b>agendas</b> (Map).
+        </div>
+
+        <h3>Los cinco bloques</h3>
+        <table>
+          <tr><th>Bloque</th><th>Qué se hace</th><th>Ejemplos de esta página</th></tr>
+          <tr><td>🧱 <b>Objetos</b></td><td>Propiedades, métodos, <code>this</code>, referencias</td><td>1 a 5</td></tr>
+          <tr><td>🔁 <b>JSON y copias</b></td><td><code>stringify</code>, <code>parse</code>, desestructuración, <i>spread</i>, copias</td><td>6 a 10</td></tr>
+          <tr><td>📚 <b>Arreglos</b></td><td>Elegir colección, recorrer, modificar, buscar, ordenar</td><td>11 a 15</td></tr>
+          <tr><td>🗺️ <b>Set, Map y FormData</b></td><td>Valores únicos, conteos y formularios</td><td>16 a 18</td></tr>
+          <tr><td>🧩 <b>Juntar</b></td><td>Inventario de la tienda «Aroma»</td><td>19</td></tr>
+        </table>
+
+        <h3>Cómo usar esta página</h3>
+        <ol>
+          <li>Leé el resumen y la analogía de cada ejemplo. Después seguí <b>el orden de los bloques</b>: <b>el HTML</b> que ya está en la página, <b>el CSS</b> (en los ejemplos que lo usan), <b>el JavaScript</b> que lo modifica, <b>el resultado en vivo</b> y <b>la consola</b>.</li>
+          <li>Tocá <b>▶ Ejecutar</b>: el código corre sobre el <b>laboratorio</b> y la consola cuenta lo que pasó. Cada laboratorio es una <b>mini-página</b> con solo el HTML de ese ejemplo, así que <code>document</code> es esa mini-página: el código se escribe <b>igual que en tu proyecto</b>.</li>
+          <li>Tocá <b>↺ Reiniciar</b> para devolver el laboratorio a su estado original y probar de nuevo.</li>
+          <li>Con <b>🙈 Ocultar código</b> agrandás el laboratorio; con el título del ejemplo lo <b>ocultás o mostrás</b> entero.</li>
+          <li>En los ejemplos con <b>botones o cuadros de texto</b> interactuá con el laboratorio <b>después</b> de ejecutar.</li>
+          <li>Abrí la consola del navegador (<b>F12</b> → <i>Console</i>): cada <code>console.log</code> del ejemplo también se imprime ahí. <code>console.warn</code> sale en amarillo y <code>console.error</code> en rojo. En F12 los objetos se pueden <b>desplegar</b>.</li>
+          <li>Las líneas marcadas con <b>❌ error</b> fallan <b>a propósito</b>: el mensaje aparece en rojo, en inglés, tal como lo entrega el navegador.</li>
+        </ol>
+
+        <div class="analogia">
+          💡 <b>Dato:</b> el código que ves <b>es</b> el que se ejecuta (la página lo toma de la misma función). Podés abrir <code>js/ejemplos.js</code>, cambiarlo y recargar para experimentar.
+        </div>
+      </section>
+
+      <main id="ejemplos"></main>
+
+      <section class="intro" id="chuleta">
+        <h2>🧾 Chuleta final: todo el módulo en cuatro tablas</h2>
+
+        <h3>Objetos, JSON y copias</h3>
+        <table>
+          <tr><th>Quiero…</th><th>Uso…</th></tr>
+          <tr><td>Leer o cambiar una propiedad</td><td><code>obj.clave</code> · <code>obj[variable]</code> · <code>obj?.clave</code></td></tr>
+          <tr><td>Borrar / comprobar</td><td><code>delete obj.clave</code> · <code>'clave' in obj</code></td></tr>
+          <tr><td>Objeto ↔ texto</td><td><code>JSON.stringify(obj)</code> · <code>JSON.parse(texto)</code></td></tr>
+          <tr><td>Sacar propiedades</td><td><code>const { a, b: otro = 0, ...resto } = obj</code></td></tr>
+          <tr><td>Copiar y cambiar (primer nivel)</td><td><code>{ ...obj, clave: valor }</code> · <code>Object.assign({}, obj)</code></td></tr>
+          <tr><td>Copiar todo</td><td><code>structuredClone(obj)</code> (sin funciones)</td></tr>
+        </table>
+
+        <h3>¿Qué colección uso?</h3>
+        <table>
+          <tr><th>Necesito…</th><th>Uso…</th><th>Se lee con…</th></tr>
+          <tr><td>Una lista en orden, con repetidos</td><td>Arreglo</td><td><code>a[0]</code> · <code>a.length</code></td></tr>
+          <tr><td>Una ficha con nombres fijos</td><td>Objeto</td><td><code>o.precio</code></td></tr>
+          <tr><td>Valores sin repetir</td><td><code>Set</code></td><td><code>s.has(v)</code> · <code>s.size</code></td></tr>
+          <tr><td>Claves que se agregan y cambian</td><td><code>Map</code></td><td><code>m.get(k)</code> · <code>m.size</code></td></tr>
+        </table>
+
+        <h3>Métodos de arreglo</h3>
+        <table>
+          <tr><th>Método</th><th>Hace</th><th>¿Modifica?</th></tr>
+          <tr><td><code>push</code> / <code>pop</code></td><td>Agrega / quita al final</td><td>Sí</td></tr>
+          <tr><td><code>unshift</code> / <code>shift</code></td><td>Agrega / quita al principio</td><td>Sí</td></tr>
+          <tr><td><code>splice</code></td><td>Quita o inserta en el medio</td><td>Sí</td></tr>
+          <tr><td><code>sort</code> / <code>reverse</code></td><td>Ordena / invierte</td><td>Sí</td></tr>
+          <tr><td><code>slice</code> / <code>concat</code></td><td>Corta / une</td><td>No</td></tr>
+          <tr><td><code>find</code> / <code>findIndex</code> / <code>filter</code></td><td>Buscan con una condición</td><td>No</td></tr>
+          <tr><td><code>includes</code> / <code>indexOf</code></td><td>Buscan un valor simple</td><td>No</td></tr>
+        </table>
+
+        <h3>Los errores más comunes</h3>
+        <table>
+          <tr><th>Síntoma</th><th>Causa probable</th></tr>
+          <tr><td>Cambié una «copia» y cambió el original</td><td>Se asignó la referencia, o la copia era superficial</td></tr>
+          <tr><td><code>NaN</code> dentro de un método</td><td>Se llamó sin el objeto y se perdió <code>this</code></td></tr>
+          <tr><td><code>Cannot read properties of undefined</code></td><td>Se leyó algo de una propiedad que no existe: usá <code>?.</code></td></tr>
+          <tr><td><code>JSON.parse</code> falla</td><td>Comillas simples, clave sin comillas o coma sobrante</td></tr>
+          <tr><td><code>[10, 9, 1].sort()</code> queda mal</td><td>Falta el comparador <code>(a, b) => a - b</code></td></tr>
+          <tr><td>La suma de un formulario concatena</td><td><code>FormData</code> entrega texto: usá <code>Number()</code></td></tr>
+          <tr><td>Un campo no aparece en <code>FormData</code></td><td>No tiene <code>name</code></td></tr>
+        </table>
+      </section>
+    </div>
+
+    <script src="js/ejemplos.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

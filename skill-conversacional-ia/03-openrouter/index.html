@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelos en la nube con OpenRouter: resumen práctico</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ee;color:#1f2937;font:16px/1.55 "Segoe UI",Ubuntu,system-ui,sans-serif}
+header{background:#1f2937;color:#fff;padding:1.8rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0;color:#cbd5e1}
+nav{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e5e1d6;padding:.5rem;display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center}
+nav a{color:#1f2937;text-decoration:none;font-size:.9rem;padding:.2rem .6rem;border-radius:20px;background:#f1efe8}
+main{max-width:980px;margin:0 auto;padding:1rem}
+section{background:#fff;border:1px solid #e5e1d6;border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1rem;scroll-margin-top:6rem}
+h2{margin:.1rem 0 .6rem;font-size:1.3rem}h3{margin:1.1rem 0 .4rem;font-size:1.05rem}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid #e5e1d6;padding:.35rem .6rem;text-align:left;vertical-align:top}th{background:#f1efe8}
+code{background:#f1efe8;border-radius:4px;padding:0 .25rem;font-size:.9em}
+.codigo{position:relative;margin:.5rem 0}
+pre{background:#111827;color:#e5e7eb;border-radius:10px;padding:.9rem;overflow-x:auto;font-size:.83rem;line-height:1.45;margin:0}
+pre code{background:none;padding:0}
+.copiar{position:absolute;top:.4rem;right:.4rem;font-size:.75rem}
+button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:.3rem .7rem;font:inherit}
+button.principal{background:#2563eb;border-color:#2563eb;color:#fff}
+.nota{border-left:6px solid #f59e0b;background:#fffbeb;padding:.6rem .9rem;border-radius:8px;margin:.6rem 0}
+.flujo{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.4rem 0}
+.flujo span{border:2px solid var(--c,#2563eb);border-radius:8px;padding:.2rem .6rem;font-size:.88rem;background:#fff}
+.flujo b{color:#9ca3af}
+details{border:1px solid #e5e1d6;border-radius:10px;padding:.5rem .8rem;margin:.5rem 0}
+summary{cursor:pointer;font-weight:600}
+.lab{background:#eff6ff;border-color:#bfdbfe}
+.acciones{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.lab table{background:#fff}
+.lab td button{font-size:.8rem;padding:.1rem .45rem}
+.chip{display:inline-block;border-radius:20px;padding:0 .55rem;font-size:.8rem;background:#e5e7eb;white-space:nowrap}
+.ok{background:#dcfce7;color:#166534}.pend{background:#fef3c7;color:#92400e}.mal{background:#fee2e2;color:#991b1b}
+#registro{min-height:3.5rem;white-space:pre-wrap}
+.quiz button{margin:.2rem .3rem .2rem 0}
+.resp{font-weight:600;min-height:1.5rem}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.num{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#2563eb;color:#fff;font-size:1.05rem;margin-right:.3rem}
+.que{color:#4b5563;margin-top:0}
+.accion{margin:1rem 0 .3rem;font-weight:600}
+.nodo{border-left:4px solid #bfdbfe;padding-left:.8rem;margin:1.1rem 0}.nodo h3{margin:.2rem 0}.nodo small{color:#6b7280;font-weight:400}
+.ver{background:#f0fdf4;border-left:6px solid #22c55e;border-radius:8px;padding:.6rem .9rem;margin:1rem 0 .6rem}
+.hecho{display:inline-block;border:1px solid #cbd5e1;border-radius:8px;padding:.35rem .8rem;cursor:pointer}
+.paso.listo{border-color:#22c55e}.paso.listo .num,nav a.listo{background:#16a34a;color:#fff}
+.barra{height:10px;background:#e5e7eb;border-radius:9px;overflow:hidden}#avance{height:100%;width:0;background:#22c55e}
+.titulo{margin:1.5rem 0 .5rem}
+.extra{background:#fff;padding:.8rem 1.1rem;scroll-margin-top:6rem}.extra.lab{background:#eff6ff}
+.paso h2{display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.1rem 0}
+.paso h2 .ver-btn{margin-left:auto;font-size:.85rem;font-weight:400;white-space:nowrap}
+.paso .que{margin-bottom:0}
+details.nodo{border:0;border-left:4px solid #bfdbfe;border-radius:0;margin:.5rem 0;padding:.3rem .8rem}
+details.nodo summary{font-size:1.05rem}details.nodo[open]{border-left-color:#2563eb}
+.ruta span{display:inline-block;border:1px solid #cbd5e1;border-radius:8px;padding:0 .5rem;margin:.15rem 0;background:#f8fafc}
+body[data-motor="ollama"] .solo-openrouter,body[data-motor="openrouter"] .solo-ollama{display:none}
+.motor{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:#f1efe8;border-radius:10px;padding:.6rem .8rem}
+.motor button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+td pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2.4rem}td .codigo{margin:.3rem 0 0}
+pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:700 .7rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem}
+.t-kw{color:#c792ea}.t-str{color:#a5d6a7}.t-com{color:#8b99ad;font-style:italic}.t-ann{color:#ffcb6b}
+.t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
+</style>
+</head>
+<body>
+<header>
+  <p><a href="../index.html" style="color:#cbd5e1">← IA conversacional</a></p>
+  <h1>☁️ Modelos en la nube con OpenRouter</h1>
+  <p>Módulo 03 · OpenRouter + Qdrant + n8n · conectar, indexar y consultar</p>
+</header>
+<nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Clave</a><a href="#p2" data-n="2">2. Probar</a><a href="#p3" data-n="3">3. Conectar</a><a href="#p4" data-n="4">4. Colección</a><a href="#p5" data-n="5">5. Indexar</a><a href="#p6" data-n="6">6. Revisar</a><a href="#p7" data-n="7">7. Consultar</a><a href="#p8" data-n="8">8. Preguntar</a><a href="#problemas">🚑 Ayuda</a></nav>
+<main>
+<section id="inicio">
+<h2>👋 Empieza aquí</h2>
+<p><b>Vas a lograr</b> el mismo RAG con modelos en la nube, controlando cada llamada HTTP.</p><p><b>Necesitas</b> el entorno del curso encendido, <code>curl</code>, <code>python3</code> y una cuenta de OpenRouter. El modelo de vectores es de pago (coste muy bajo).</p><div class="nota">🔒 Tus preguntas y artículos <b>salen de tu PC</b> hacia OpenRouter y el proveedor del modelo. No envíes datos personales, claves ni documentos confidenciales.</div>
+<p>Haz los pasos <b>en orden</b>: ábrelos con <b>👁 Mostrar</b> y marca cada uno al terminar.</p>
+<div class="barra"><div id="avance"></div></div>
+<p id="cuenta"></p>
+</section>
+<section class="paso" id="p1">
+<h2><span class="num">1</span> Crea y verifica tu clave</h2>
+<p class="que">La necesitas para todas las llamadas.</p>
+<ol><li>Regístrate en <code>openrouter.ai</code>.</li><li>En <code>openrouter.ai/settings/keys</code> crea una clave, con límite de crédito.</li><li>Cópiala: no se vuelve a mostrar.</li></ol><p class="accion">Guárdala en la terminal sin que quede en el historial:</p><pre data-lang="bash"><code>read -rsp "Clave de OpenRouter: " OPENROUTER_API_KEY; echo
+export OPENROUTER_API_KEY</code></pre><p class="accion">Verifícala:</p><pre data-lang="bash"><code>curl -s https://openrouter.ai/api/v1/key \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" | python3 -m json.tool</code></pre><div class="nota">No escribas la clave en guías, workflows ni capturas.</div>
+<div class="ver">✅ <b>Debes ver:</b> un JSON con <code>limit</code> y <code>usage</code>.</div>
+<label class="hecho"><input type="checkbox" data-paso="1"> Paso 1 hecho</label>
+</section>
+<section class="paso" id="p2">
+<h2><span class="num">2</span> Elige un modelo y pruébalo</h2>
+<p class="que">Los gratuitos terminan en <code>:free</code>.</p>
+<p class="accion">Lista los gratuitos:</p><pre data-lang="bash"><code>curl -s https://openrouter.ai/api/v1/models \
+  | python3 -c "import sys,json; [print(m['id']) for m in json.load(sys.stdin)['data'] if m['id'].endswith(':free')]"</code></pre><p class="accion">Primera petición:</p><pre data-lang="bash"><code>curl -s https://openrouter.ai/api/v1/chat/completions \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "openrouter/free",
+    "messages": [
+      {"role": "system", "content": "Responde en español y en máximo dos frases."},
+      {"role": "user", "content": "¿Qué es un contenedor?"}
+    ]
+  }' | python3 -m json.tool</code></pre><p class="accion">Compara dos (cambia los nombres):</p><pre data-lang="bash"><code>for MODELO in "MODELO_1:free" "MODELO_2:free"; do
+  echo "=== $MODELO"
+  time curl -s https://openrouter.ai/api/v1/chat/completions \
+    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d "{\"model\":\"$MODELO\",\"messages\":[{\"role\":\"user\",\"content\":\"Explica qué es RAG en dos frases.\"}]}" \
+    | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['choices'][0]['message']['content'] if 'choices' in d else d)"
+done</code></pre><div class="nota">Gratuitos: 20 peticiones por minuto y 50 al día.</div>
+<div class="ver">✅ <b>Debes ver:</b> el texto en <code>choices[0].message.content</code>.</div>
+<label class="hecho"><input type="checkbox" data-paso="2"> Paso 2 hecho</label>
+</section>
+<section class="paso" id="p3">
+<h2><span class="num">3</span> Conecta n8n</h2>
+<p class="que">Credencial y un workflow mínimo.</p>
+<p class="accion"><b>+ → New credential → OpenRouter</b>:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>API Key</td><td>tu clave</td></tr><tr><td>Nombre</td><td><code>OpenRouter</code></td></tr></table></div><p class="accion">Workflow de prueba:</p><ol><li>Añade <b>Chat Trigger</b>.</li><li>Conecta <b>Basic LLM Chain</b>.</li><li>En su conector <b>Model</b>, añade <b>OpenRouter Chat Model</b> con <code>openrouter/free</code>.</li><li>Abre el chat y escribe <code>Preséntate en una frase</code>.</li></ol>
+<div class="ver">✅ <b>Debes ver:</b> conexión exitosa y una respuesta en el chat.</div>
+<label class="hecho"><input type="checkbox" data-paso="3"> Paso 3 hecho</label>
+</section>
+<section class="paso" id="p4">
+<h2><span class="num">4</span> Crea la colección</h2>
+<p class="que">Propia, de 1024 dimensiones. Cada artículo de <code>documentos/documento-soporte.md</code> será un punto.</p>
+<pre data-lang="bash"><code>curl -s -X PUT http://localhost:6333/collections/base_conocimiento_2 \
+  -H 'content-type: application/json' \
+  -d '{"vectors":{"size":1024,"distance":"Cosine"}}'</code></pre>
+<div class="ver">✅ <b>Debes ver:</b> <code>"status":"ok"</code>, o que ya existe con 1024.</div>
+<label class="hecho"><input type="checkbox" data-paso="4"> Paso 4 hecho</label>
+</section>
+<section class="paso" id="p5">
+<h2><span class="num">5</span> Indexa: workflow <code>06 - Indexación OpenRouter</code></h2>
+<p class="que">Un artículo = un punto. Solo entran los completos, activos y verificados.</p>
+<pre data-lang="texto"><code>manualTrigger → leerArchivo → extraerTexto → separarArticulos → ifValido
+                                              → dataEmbeddings → armarPunto → guardar</code></pre><p>Abre cada nodo para ver cómo buscarlo y configurarlo.</p><details class="nodo"><summary>A. <code>manualTrigger</code> <small>Trigger</small></summary><p class="ruta"><b>Buscar:</b> <span>Lienzo vacío</span> <b>→</b> <span>Add first step</span> <b>→</b> <span><code>manual</code></span> <b>→</b> <span><b>Trigger manually</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Nombre del nodo</td><td><code>manualTrigger</code></td></tr></table></div><div class="ver">El punto de partida.</div></details><details class="nodo"><summary>B. <code>leerArchivo</code> <small>Read/Write Files</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de manualTrigger</span> <b>→</b> <span><code>files</code></span> <b>→</b> <span><b>Read/Write Files from Disk</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Operation</td><td><b>Read File(s) From Disk</b></td></tr><tr><td>File(s) Selector</td><td><code>/data/documentos/documento-soporte.md</code></td></tr><tr><td>Nombre del nodo</td><td><code>leerArchivo</code></td></tr></table></div><div class="ver">1 item con el binario <code>data</code>.</div></details><details class="nodo"><summary>C. <code>extraerTexto</code> <small>Extract from File</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de leerArchivo</span> <b>→</b> <span><code>extract</code></span> <b>→</b> <span><b>Extract from File</b></span> <b>→</b> <span><b>Extract From Text File</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Input Binary Field</td><td><code>data</code></td></tr><tr><td>Destination Output Field</td><td><code>data</code></td></tr><tr><td>Nombre del nodo</td><td><code>extraerTexto</code></td></tr></table></div><div class="ver">El campo <code>data</code> con todo el Markdown.</div></details><details class="nodo"><summary>D. <code>separarArticulos</code> <small>Code</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de extraerTexto</span> <b>→</b> <span><code>code</code></span> <b>→</b> <span><b>Code in JavaScript</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Mode</td><td><b>Run Once for All Items</b></td></tr><tr><td>Nombre del nodo</td><td><code>separarArticulos</code></td></tr></table></div><pre data-lang="js"><code>const entrada = $input.first().json;
+const markdown = entrada.data;
+
+if (typeof markdown !== 'string' || !markdown.trim()) {
+  throw new Error('No se encontró el texto Markdown');
+}
+
+// Separar el documento en artículos
+const bloques = markdown
+  .split(/(?=^##\s+ART-\d+\b)/m)
+  .filter(bloque =&gt; /^##\s+ART-\d+\b/m.test(bloque));
+
+if (bloques.length === 0) {
+  throw new Error('No se encontraron artículos');
+}
+
+// Extraer metadatos
+function obtenerMeta(texto, nombre) {
+  const prefijo = `**${nombre}:**`;
+  const linea = texto.split('\n')
+    .find(l =&gt; l.trim().startsWith(prefijo));
+
+  return linea
+    ? linea.trim().slice(prefijo.length).trim()
+    : '';
+}
+
+// Extraer contenido de cada sección
+function obtenerSeccion(texto, nombre) {
+  const encabezado = nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&amp;');
+
+  const regex = new RegExp(
+    '^###\\s+' + encabezado +
+    '\\s*\\n([\\s\\S]*?)(?=^###\\s+|^##\\s+ART-\\d+\\b|(?![\\s\\S]))',
+    'mi'
+  );
+
+  const coincidencia = texto.match(regex);
+  return coincidencia ? coincidencia[1].trim() : '';
+}
+
+const resultado = bloques.map(bloque =&gt; {
+  const encabezado = bloque.match(
+    /^##\s+ART-(\d+)\.?\s*(.+)$/m
+  );
+
+  if (!encabezado) {
+    throw new Error('Encabezado de artículo inválido');
+  }
+
+  const articulo = {
+    id: Number(obtenerMeta(bloque, 'ID') || encabezado[1]),
+    titulo: encabezado[2].trim(),
+    categoria: obtenerMeta(bloque, 'Categoría'),
+    activo: obtenerMeta(bloque, 'Activo').toLowerCase() === 'true',
+    verificado: obtenerMeta(bloque, 'Verificado').toLowerCase() === 'true',
+    problema: obtenerSeccion(bloque, 'Problema'),
+    sintomas: obtenerSeccion(bloque, 'Síntomas'),
+    causa: obtenerSeccion(bloque, 'Posibles causas'),
+    diagnostico: obtenerSeccion(bloque, 'Diagnóstico'),
+    solucion: obtenerSeccion(bloque, 'Solución'),
+    validacion: obtenerSeccion(bloque, 'Validación'),
+    prevencion: obtenerSeccion(bloque, 'Prevención'),
+    contenido: bloque.trim()
+  };
+
+  return { json: articulo };
+});
+
+return resultado;</code></pre><div class="ver"><b>5 items</b>, uno por artículo.</div></details><details class="nodo"><summary>E. <code>ifValido</code> <small>If</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de separarArticulos</span> <b>→</b> <span><code>if</code></span> <b>→</b> <span><b>If</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Condición (modo <i>Expression</i>)</td><td>la de abajo:<pre data-lang="js"><code>{{
+  Number.isInteger($json.id) &amp;&amp;
+  $json.id &gt; 0 &amp;&amp;
+  typeof $json.titulo === 'string' &amp;&amp;
+  $json.titulo.trim().length &gt; 0 &amp;&amp;
+  typeof $json.categoria === 'string' &amp;&amp;
+  $json.categoria.trim().length &gt; 0 &amp;&amp;
+  typeof $json.problema === 'string' &amp;&amp;
+  $json.problema.trim().length &gt; 0 &amp;&amp;
+  typeof $json.solucion === 'string' &amp;&amp;
+  $json.solucion.trim().length &gt; 0 &amp;&amp;
+  typeof $json.contenido === 'string' &amp;&amp;
+  $json.contenido.trim().length &gt; 0 &amp;&amp;
+  $json.activo === true &amp;&amp;
+  $json.verificado === true
+}}</code></pre></td></tr><tr><td>Operador</td><td><b>Boolean → is true</b></td></tr><tr><td>Convert types where required</td><td>desactivado</td></tr><tr><td>Nombre del nodo</td><td><code>ifValido</code></td></tr></table></div><div class="ver">4 por <b>true</b> y 1 por <b>false</b> (el borrador).</div></details><details class="nodo"><summary>F. <code>dataEmbeddings</code> <small>HTTP Request</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de la salida <b>true</b> de ifValido</span> <b>→</b> <span><code>http</code></span> <b>→</b> <span><b>HTTP Request</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Method</td><td><code>POST</code></td></tr><tr><td>URL</td><td><code>https://openrouter.ai/api/v1/embeddings</code></td></tr><tr><td>Authentication</td><td>Predefined Credential Type</td></tr><tr><td>Credential Type</td><td>OpenRouter (tu credencial)</td></tr><tr><td>Send Body</td><td>activado</td></tr><tr><td>Body Content Type</td><td>JSON</td></tr><tr><td>Specify Body</td><td>Using Fields Below</td></tr><tr><td><b>Body Parameters</b>, fila 1</td><td><b>Name:</b> <code>model</code><br><b>Value:</b> <code>baai/bge-m3</code></td></tr><tr><td><b>Body Parameters</b>, fila 2</td><td><b>Name:</b> <code>input</code><br><b>Value:</b> <code>{{ $json.contenido }}</code> (modo <i>Expression</i>)</td></tr><tr><td>Options → Batching → Items per Batch</td><td><code>1</code></td></tr><tr><td>Options → Batching → Batch Interval (ms)</td><td><code>2000</code></td></tr><tr><td>Nombre del nodo</td><td><code>dataEmbeddings</code></td></tr></table></div><div class="ver">El vector en <code>data[0].embedding</code>, 1024 números.</div></details><details class="nodo"><summary>G. <code>armarPunto</code> <small>Code</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de dataEmbeddings</span> <b>→</b> <span><code>code</code></span> <b>→</b> <span><b>Code in JavaScript</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Mode</td><td><b>Run Once for Each Item</b></td></tr><tr><td>Nombre del nodo</td><td><code>armarPunto</code></td></tr></table></div><pre data-lang="js"><code>const respuesta = $json;
+
+// Recuperar el artículo original
+const articulo = $('separarArticulos').item.json;
+
+// Obtener el embedding
+const embedding = respuesta.data?.[0]?.embedding;
+
+if (!Array.isArray(embedding)) {
+  throw new Error('No se recibió un embedding válido');
+}
+
+if (embedding.length !== 1024) {
+  throw new Error(
+    `Dimensiones incorrectas: ${embedding.length}. Se esperaban 1024`
+  );
+}
+
+return {
+  json: {
+    points: [
+      {
+        id: articulo.id,
+        vector: embedding,
+        payload: {
+          articulo_id: articulo.id,
+          titulo: articulo.titulo,
+          categoria: articulo.categoria,
+          problema: articulo.problema,
+          sintomas: articulo.sintomas,
+          causa: articulo.causa,
+          diagnostico: articulo.diagnostico,
+          solucion: articulo.solucion,
+          validacion: articulo.validacion,
+          prevencion: articulo.prevencion,
+          contenido: articulo.contenido,
+          activo: articulo.activo,
+          verificado: articulo.verificado
+        }
+      }
+    ]
+  }
+};</code></pre><div class="ver">4 items, cada uno con <code>points</code>.</div></details><details class="nodo"><summary>H. <code>guardar</code> <small>HTTP Request</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de armarPunto</span> <b>→</b> <span><code>http</code></span> <b>→</b> <span><b>HTTP Request</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Method</td><td><code>PUT</code></td></tr><tr><td>URL</td><td><code>http://qdrant:6333/collections/base_conocimiento_2/points?wait=true</code></td></tr><tr><td>Authentication</td><td>None</td></tr><tr><td>Send Body</td><td>activado</td></tr><tr><td>Body Content Type</td><td>JSON</td></tr><tr><td>Specify Body</td><td><b>Using JSON</b></td></tr><tr><td>JSON (modo <i>Expression</i>)</td><td><code>{{ $json }}</code></td></tr><tr><td>Nombre del nodo</td><td><code>guardar</code></td></tr></table></div><div class="ver">4 respuestas con <code>"status": "completed"</code>.</div></details><p class="accion">Pulsa <b>Execute workflow</b>.</p>
+<div class="ver">✅ <b>Debes ver:</b> 5 artículos, 4 por <i>true</i> y 4 guardados.</div>
+<label class="hecho"><input type="checkbox" data-paso="5"> Paso 5 hecho</label>
+</section>
+<section class="paso" id="p6">
+<h2><span class="num">6</span> Verifica Qdrant</h2>
+<p class="que">Comprueba tamaño y contenido.</p>
+<pre data-lang="bash"><code>curl -s http://localhost:6333/collections/base_conocimiento_2 | python3 -m json.tool | head -30
+
+curl -s -X POST http://localhost:6333/collections/base_conocimiento_2/points/scroll \
+  -H 'content-type: application/json' \
+  -d '{"limit":5,"with_payload":true}' | python3 -m json.tool</code></pre>
+<div class="ver">✅ <b>Debes ver:</b> <code>points_count</code> 4, <code>size</code> 1024 y las soluciones completas.</div>
+<label class="hecho"><input type="checkbox" data-paso="6"> Paso 6 hecho</label>
+</section>
+<section class="paso" id="p7">
+<h2><span class="num">7</span> Consulta: workflow <code>07 - Consulta RAG OpenRouter</code></h2>
+<p class="que">Busca los 3 artículos más parecidos y redacta la respuesta.</p>
+<pre data-lang="texto"><code>whenChatMessageReceived → prepararPregunta → embeddingPregunta → searchQdrant → prepareContext → generateAnswer → formatResponse</code></pre><p>Abre cada nodo para ver cómo buscarlo y configurarlo.</p><details class="nodo"><summary>A. <code>whenChatMessageReceived</code> <small>Chat Trigger</small></summary><p class="ruta"><b>Buscar:</b> <span>Lienzo vacío</span> <b>→</b> <span>Add first step</span> <b>→</b> <span><code>chat</code></span> <b>→</b> <span><b>Chat Trigger</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Make Chat Publicly Available</td><td>activado</td></tr><tr><td>Options → Response Mode</td><td><b>When Last Node Finishes</b></td></tr><tr><td>Nombre del nodo</td><td><code>whenChatMessageReceived</code></td></tr></table></div><div class="ver">Aparece <b>Open chat</b>.</div></details><details class="nodo"><summary>B. <code>prepararPregunta</code> <small>Code</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> del chat</span> <b>→</b> <span><code>code</code></span> <b>→</b> <span><b>Code in JavaScript</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Mode</td><td><b>Run Once for All Items</b></td></tr><tr><td>Nombre del nodo</td><td><code>prepararPregunta</code></td></tr></table></div><pre data-lang="js"><code>const pregunta = $json.chatInput;
+
+if (!pregunta || typeof pregunta !== 'string') {
+  throw new Error('No se recibió una pregunta válida');
+}
+
+return {
+  json: {
+    pregunta: pregunta.trim(),
+    texto_embedding: `Instruct: Given a technical support question, retrieve relevant troubleshooting articles.\nQuery: ${pregunta.trim()}`
+  }
+};</code></pre><div class="ver"><code>pregunta</code> y <code>texto_embedding</code>.</div></details><details class="nodo"><summary>C. <code>embeddingPregunta</code> <small>HTTP Request</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de prepararPregunta</span> <b>→</b> <span><code>http</code></span> <b>→</b> <span><b>HTTP Request</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Method</td><td><code>POST</code></td></tr><tr><td>URL</td><td><code>https://openrouter.ai/api/v1/embeddings</code></td></tr><tr><td>Authentication</td><td>Predefined Credential Type</td></tr><tr><td>Credential Type</td><td>OpenRouter (tu credencial)</td></tr><tr><td>Send Body</td><td>activado</td></tr><tr><td>Body Content Type</td><td>JSON</td></tr><tr><td>Specify Body</td><td>Using Fields Below</td></tr><tr><td><b>Body Parameters</b>, fila 1</td><td><b>Name:</b> <code>model</code><br><b>Value:</b> <code>baai/bge-m3</code></td></tr><tr><td><b>Body Parameters</b>, fila 2</td><td><b>Name:</b> <code>input</code><br><b>Value:</b> <code>{{ $json.texto_embedding }}</code> (modo <i>Expression</i>)</td></tr><tr><td>Nombre del nodo</td><td><code>embeddingPregunta</code></td></tr></table></div><div class="ver">El vector en <code>data[0].embedding</code>.</div></details><details class="nodo"><summary>D. <code>searchQdrant</code> <small>HTTP Request</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de embeddingPregunta</span> <b>→</b> <span><code>http</code></span> <b>→</b> <span><b>HTTP Request</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Method</td><td><code>POST</code></td></tr><tr><td>URL</td><td><code>http://qdrant:6333/collections/base_conocimiento_2/points/search</code></td></tr><tr><td>Authentication</td><td>None</td></tr><tr><td>Send Body</td><td>activado</td></tr><tr><td>Body Content Type</td><td>JSON</td></tr><tr><td>Specify Body</td><td>Using Fields Below</td></tr><tr><td><b>Body Parameters</b>, fila 1</td><td><b>Name:</b> <code>vector</code><br><b>Value:</b> <code>{{ $json.data[0].embedding }}</code> (modo <i>Expression</i>)</td></tr><tr><td><b>Body Parameters</b>, fila 2</td><td><b>Name:</b> <code>limit</code><br><b>Value:</b> <code>{{ 3 }}</code> (modo <i>Expression</i>)</td></tr><tr><td><b>Body Parameters</b>, fila 3</td><td><b>Name:</b> <code>with_payload</code><br><b>Value:</b> <code>{{ true }}</code> (modo <i>Expression</i>)</td></tr><tr><td>Nombre del nodo</td><td><code>searchQdrant</code></td></tr></table></div><div class="ver"><code>result</code> con <code>id</code>, <code>score</code> y <code>payload</code>.</div></details><details class="nodo"><summary>E. <code>prepareContext</code> <small>Code</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de searchQdrant</span> <b>→</b> <span><code>code</code></span> <b>→</b> <span><b>Code in JavaScript</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Mode</td><td><b>Run Once for All Items</b></td></tr><tr><td>Nombre del nodo</td><td><code>prepareContext</code></td></tr></table></div><pre data-lang="js"><code>const pregunta = $('whenChatMessageReceived').first().json.chatInput;
+
+const resultados = $input.first().json.result || [];
+
+const contexto = resultados.map((item, index) =&gt; {
+  const p = item.payload;
+
+  return `
+ARTÍCULO ${index + 1}
+ID: ${p.articulo_id}
+TÍTULO: ${p.titulo}
+CATEGORÍA: ${p.categoria}
+RELEVANCIA: ${item.score}
+
+PROBLEMA:
+${p.problema}
+
+SÍNTOMAS:
+${p.sintomas}
+
+CAUSAS:
+${p.causa}
+
+DIAGNÓSTICO:
+${p.diagnostico}
+
+SOLUCIÓN:
+${p.solucion}
+
+VALIDACIÓN:
+${p.validacion}
+
+PREVENCIÓN:
+${p.prevencion}
+`;
+}).join('\n-------------------------\n');
+
+return [{
+  json: {
+    pregunta,
+    contexto,
+    articulos_encontrados: resultados.length
+  }
+}];</code></pre><div class="ver"><code>pregunta</code>, <code>contexto</code> y <code>articulos_encontrados</code>.</div></details><details class="nodo"><summary>F. <code>generateAnswer</code> <small>HTTP Request</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de prepareContext</span> <b>→</b> <span><code>http</code></span> <b>→</b> <span><b>HTTP Request</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Method</td><td><code>POST</code></td></tr><tr><td>URL</td><td><code>https://openrouter.ai/api/v1/chat/completions</code></td></tr><tr><td>Authentication</td><td>Predefined Credential Type</td></tr><tr><td>Credential Type</td><td>OpenRouter (tu credencial)</td></tr><tr><td>Send Body</td><td>activado</td></tr><tr><td>Body Content Type</td><td>JSON</td></tr><tr><td>Specify Body</td><td>Using Fields Below</td></tr><tr><td><b>Body Parameters</b>, fila 1</td><td><b>Name:</b> <code>model</code><br><b>Value:</b> <code>nvidia/nemotron-3-ultra-550b-a55b:free</code></td></tr><tr><td><b>Body Parameters</b>, fila 2</td><td><b>Name:</b> <code>messages</code><br><b>Value:</b> en modo <i>Expression</i>, pega:<pre data-lang="js"><code>{{ [
+  {
+    role: "system",
+    content: "Eres un asistente especializado en soporte técnico de TI. Responde en español. Utiliza exclusivamente la información del contexto proporcionado. No inventes procedimientos ni soluciones. Si el contexto no contiene información suficiente, indícalo claramente. Organiza las respuestas con problema, posibles causas, diagnóstico y solución. Cita los artículos utilizados mediante su ID y título."
+  },
+  {
+    role: "user",
+    content: "CONTEXTO DE LA BASE DE CONOCIMIENTO:\n\n" + $json.contexto + "\n\nPREGUNTA DEL USUARIO:\n" + $json.pregunta
+  }
+] }}</code></pre></td></tr><tr><td>Nombre del nodo</td><td><code>generateAnswer</code></td></tr></table></div><div class="ver"><code>choices[0].message.content</code>.</div></details><details class="nodo"><summary>G. <code>formatResponse</code> <small>Code</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de generateAnswer</span> <b>→</b> <span><code>code</code></span> <b>→</b> <span><b>Code in JavaScript</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Mode</td><td><b>Run Once for All Items</b></td></tr><tr><td>Nombre del nodo</td><td><code>formatResponse</code></td></tr></table></div><pre data-lang="js"><code>const respuesta = $json.choices?.[0]?.message?.content;
+
+if (!respuesta) {
+  throw new Error('El modelo no generó una respuesta');
+}
+
+return {
+  json: {
+    output: respuesta
+  }
+};</code></pre><div class="ver">El chat muestra <code>output</code>.</div></details>
+<div class="ver">✅ <b>Debes ver:</b> el chat responde citando artículos.</div>
+<label class="hecho"><input type="checkbox" data-paso="7"> Paso 7 hecho</label>
+</section>
+<section class="paso" id="p8">
+<h2><span class="num">8</span> Prueba el chat</h2>
+<p class="que">Incluye una pregunta que no esté en el documento.</p>
+<div class="tabla"><table><tr><th>Pregunta</th><th>Qué esperar</th></tr><tr><td><code>Qdrant rechaza mis puntos por la dimensión del vector</code></td><td>Cita el artículo 1</td></tr><tr><td><code>OpenRouter me responde 402</code></td><td>Cita el artículo 3</td></tr><tr><td><code>n8n dice que no tiene acceso al archivo</code></td><td>Cita el artículo 4</td></tr><tr><td><code>¿Cómo configuro una impresora?</code></td><td>No hay información suficiente</td></tr></table></div>
+<div class="ver">✅ <b>Debes ver:</b> artículos correctos según los <code>score</code> de <code>searchQdrant</code>.</div>
+<label class="hecho"><input type="checkbox" data-paso="8"> Paso 8 hecho</label>
+</section>
+<section id="fin"><h2>📦 Entrega</h2><ul><li><label><input type="checkbox"> Salida de la verificación de la clave, <b>sin mostrar la clave</b>.</label></li><li><label><input type="checkbox"> Captura de los workflows ejecutados.</label></li><li><label><input type="checkbox"> <code>points_count</code>, <code>size</code> y un punto con su <code>payload</code>.</label></li><li><label><input type="checkbox"> Respuesta a una pregunta fuera de la base.</label></li></ul></section>
+<h2 class="titulo">Extras (opcionales)</h2><details class="extra" id="problemas"><summary>🚑 Algo falló</summary><div class="tabla"><table><tr><th>Síntoma</th><th>Causa</th><th>Solución</th></tr><tr><td><code>401</code></td><td>Clave incorrecta, borrada o variable vacía</td><td>Repite el Paso 1 y revisa la credencial en n8n.</td></tr><tr><td><code>402</code></td><td>Sin saldo o límite de la clave agotado</td><td>Revisa el Paso 2 y tus créditos.</td></tr><tr><td><code>403</code></td><td>Presupuesto o restricción de la cuenta</td><td>Revisa los límites de la clave.</td></tr><tr><td><code>429</code></td><td>Demasiadas peticiones, tuyas o del proveedor</td><td>Espera o usa otro modelo.</td></tr><tr><td>Ningún proveedor disponible para el modelo</td><td>Tu configuración de privacidad lo excluye</td><td>Revisa https://openrouter.ai/settings/privacy. Algunos proveedores pueden usar tus datos para entrenar.</td></tr><tr><td><code>The file ... doesn't exist</code> o el nodo no devuelve datos</td><td>Falta el documento o la ruta es otra</td><td>Revisa <code>documentos/documento-soporte.md</code>.</td></tr><tr><td><code>No se encontraron artículos</code></td><td>Encabezados con otro formato</td><td>Usa <code>## ART-001. Título</code>.</td></tr><tr><td><code>401</code> / <code>402</code></td><td>Clave incorrecta o sin créditos</td><td>Ver Práctica 5.</td></tr><tr><td><code>Dimensiones incorrectas</code></td><td>Modelo que no genera 1024</td><td>Usa <code>baai/bge-m3</code>.</td></tr><tr><td><code>404</code> al guardar</td><td>La colección no existe</td><td>Paso 2.</td></tr><tr><td><code>Vector dimension error</code></td><td>La URL apunta a una colección de 768</td><td>Usa <code>base_conocimiento_2</code> en el nodo 3.8.</td></tr><tr><td>Error de longitud o de tokens en el embedding</td><td>Modelo con límite bajo</td><td>Nodo 3.6: usa <code>baai/bge-m3</code>.</td></tr><tr><td><code>404</code> en <code>SearchQdrant</code></td><td>La colección no existe</td><td>Práctica 6, Paso 2.</td></tr><tr><td>Artículos que no tienen relación</td><td>Modelo distinto al indexar y consultar</td><td>Paso 1: unifica el modelo y reindexa.</td></tr><tr><td><code>El modelo no generó una respuesta</code></td><td>El proveedor devolvió un error</td><td>Revisa la salida de <code>GenerateAnswer</code>.</td></tr></table></div></details><details class="extra" id="experimentos"><summary>🎯 Experimentos</summary><ol><li>Ejecuta la indexación dos veces: ¿cambia <code>points_count</code>?</li><li>Marca ART-005 como verificado y reindexa.</li><li>Pon ART-002 como inactivo: ¿desaparece de Qdrant?</li><li>Cambia <code>limit</code> a 1 y a 5.</li><li>Quita la instrucción de <code>texto_embedding</code> y compara los <code>score</code>.</li></ol></details>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+
+/* Colores según el lenguaje (cada grupo del patrón es un tipo de pieza) */
+const CADENA = `"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\])*'`;
+const patron = (partes, extra = '') => ({
+  clases: partes.map(p => p[0]),
+  re: new RegExp(partes.map(p => `(${p[1]})`).join('|'), 'gm' + extra)
+});
+const LENGUAJES = {
+  sql: patron([['com', '--.*$'], ['str', `'(?:''|[^'])*'`], ['str', 'E(?=\')'],
+    ['typ', '\\b(?:SERIAL|INT|TEXT|BOOLEAN|TIMESTAMPTZ|vector)\\b'],
+    ['fn', '\\b(?:now|string_agg|string_to_array|array_position|COALESCE|ANY)(?=\\()'],
+    ['kw', '\\b(?:SELECT|FROM|WHERE|JOIN|LEFT|ON|GROUP|ORDER|BY|AS|AND|OR|IS|NOT|NULL|CREATE|TABLE|PRIMARY|KEY|REFERENCES|UNIQUE|DEFAULT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CASCADE|FUNCTION|RETURNS|TRIGGER|LANGUAGE|BEGIN|END|RETURN|CASE|WHEN|THEN|ELSE|BEFORE|AFTER|OF|FOR|EACH|ROW|EXECUTE|EXTENSION|ALTER|ADD|COLUMN|LIMIT|trigger|plpgsql|true|false)\\b'],
+    ['ann', '\\$\\$|\\$\\d+'], ['num', '\\b\\d+\\b']]),
+  js: patron([['com', '//.*$'], ['str', CADENA + '|`[^`]*`'],
+    ['kw', '\\b(?:const|let|if|throw|new|return|true|false|null)\\b'],
+    ['ann', '\\{\\{|\\}\\}|\\$(?:json|input)\\b|\\$(?=\\()'],
+    ['attr', '\\b[A-Za-z_]\\w*(?=\\s*:)'], ['fn', '\\b[A-Za-z_]\\w*(?=\\()'], ['num', '\\b\\d+(?:\\.\\d+)?\\b']]),
+  bash: patron([['com', '#.*$'], ['str', CADENA], ['fn', '^(?:docker|curl|echo|openssl)\\b|(?<=\\$\\()openssl'],
+    ['attr', '(?<=\\s)--?[A-Za-z][\\w-]*'], ['num', '\\b\\d+\\b']]),
+  yaml: patron([['com', '#.*$'], ['str', CADENA], ['attr', '^\\s*[\\w.-]+(?=:)'],
+    ['ann', '\\$\\{[^}]*\\}'], ['num', '\\b\\d+(?:\\.\\d+)*[a-z]?\\b']]),
+  texto: patron([['ann', '[→─└┴┐]+'], ['kw', '\\b(?:true|false)\\b']])
+};
+const lenguaje = c =>
+  /^\s*(version|services|volumes|postgres):/.test(c) ? 'yaml' :
+  /^(docker|curl|echo|cd) /.test(c) ? 'bash' :
+  /^(SELECT|CREATE|UPDATE|ALTER|--)/.test(c) ? 'sql' :
+  /^(\{\{|const |http)/.test(c) ? 'js' : 'texto';
+const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+document.querySelectorAll('pre:not(#registro)').forEach(pre => {
+  const codigo = pre.textContent, tipo = pre.dataset.lang || lenguaje(codigo), {re, clases} = LENGUAJES[tipo];
+  let html = '', fin = 0;
+  for (const m of codigo.matchAll(re)) {
+    const clase = clases[m.slice(1).findIndex(x => x !== undefined)];
+    html += escapar(codigo.slice(fin, m.index)) + `<span class="t-${clase}">${escapar(m[0])}</span>`;
+    fin = m.index + m[0].length;
+  }
+  pre.dataset.lang = tipo;
+  pre.innerHTML = '<code>' + html + escapar(codigo.slice(fin)) + '</code>';
+});
+
+/* Botones de copiar */
+document.querySelectorAll('pre:not(#registro)').forEach(pre => {
+  const caja = document.createElement('div');
+  caja.className = 'codigo';
+  pre.replaceWith(caja);
+  const b = document.createElement('button');
+  b.className = 'copiar';
+  b.textContent = 'Copiar';
+  b.onclick = () => navigator.clipboard.writeText(pre.textContent).then(
+    () => b.textContent = '¡Copiado!',
+    () => b.textContent = 'Selecciona y copia');
+  b.onmouseleave = () => b.textContent = 'Copiar';
+  caja.append(pre, b);
+});
+
+/* Avance de los pasos (se recuerda en este navegador) */
+let hechos = [];
+try { hechos = JSON.parse(localStorage.getItem('03-openrouter-pasos')) || []; } catch (e) {}
+const casillas = [...document.querySelectorAll('[data-paso]')];
+function avance() {
+  casillas.forEach(c => {
+    c.closest('.paso').classList.toggle('listo', c.checked);
+    $(`nav a[data-n="${c.dataset.paso}"]`).classList.toggle('listo', c.checked);
+  });
+  const n = casillas.filter(c => c.checked).length;
+  $('#avance').style.width = (n / casillas.length * 100) + '%';
+  $('#cuenta').textContent = n === casillas.length ? `🎉 ¡Terminaste los ${n} pasos!` : `${n} de ${casillas.length} pasos hechos`;
+}
+casillas.forEach(c => {
+  c.checked = hechos.includes(c.dataset.paso);
+  c.onchange = () => {
+    avance();
+    try { localStorage.setItem('03-openrouter-pasos', JSON.stringify(casillas.filter(x => x.checked).map(x => x.dataset.paso))); } catch (e) {}
+  };
+});
+avance();
+
+/* Mostrar u ocultar cada paso (empiezan ocultos) */
+document.querySelectorAll('.paso').forEach(p => {
+  const h = p.querySelector('h2'), cuerpo = document.createElement('div'), b = document.createElement('button');
+  const que = p.querySelector('.que');
+  while (que.nextSibling) cuerpo.append(que.nextSibling);
+  p.append(cuerpo);
+  b.type = 'button';
+  b.className = 'ver-btn';
+  h.append(b);
+  p.ver = si => {
+    cuerpo.hidden = !si;
+    b.textContent = si ? '🙈 Ocultar' : '👁 Mostrar';
+    b.setAttribute('aria-expanded', si);
+  };
+  h.onclick = () => p.ver(cuerpo.hidden);
+  p.ver(false);
+});
+
+/* Un enlace del menú abre su paso o su extra */
+const abrir = () => {
+  const d = location.hash && $(location.hash);
+  if (!d) return;
+  if (d.tagName === 'DETAILS') d.open = true;
+  if (d.ver) d.ver(true);
+};
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => setTimeout(abrir)));
+addEventListener('hashchange', abrir);
+abrir();
+</script>
+</body>
+</html>

@@ -135,3 +135,6 @@ textarea { width: 100%; min-height: 7rem; font-family: ui-monospace, monospace; 
   #menu { position: static; max-height: 12rem; }
   .laboratorio { grid-template-columns: minmax(0, 1fr); }
 }
+/* Sin el recuadro negro del navegador al tocar el mapa; con teclado se marca el borde del nodo */
+.mapa .rama:focus, .mapa a:focus { outline: none; }
+.mapa .rama:focus-visible rect, .mapa a:focus-visible rect { stroke-width: 4; }

@@ -141,3 +141,8 @@ textarea { width: 100%; min-height: 7rem; font-family: ui-monospace, monospace; 
 /* Sin el recuadro negro del navegador al tocar el mapa; con teclado se marca el borde del nodo */
 .mapa .rama:focus, .mapa a:focus { outline: none; }
 .mapa .rama:focus-visible rect, .mapa a:focus-visible rect { stroke-width: 4; }
+.explicacion p { margin: .5rem 0; max-width: 75ch; }
+.explicacion ul { margin: .3rem 0 .6rem; }
+.explicacion .tabla-capas { margin: .6rem 0 .8rem; }
+.explicacion th { background: #f1efe8; }
+body.clase .explicacion p { max-width: none; }

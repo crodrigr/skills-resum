@@ -80,8 +80,24 @@
     </div>
     <p class="ayuda">Archivo: <code>${c.archivo}</code>. Cambiar un valor, ejecutarlo y observar qué pasa.</p>`;
 
+  /* Explicación larga: párrafos, viñetas (líneas que empiezan con "- ") y tablas (lista de filas). */
+  function explicacion(bloques) {
+    let html = "", lista = [];
+    const cerrar = () => { if (lista.length) html += `<ul>${lista.join("")}</ul>`; lista = []; };
+    for (const b of bloques) {
+      if (typeof b === "string" && b.startsWith("- ")) { lista.push(`<li>${texto(b.slice(2))}</li>`); continue; }
+      cerrar();
+      if (typeof b === "string") { html += `<p>${texto(b)}</p>`; continue; }
+      const [cabeza, ...filas] = b;
+      html += `<div class="tabla-capas"><table><thead><tr>${cabeza.map(c => `<th>${texto(c)}</th>`).join("")}</tr></thead>
+        <tbody>${filas.map(f => `<tr>${f.map(c => `<td>${texto(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+    cerrar();
+    return `<div class="explicacion">${html}</div>`;
+  }
+
   const modal = document.getElementById("modal");
-  const APARTADOS = ["📘 ¿Qué es?", "🎯 ¿Para qué sirve?", "✅ ¿Por qué usarlo?", "⚠️ Ojo con esto"];
+  const APARTADOS = ["📘 ¿Qué es?", "🎯 ¿Para qué sirve?", "✅ ¿Por qué usarlo?", "🌍 Un caso real", "⚠️ Errores frecuentes"];
 
   function verMas(u, i) {        // i === null: la unidad completa
     const rama = i === null ? null : u.ramas[i];
@@ -171,6 +187,14 @@
         <div class="analogia">💡 <b>Para explicarlo:</b> ${texto(u.analogia)}<br><button type="button" class="mas" data-mas="" aria-haspopup="dialog">📖 Ver más</button></div>
       </section>
       <section class="bloque">
+        <h2>🧭 La idea en detalle</h2>
+        ${explicacion(u.idea)}
+      </section>
+      <details class="bloque paso-plegable">
+        <summary><h2>📚 Palabras clave</h2></summary>
+        ${explicacion([[["Término", "Significado"], ...u.glosario]])}
+      </details>
+      <section class="bloque">
         <h2>🧠 Mapa mental</h2>
         <div class="mapa">${u.svg}</div>
         <p class="ayuda">👆 Tocar una rama del mapa o una tarjeta muestra un ejemplo de ese concepto.</p>
@@ -252,6 +276,8 @@
         <div class="detalle-titulo"><h3>🔎 ${texto(rama[0])}</h3><button type="button" data-cerrar aria-label="Cerrar ejemplo">✖</button></div>
         <p>${texto(rama[2])}</p>
         <p><button type="button" class="mas" data-mas="${elegida}" aria-haspopup="dialog">📖 Ver más</button></p>
+        ${explicacion(c.detalle)}
+        <p class="rotulo">💻 En código</p>
         ${cuerpoConcepto(u, c, elegida)}`;
       panel.querySelector("[data-cerrar]").addEventListener("click", () => resaltar(elegida));
       panel.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click", () => copiar(b, c.codigo)));

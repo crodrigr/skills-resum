@@ -60,6 +60,9 @@ body[data-motor="ollama"] .solo-openrouter,body[data-motor="openrouter"] .solo-o
 .motor{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:#f1efe8;border-radius:10px;padding:.6rem .8rem}
 .motor button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
 td pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2.4rem}td .codigo{margin:.3rem 0 0}
+pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:700 .7rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem}
+.t-kw{color:#c792ea}.t-str{color:#a5d6a7}.t-com{color:#8b99ad;font-style:italic}.t-ann{color:#ffcb6b}
+.t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
 </style>
 </head>
 <body data-motor="ollama">
@@ -488,6 +491,46 @@ LIMIT 3;</code></pre>
 
 <script>
 const $ = s => document.querySelector(s);
+
+/* Colores según el lenguaje (cada grupo del patrón es un tipo de pieza) */
+const CADENA = `"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\])*'`;
+const patron = (partes, extra = '') => ({
+  clases: partes.map(p => p[0]),
+  re: new RegExp(partes.map(p => `(${p[1]})`).join('|'), 'gm' + extra)
+});
+const LENGUAJES = {
+  sql: patron([['com', '--.*$'], ['str', `'(?:''|[^'])*'`], ['str', 'E(?=\')'],
+    ['typ', '\\b(?:SERIAL|INT|TEXT|BOOLEAN|TIMESTAMPTZ|vector)\\b'],
+    ['fn', '\\b(?:now|string_agg|string_to_array|array_position|COALESCE|ANY)(?=\\()'],
+    ['kw', '\\b(?:SELECT|FROM|WHERE|JOIN|LEFT|ON|GROUP|ORDER|BY|AS|AND|OR|IS|NOT|NULL|CREATE|TABLE|PRIMARY|KEY|REFERENCES|UNIQUE|DEFAULT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CASCADE|FUNCTION|RETURNS|TRIGGER|LANGUAGE|BEGIN|END|RETURN|CASE|WHEN|THEN|ELSE|BEFORE|AFTER|OF|FOR|EACH|ROW|EXECUTE|EXTENSION|ALTER|ADD|COLUMN|LIMIT|trigger|plpgsql|true|false)\\b'],
+    ['ann', '\\$\\$|\\$\\d+'], ['num', '\\b\\d+\\b']]),
+  js: patron([['com', '//.*$'], ['str', CADENA + '|`[^`]*`'],
+    ['kw', '\\b(?:const|let|if|throw|new|return|true|false|null)\\b'],
+    ['ann', '\\{\\{|\\}\\}|\\$(?:json|input)\\b|\\$(?=\\()'],
+    ['attr', '\\b[A-Za-z_]\\w*(?=\\s*:)'], ['fn', '\\b[A-Za-z_]\\w*(?=\\()'], ['num', '\\b\\d+(?:\\.\\d+)?\\b']]),
+  bash: patron([['com', '#.*$'], ['str', CADENA], ['fn', '^(?:docker|curl|echo|openssl)\\b|(?<=\\$\\()openssl'],
+    ['attr', '(?<=\\s)--?[A-Za-z][\\w-]*'], ['num', '\\b\\d+\\b']]),
+  yaml: patron([['com', '#.*$'], ['str', CADENA], ['attr', '^\\s*[\\w.-]+(?=:)'],
+    ['ann', '\\$\\{[^}]*\\}'], ['num', '\\b\\d+(?:\\.\\d+)*[a-z]?\\b']]),
+  texto: patron([['ann', '[→─└┴┐]+'], ['kw', '\\b(?:true|false)\\b']])
+};
+const lenguaje = c =>
+  /^\s*(version|services|volumes|postgres):/.test(c) ? 'yaml' :
+  /^(docker|curl|echo|cd) /.test(c) ? 'bash' :
+  /^(SELECT|CREATE|UPDATE|ALTER|--)/.test(c) ? 'sql' :
+  /^(\{\{|const |http)/.test(c) ? 'js' : 'texto';
+const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+document.querySelectorAll('pre:not(#registro)').forEach(pre => {
+  const codigo = pre.textContent, tipo = lenguaje(codigo), {re, clases} = LENGUAJES[tipo];
+  let html = '', fin = 0;
+  for (const m of codigo.matchAll(re)) {
+    const clase = clases[m.slice(1).findIndex(x => x !== undefined)];
+    html += escapar(codigo.slice(fin, m.index)) + `<span class="t-${clase}">${escapar(m[0])}</span>`;
+    fin = m.index + m[0].length;
+  }
+  pre.dataset.lang = tipo;
+  pre.innerHTML = '<code>' + html + escapar(codigo.slice(fin)) + '</code>';
+});
 
 /* Botones de copiar */
 document.querySelectorAll('pre:not(#registro)').forEach(pre => {

@@ -7,6 +7,7 @@ Abre `index.html` con doble clic para elegir un tema.
 | ☕ Java | [skill-java/](skill-java/) | 20 unidades, mini proyecto y proyecto final |
 | ⚡ JavaScript | [skill-javascript/](skill-javascript/) | 6 resúmenes: módulos 03 y 05 a 09 |
 | 🍃 Spring Boot | [skill-spring-boot/](skill-spring-boot/) | 8 unidades y un apartado sobre DTO |
+| 🤖 IA conversacional | [skill-conversacional-ia/](skill-conversacional-ia/) | RAG sobre PostgreSQL y proyecto final básico |
 
 ## Añadir un resumen
 

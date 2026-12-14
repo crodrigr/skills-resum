@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IA conversacional: resúmenes prácticos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f4ee; color: #1f2937; font-family: "Segoe UI", Ubuntu, system-ui, sans-serif; line-height: 1.55; }
+    header { background: #1f2937; color: #fff; padding: 2rem 1rem; text-align: center; }
+    header h1 { margin: 0 0 .3rem; }
+    header p { margin: 0; color: #cbd5e1; }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
+    .skill { display: block; background: #fff; border: 1px solid #e5e1d6; border-top: 8px solid var(--c); border-radius: 14px; padding: 1.2rem 1.4rem; color: inherit; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+    .skill:hover, .skill:focus-visible { transform: translateY(-4px); box-shadow: 0 8px 18px #0002; }
+    .icono { font-size: 2.4rem; }
+    .skill h2 { margin: .3rem 0; color: var(--c); }
+    .skill p { margin: 0; }
+    .volver { display: inline-block; margin-bottom: .5rem; color: #cbd5e1; }
+    .skill small { display: block; margin-top: .8rem; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="volver" href="../index.html">← Todos los temas</a>
+    <h1>🤖 IA conversacional</h1>
+    <p>Elige una sección y síguela paso a paso.</p>
+  </header>
+  <main>
+    <a class="skill" href="rag-bd-relacional/index.html" style="--c:#1971c2">
+      <span class="icono">🗄️</span>
+      <h2>RAG sobre PostgreSQL</h2>
+      <p>Indexa tablas SQL en Qdrant y pregunta desde un chat de n8n.</p>
+      <small>6 pasos · Ollama (por defecto) u OpenRouter</small>
+    </a>
+
+    <a class="skill" href="proyecto-final-basico/index.html" style="--c:#2f9e44">
+      <span class="icono">🛠️</span>
+      <h2>Proyecto final básico</h2>
+      <p>Soporte TI en tres capas: Spring Boot, H2, n8n (RAG) y una página web.</p>
+      <small>7 pasos · requiere n8n con la base de conocimiento indexada</small>
+    </a>
+  </main>
+</body>
+</html>

@@ -37,8 +37,8 @@
   }[u.lang]);
   const ENTORNO = {
     py: "Solo se necesita Python 3; no hay que instalar librerías.",
-    sql: "Se necesita el contenedor: `docker run -d --name bd-curso -e MYSQL_ROOT_PASSWORD=curso mysql:8.4` (esperar cerca de un minuto la primera vez). El programa borra y vuelve a crear la base `practica`.",
-    js: "Se necesita el contenedor: `docker run -d --name mongo-curso mongo:7`. El programa vacía la base `practica`.",
+    sql: "Se necesita el contenedor `bd-curso`: ver 🐳 Docker y conexión. El programa borra y vuelve a crear la base `practica`.",
+    js: "Se necesita el contenedor `mongo-curso`: ver 🐳 Docker y conexión. El programa vacía la base `practica`.",
   };
 
   const figura = svg => svg ? `
@@ -96,7 +96,69 @@
     return `<div class="explicacion">${html}</div>`;
   }
 
+  /* Unidad visual: tablas que cambian por pasos. "!|x" problema, "*|x" repetida, "+|x" nueva, "-|x" borrada. */
+  const MARCAS = { "!": "mal", "*": "repe", "+": "nueva", "-": "borrada", a: "parte-a", b: "parte-b" };
+  const celda = v => {
+    const m = v.match(/^([!*+\-ab])\|(.*)$/);
+    return m ? `<td class="${MARCAS[m[1]]}">${escapar(m[2])}</td>` : `<td>${escapar(v)}</td>`;
+  };
+  const tablaDatos = t => `<figure class="tabla-datos"><figcaption>${escapar(t.nombre)}</figcaption>
+    <table><thead><tr>${t.cols.map(c => `<th>${escapar(c)}</th>`).join("")}</tr></thead>
+    <tbody>${t.filas.map(f => `<tr>${f.map(celda).join("")}</tr>`).join("")}</tbody></table></figure>`;
+  const peticion = (pide, estado, cuerpo) => `<div class="intercambio">
+    <div><p class="rotulo">📤 El cliente pide</p><pre>${escapar(pide)}</pre></div>
+    <div><p class="rotulo">📥 El servidor responde</p><pre class="consola"><b class="estado e${estado[0]}">${escapar(estado)}</b>\n${escapar(cuerpo)}</pre></div></div>`;
+  const eleccion = (q, i) => `<div class="eleccion" data-correcta="${q[2]}" data-porque="${escapar(q[3]).replace(/"/g, "&quot;")}">
+    <p><b>${i + 1}. ${texto(q[0])}</b></p>
+    <div class="botones">${q[1].map((o, j) => `<button type="button" data-elige="${j}">${texto(o)}</button>`).join("")}</div>
+    <p class="veredicto" aria-live="polite"></p></div>`;
+  /* Enunciado con [e:…] entidades, [a:…] atributos, [r:…] relaciones y [c:…] cantidades; se resaltan las pedidas. */
+  const TIPOS = { e: "entidad", a: "atributo", r: "relación", c: "cantidad" };
+  const enunciado = (t, ver) => `<blockquote class="enunciado"><p>${escapar(t).replace(/\[([earc]):([^\]]+)\]/g,
+      (_, k, w) => ver.includes(k) ? `<mark class="m-${k}">${w}</mark>` : w)}</p>
+    ${[...ver].map(k => `<span class="leyenda m-${k}">${TIPOS[k]}</span>`).join(" ")}</blockquote>`;
+  const visor = pasos => `<div class="visor">
+    <div class="pasos-botones" role="group" aria-label="Pasos">${pasos.map((p, i) =>
+      `<button type="button" data-paso="${i}" aria-pressed="${i === 0}">${escapar(p.boton)}</button>`).join("")}</div>
+    ${pasos.map((p, i) => `<div data-vista-paso="${i}" ${i ? "hidden" : ""}>
+      ${p.enunciado ? enunciado(...p.enunciado) : ""}
+      <div class="nota">${[].concat(p.nota).map(n => `<p>${texto(n)}</p>`).join("")}</div>
+      ${p.docker ? `<div class="botones">${botonDocker(p.docker)}</div>` : ""}
+      ${p.flujo ? `<div class="flujo">${p.flujo.map(([t, d, e]) => `<div class="caja ${e}"><b>${escapar(t)}</b><span>${escapar(d)}</span></div>`).join(`<span class="flecha" aria-hidden="true">→</span>`)}</div>` : ""}
+      ${p.http ? peticion(...p.http) : ""}
+      ${p.tablas.length ? `<div class="tablas">${p.tablas.map(tablaDatos).join("")}</div>` : ""}
+      ${p.svg ? `<div class="dibujo">${p.svg}</div>` : ""}
+      ${p.fuente ? `<div class="codigo-paso"><p class="rotulo">💻 Se escribe</p><pre data-fuente>${colorear(p.fuente, contenido.dataset.lang)}</pre>
+        <p class="rotulo">📥 ${contenido.dataset.lang === "js" ? "MongoDB" : "MySQL"} responde</p><pre class="consola">${escapar(p.salida)}</pre>
+        <div class="botones"><button type="button" data-copiar-paso>📋 Copiar este paso</button></div></div>` : ""}
+      ${pasos.length > 5 ? `<div class="avance">${i ? `<button type="button" data-paso="${i - 1}">← Paso anterior</button>` : "<span></span>"}
+        ${i < pasos.length - 1 ? `<button type="button" class="principal" data-paso="${i + 1}">Siguiente: ${escapar(pasos[i + 1].boton)} →</button>` : "<span></span>"}</div>` : ""}</div>`).join("")}
+    ${pasos.some(p => p.tablas.length) ? `<p class="ayuda">🔑 clave primaria · 🔗 clave foránea · <span class="leyenda repe">destacado</span> <span class="leyenda mal">problema</span> <span class="leyenda nueva">nuevo</span></p>` : ""}
+  </div>`;
+
   const modal = document.getElementById("modal");
+  /* Panel único de Docker y conexión: se abre encima de la unidad sin perder el paso. */
+  const botonDocker = cual => `<button type="button" data-docker="${cual}" aria-haspopup="dialog">🐳 Docker y conexión</button>`;
+  const bloqueDocker = b => `<div class="bloque-docker codigo-paso"><h4>${texto(b.titulo)}</h4>
+    ${b.fuente ? `<pre data-fuente>${escapar(b.fuente)}</pre><div class="botones"><button type="button" data-copiar-paso>📋 Copiar</button></div>` : ""}
+    ${b.salida ? `<p class="rotulo">📥 Responde</p><pre class="consola">${escapar(b.salida)}</pre>` : ""}
+    ${b.nota ? `<p class="ayuda">${texto(b.nota)}</p>` : ""}
+    ${b.tablas.length ? `<div class="tablas">${b.tablas.map(tablaDatos).join("")}</div>` : ""}</div>`;
+  function verDocker(cual) {
+    modal.style.setProperty("--c", "#1c7ed6");
+    modal.classList.add("ancho");
+    modal.innerHTML = `
+      <div class="modal-titulo">
+        <h2 id="modal-titulo">🐳 Docker y conexión</h2>
+        <button type="button" data-cerrar-modal aria-label="Cerrar">✖</button>
+      </div>
+      <p>${texto(window.DOCKER.intro)}</p>
+      ${window.DOCKER.secciones.map(s => `<details class="seccion-docker" ${s.id === cual ? "open" : ""}><summary>${texto(s.titulo)}</summary>${s.bloques.map(bloqueDocker).join("")}</details>`).join("")}
+      <div class="botones"><button type="button" class="principal" data-cerrar-modal>Ocultar</button></div>`;
+    modal.showModal();
+    modal.scrollTop = 0;
+  }
+
   const APARTADOS = ["📘 ¿Qué es?", "🎯 ¿Para qué sirve?", "✅ ¿Por qué usarlo?", "🌍 Un caso real", "⚠️ Errores frecuentes"];
 
   function verMas(u, i) {        // i === null: la unidad completa
@@ -139,8 +201,11 @@
   }
 
   function cuerpoConcepto(u, c, i) {
-    return `${figura(c.diagrama)}${programa(c, u.lang)}
-      <div class="botones"><button type="button" data-copiar>📋 Copiar este ejemplo</button> ${botonCodigo("c" + i)}</div>`;
+    if (c.casos) return c.casos.map(eleccion).join("");
+    const codigo = c.codigo ? `${figura(c.diagrama)}${programa(c, u.lang)}
+      <div class="botones"><button type="button" data-copiar>📋 Copiar este ejemplo</button> ${botonCodigo("c" + i)}</div>` : "";
+    if (!c.pasos) return codigo;
+    return visor(c.pasos) + (codigo ? `<details class="ver-arbol"><summary>💻 Ver el código (opcional)</summary>${codigo}</details>` : "");
   }
 
   function pintarMenu(actual) {
@@ -164,7 +229,7 @@
           <li><b>Mirar el mapa</b> y tocar cada rama para ver un ejemplo de ese concepto.</li>
           <li><b>Predecir</b> qué imprime el ejemplo y pulsar ▶ para comprobarlo.</li>
           <li><b>Responder</b> el mini reto.</li>
-          <li><b>Resolver</b> el ejercicio en el computador y pegar la salida para verificarla.</li>
+          <li><b>Resolver</b> el ejercicio: en el computador, pegando la salida para verificarla, o eligiendo respuestas en las unidades visuales.</li>
         </ol>
       </section>`;
   }
@@ -177,6 +242,39 @@
       boton.textContent = "Seleccionar el código y usar Ctrl+C";
     }
   }
+
+  const ejemploVisual = u => `
+      <details class="bloque paso-plegable" id="paso-ejemplo">
+        <summary><h2>👀 Ejemplo completo, paso a paso</h2></summary>
+        <p>${texto(u.ejemplo_desc)}</p>
+        ${visor(u.pasos)}
+        ${u.ejemplo ? `<details class="ver-arbol"><summary>💻 Ver el programa que lo hace (opcional)</summary>
+          <p class="ayuda">${texto(ENTORNO[u.lang])}</p>
+          <div class="botones">${botonDocker(u.lang === "js" ? "mongo" : "mysql")} <button type="button" id="btn-copiar">📋 Copiar código</button> ${botonCodigo("ejemplo")}</div>
+          <div class="laboratorio"><pre>${colorear(u.ejemplo, u.lang)}</pre><pre class="consola">${escapar(u.salida)}</pre></div>
+        </details>` : ""}
+        <p class="avanzar"><button type="button" class="principal" data-abrir="paso-reto">🎯 Seguir con el mini reto ↓</button></p>
+      </details>`;
+
+  const ejercicioVisual = u => `
+      <details class="bloque paso-plegable" id="paso-ejercicio">
+        <summary><h2>✍️ Ejercicio</h2></summary>
+        ${u.ejercicio && !u.inicio ? `<p>${texto(u.ejercicio)}</p>` : `<p>Elegir la respuesta correcta en cada caso.</p>`}
+        ${u.tablas || u.tabla ? `<div class="tablas">${(u.tablas || [u.tabla]).map(tablaDatos).join("")}</div>` : ""}
+        ${u.preguntas.map(eleccion).join("")}
+        <div id="resultado-visual" hidden>
+          <p class="mejora">${texto(u.logro || "🎉 ¡Ejercicio logrado! Así quedan las tablas en 3FN:")}</p>
+          <div class="tablas">${(u.resultado || []).map(tablaDatos).join("")}</div>
+        </div>
+        <div class="botones"><button type="button" id="btn-hecha"></button></div>
+        ${u.inicio ? `<details class="ver-arbol"><summary>💻 Reto opcional en Python</summary>
+          <p>${texto(u.ejercicio)}</p>
+          <p class="ayuda">Trabajar en <code>${u.carpeta}/Ejercicio.${EXT[u.lang]}</code>. ${texto(u.pista)}</p>
+          <pre>${colorear(u.inicio, u.lang)}</pre>
+          <details class="ver-arbol"><summary>🔑 Solución</summary><pre>${colorear(u.solucion, u.lang)}</pre>
+            <pre class="consola">${escapar(u.esperada)}</pre>${botonCodigo("solucion")}</details>
+        </details>` : ""}
+      </details>`;
 
   function unidad(u) {
     contenido.dataset.lang = u.lang;
@@ -201,6 +299,7 @@
         <div class="detalle" id="detalle" aria-live="polite" hidden></div>
         <div class="conceptos">${u.ramas.map((r, i) => `<div class="concepto" data-tarjeta="${i}" tabindex="0" style="--c:${COLORES[i % 6]}"><b>${texto(r[0])}</b><br>${texto(r[2])}<br><button type="button" class="mas" data-mas="${i}" aria-haspopup="dialog">📖 Ver más</button></div>`).join("")}</div>
       </section>
+      ${u.pasos ? ejemploVisual(u) : `
       <details class="bloque paso-plegable" id="paso-ejemplo">
         <summary><h2>💻 Ejemplo completo</h2></summary>
         <p>${texto(u.ejemplo_desc)}</p>
@@ -218,12 +317,13 @@
         </div>
         <p class="ayuda">La salida es la que dio este programa al ejecutarlo. Para probarlo, en <code>${u.carpeta}</code>: <code>${escapar(comando(u, "Ejemplo"))}</code></p>
         <p class="avanzar"><button type="button" class="principal" data-abrir="paso-reto">🎯 Seguir con el mini reto ↓</button></p>
-      </details>
+      </details>`}
       <details class="bloque paso-plegable" id="paso-reto">
         <summary><h2>🎯 Mini reto</h2></summary>
         ${u.quiz.map((q, i) => `<div class="pregunta" data-pregunta="${i}"><p><b>${texto(q[0])}</b></p>${q[1].map((o, j) => `<button type="button" data-opcion="${j}">${texto(o)}</button>`).join("")}<p class="veredicto" aria-live="polite"></p></div>`).join("")}
         <p class="avanzar"><button type="button" class="principal" data-abrir="paso-ejercicio">✍️ Seguir con el ejercicio ↓</button></p>
       </details>
+      ${u.preguntas ? ejercicioVisual(u) : `
       <details class="bloque paso-plegable" id="paso-ejercicio">
         <summary><h2>✍️ Ejercicio</h2></summary>
         <p>${texto(u.ejercicio)}</p>
@@ -245,7 +345,7 @@
           <button type="button" id="btn-hecha"></button>
         </div>
         <p class="veredicto" id="resultado" aria-live="polite"></p>
-      </details>
+      </details>`}
       <p class="paso">
         <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
         <span>${u.n < unidades.length ? `<a href="#u${u.n + 1}">Unidad ${u.n + 1} →</a>` : ""}</span>
@@ -277,7 +377,7 @@
         <p>${texto(rama[2])}</p>
         <p><button type="button" class="mas" data-mas="${elegida}" aria-haspopup="dialog">📖 Ver más</button></p>
         ${explicacion(c.detalle)}
-        <p class="rotulo">💻 En código</p>
+        <p class="rotulo">${c.casos ? "🧭 Elegir" : c.pasos ? "👀 Verlo" : "💻 En código"}</p>
         ${cuerpoConcepto(u, c, elegida)}`;
       panel.querySelector("[data-cerrar]").addEventListener("click", () => resaltar(elegida));
       panel.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click", () => copiar(b, c.codigo)));
@@ -292,7 +392,7 @@
     });
 
     let reloj = null;
-    $("btn-ver").addEventListener("click", () => {
+    $("btn-ver")?.addEventListener("click", () => {
       clearInterval(reloj);
       const lineas = u.salida.split("\n");
       const consola = $("consola");
@@ -303,8 +403,8 @@
         consola.textContent += lineas[i++] + "\n";
       }, 350);
     });
-    $("btn-copiar").addEventListener("click", e => copiar(e.currentTarget, u.ejemplo));
-    $("btn-copiar-inicio").addEventListener("click", e => copiar(e.currentTarget, u.inicio));
+    $("btn-copiar")?.addEventListener("click", e => copiar(e.currentTarget, u.ejemplo));
+    $("btn-copiar-inicio")?.addEventListener("click", e => copiar(e.currentTarget, u.inicio));
 
     contenido.querySelectorAll(".pregunta").forEach(div => {
       const q = u.quiz[div.dataset.pregunta];
@@ -317,8 +417,24 @@
     });
 
     for (const [boton, panel] of [["btn-pista", "pista"], ["btn-esperada", "esperada"], ["btn-solucion", "solucion"]]) {
-      $(boton).addEventListener("click", () => { $(panel).hidden = !$(panel).hidden; });
+      $(boton)?.addEventListener("click", () => { $(panel).hidden = !$(panel).hidden; });
     }
+
+    contenido.onclick = e => {          // respuestas de elegir: en los casos y en el ejercicio
+      const b = e.target.closest("[data-elige]");
+      if (!b) return;
+      const div = b.closest(".eleccion");
+      div.querySelectorAll("[data-elige]").forEach(x => x.classList.remove("bien", "mal"));
+      const ok = b.dataset.elige === div.dataset.correcta;
+      b.classList.add(ok ? "bien" : "mal");
+      div.dataset.ok = ok ? "1" : "";
+      div.querySelector(".veredicto").innerHTML = ok ? `✅ ${texto(div.dataset.porque)}` : "🤔 Casi. Mirar otra vez el ejemplo e intentarlo.";
+      const ejercicio = div.closest("#paso-ejercicio");
+      if (!ejercicio) return;
+      const todo = [...ejercicio.querySelectorAll(".eleccion")].every(x => x.dataset.ok);
+      $("resultado-visual").hidden = !todo;
+      if (todo) marcar(true);
+    };
 
     const etiquetaHecha = () => { $("btn-hecha").textContent = hechas.has(u.n) ? "↺ Marcar como pendiente" : "🏁 Marcar unidad como lograda"; };
     const marcar = valor => {
@@ -330,7 +446,7 @@
     etiquetaHecha();
     $("btn-hecha").addEventListener("click", () => marcar(!hechas.has(u.n)));
 
-    $("btn-comprobar").addEventListener("click", () => {
+    $("btn-comprobar")?.addEventListener("click", () => {
       const limpiar = t => t.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("mysql:"));
       const mias = limpiar($("mi-salida").value);
       const bien = limpiar(u.esperada);
@@ -361,6 +477,17 @@
     if (boton) accionDiagrama(boton);
     const codigo = e.target.closest("[data-codigo]");
     if (codigo) explicar(unidades.find(x => `#u${x.n}` === location.hash), codigo.dataset.codigo);
+    const docker = e.target.closest("[data-docker]");
+    if (docker) verDocker(docker.dataset.docker);
+    const copia = e.target.closest("[data-copiar-paso]");
+    if (copia) copiar(copia, copia.closest(".codigo-paso").querySelector("[data-fuente]").textContent);
+    const paso = e.target.closest("[data-paso]");
+    if (paso) {
+      const caja = paso.closest(".visor");
+      caja.querySelectorAll(".pasos-botones [data-paso]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paso === paso.dataset.paso));
+      caja.querySelectorAll("[data-vista-paso]").forEach(v => { v.hidden = v.dataset.vistaPaso !== paso.dataset.paso; });
+      if (!paso.closest(".pasos-botones")) caja.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     const abrir = e.target.closest("[data-abrir]");
     if (abrir) {
       const paso = document.getElementById(abrir.dataset.abrir);
@@ -374,7 +501,11 @@
   modal.addEventListener("click", e => {
     // clic en el fondo oscuro (el propio dialog) o en un botón de cerrar
     if (e.target === modal || e.target.closest("[data-cerrar-modal]")) modal.close();
+    const copia = e.target.closest("[data-copiar-paso]");
+    if (copia) copiar(copia, copia.closest(".codigo-paso").querySelector("[data-fuente]").textContent);
   });
+  modal.addEventListener("close", () => modal.classList.remove("ancho"));
+  document.getElementById("btn-docker").addEventListener("click", () => verDocker(""));
 
   document.getElementById("btn-proyectar").addEventListener("click", () => document.body.classList.toggle("clase"));
   window.addEventListener("hashchange", navegar);

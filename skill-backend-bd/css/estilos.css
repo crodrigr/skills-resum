@@ -146,3 +146,59 @@ textarea { width: 100%; min-height: 7rem; font-family: ui-monospace, monospace; 
 .explicacion .tabla-capas { margin: .6rem 0 .8rem; }
 .explicacion th { background: #f1efe8; }
 body.clase .explicacion p { max-width: none; }
+/* Unidad visual: tablas por pasos */
+.pasos-botones { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+.pasos-botones [aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; font-weight: 600; }
+.tablas { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+.tabla-datos { margin: 0; max-width: 100%; overflow-x: auto; animation: aparecer .3s ease; }
+.tabla-datos figcaption { font-weight: 700; margin-bottom: .25rem; }
+.tabla-datos table { border-collapse: collapse; background: #fff; font-size: .9rem; }
+.tabla-datos th, .tabla-datos td { border: 1px solid #cfcabc; padding: .3rem .6rem; text-align: left; white-space: nowrap; }
+.tabla-datos th { background: #f1efe8; }
+.repe { background: #fff3bf; }
+.mal { background: #ffc9c9; font-weight: 600; }
+.nueva { background: #d3f9d8; }
+td.borrada { background: #ffe3e3; text-decoration: line-through; color: #868e96; }
+td.parte-a { background: #d0ebff; }
+td.parte-b { background: #e5dbff; }
+.leyenda { border-radius: 4px; padding: 0 .4rem; }
+.eleccion { margin-top: .8rem; }
+.eleccion p { margin: .2rem 0; }
+.eleccion .botones { margin: .3rem 0; }
+.botones button.bien { background: #d3f9d8; border-color: #2f9e44; }
+.botones button.mal { background: #ffe3e3; border-color: #e03131; }
+/* Dibujos de cajas, petición y respuesta, diagramas */
+.flujo { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; margin: .5rem 0; }
+.caja { flex: 1 1 9rem; border: 2px solid #cfcabc; border-radius: 10px; background: #fff; padding: .5rem .7rem; animation: aparecer .3s ease; }
+.caja b, .caja span { display: block; }
+.caja.activa { border-color: #1c7ed6; background: #e7f5ff; }
+.caja.ok { border-color: #2f9e44; background: #ebfbee; }
+.caja.mal { border-color: #e03131; background: #fff5f5; }
+.flecha { align-self: center; color: var(--suave); font-size: 1.3rem; }
+.intercambio { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+.intercambio pre { min-height: 5rem; white-space: pre-wrap; }
+.estado.e2 { color: #8ce99a; } .estado.e4 { color: #ffd43b; } .estado.e5 { color: #ff8787; }
+.dibujo { overflow-x: auto; margin: .6rem 0; }
+.dibujo svg { max-width: 100%; height: auto; }
+/* Enunciado resaltado y avance entre pasos */
+.visor { scroll-margin-top: 4.5rem; }
+.enunciado { margin: 0 0 .6rem; padding: .7rem 1rem; background: #fdfcf8; border: 1px solid var(--linea); border-radius: 10px; font-size: 1.05rem; line-height: 1.9; }
+.enunciado p { margin: 0 0 .3rem; }
+.enunciado mark { border-radius: 4px; padding: .05rem .25rem; font-weight: 600; }
+.enunciado .leyenda { font-size: .85rem; }
+.m-e { background: #d0ebff; } .m-a { background: #fff3bf; } .m-r { background: #d3f9d8; } .m-c { background: #e5dbff; }
+.nota p { margin: .15rem 0; }
+.avance { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: .6rem; }
+.tabla-datos td { white-space: normal; }
+
+/* Panel de Docker y conexión */
+dialog.ancho { width: min(56rem, 95vw); max-width: 95vw; }
+.seccion-docker { border: 1px solid var(--borde, #ddd); border-radius: 10px; padding: .6rem .9rem; margin-bottom: .6rem; }
+.seccion-docker > summary { cursor: pointer; font-weight: 700; }
+.bloque-docker h4 { margin: 1rem 0 .4rem; }
+.bloque-docker pre { white-space: pre-wrap; }
+.bloque-docker .consola { min-height: 0; }
+
+/* Código de cada paso del ejemplo */
+.codigo-paso .consola { min-height: 0; white-space: pre; }
+[data-lang="js"] .codigo-paso .consola { white-space: pre-wrap; }

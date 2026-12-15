@@ -1,6 +1,6 @@
 # ☕ Resumen práctico del curso de Java
 
-Las 20 unidades en formato corto: **mapa mental**, ideas clave, **un ejemplo** y **un ejercicio**.
+Las 20 unidades en formato corto: **mapa mental**, ideas clave, **un ejemplo**, **un ejercicio**, los **ejercicios propuestos** y un **taller** (con la solución oculta) y una sección de **❓ Preguntas** (278 de los quizzes: por tema, al azar o todas, cada una con su respuesta).
 
 ## Cómo usarlo
 

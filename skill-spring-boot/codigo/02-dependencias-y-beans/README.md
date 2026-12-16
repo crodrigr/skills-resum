@@ -1,6 +1,6 @@
 # 🔌 Unidad 2: Dependencias y Java Beans
 
-Recordatorios de citas: el servicio pide un repositorio y un notificador, y Spring se los entrega.
+Inyección de dependencias en tres clases: el controlador pide el servicio y el servicio pide el repositorio.
 
 ## Ejecutar
 
@@ -14,15 +14,14 @@ En otra terminal (en Windows usa Git Bash):
 
 ```bash
 curl -s -w "\nHTTP %{http_code}\n" "http://localhost:8080/recordatorios/Irene"
-curl -s -w "\nHTTP %{http_code}\n" "http://localhost:8080/contacto/Mario"
 ```
 
 Detén la aplicación con `Ctrl+C`.
 
 ## Ejercicio
 
-Añade un `NotificadorWhatsapp` y haz que los recordatorios se envíen por WhatsApp.
+Crea un `ServicioSaludos` e inyéctalo en el controlador para que `GET /saludos/Irene` responda `Hola, Irene`.
 
-Pista: Crea la clase con `@Component` y `@Qualifier("whatsapp")`, y cambia el `@Qualifier` del constructor del servicio.
+Pista: Marca la clase nueva con `@Service` y pídela como segundo parámetro del constructor del controlador.
 
 La solución (solo los archivos que cambian) está en `solucion/`.

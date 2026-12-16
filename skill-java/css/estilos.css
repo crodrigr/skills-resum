@@ -295,3 +295,14 @@ dialog.ancho .tabla-md code { white-space: nowrap; }
 /* Botones en fila (ejecutar, copiar, explicar…): todos del mismo tamaño */
 .botones button, .sol-botones button { font-size: .85rem; height: 2.1rem; padding: 0 .8rem; margin: 0; align-self: center; display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 .botones button[hidden] { display: none; }
+
+/* Preguntas: temas en tres columnas, cada nombre en una sola línea */
+.temas { grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: .3rem .5rem; }
+.temas .tema { white-space: nowrap; font-size: .8rem; gap: .25rem; }
+.temas .tema input { margin: 0; }
+.temas .tema span:not(.ico) { padding: 0 .3rem; font-size: .72rem; }
+@media (max-width: 1365px) { .temas .tema { font-size: .75rem; } .temas .ico { display: none; } }
+/* Si no hay sitio (pantalla estrecha o «Modo clase»), el nombre puede partirse */
+@media (max-width: 1279px) { .temas { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } .temas .tema { white-space: normal; font-size: .92rem; } .temas .ico { display: inline; } }
+body.clase .temas { grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+body.clase .temas .tema { white-space: normal; }

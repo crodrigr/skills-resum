@@ -12,7 +12,7 @@ Las 8 unidades, más un apartado de DTO, en formato corto: **mapa mental**, idea
 
 ## 🍃 1. Introducción a Spring Boot
 
-> Spring Boot arma una aplicación web de Java con muy poca configuración: tú escribes las clases y él las conecta.
+> Spring Boot arma una aplicación web de Java con muy poca configuración: tú escribes las clases y él arranca el servidor y las usa.
 
 ![Mapa mental](mapas/01-introduccion.svg)
 
@@ -28,7 +28,7 @@ Las 8 unidades, más un apartado de DTO, en formato corto: **mapa mental**, idea
 
 **Proyecto:** [codigo/02-dependencias-y-beans](codigo/02-dependencias-y-beans/README.md)
 
-**Ejercicio:** Añade un `NotificadorWhatsapp` y haz que los recordatorios se envíen por WhatsApp.
+**Ejercicio:** Crea un `ServicioSaludos` e inyéctalo en el controlador para que `GET /saludos/Irene` responda `Hola, Irene`.
 
 ## 🗃️ 3. Introducción a JPA
 
@@ -99,3 +99,11 @@ Las 8 unidades, más un apartado de DTO, en formato corto: **mapa mental**, idea
 **Proyecto:** [codigo/08-security-jwt](codigo/08-security-jwt/README.md)
 
 **Ejercicio:** Crea el usuario `luis` con clave `abc123` y entra con él a `/medicos`.
+
+## 🧩 Además, en la página interactiva
+
+- **Ejercicios y taller** por unidad, con la solución oculta que se destapa paso a paso.
+- **Preguntas:** todas las de los cuestionarios, al azar, por tema o completas.
+- **[Mini proyecto](proyecto/mini-proyecto/guia/guia-mini-proyecto.md)** (1 hora) y **[proyecto final](proyecto/proyecto-final/guia/guia-proyecto-final.md)**.
+
+Los datos salen de `generar_ejercicios.py`, `generar_preguntas.py`, `generar_mini.py` y `generar_proyecto.py` (en `verificacion/resumen-practico/`), que escriben en `skill-resumen-practico/skill-spring-boot`.

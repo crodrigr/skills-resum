@@ -25,6 +25,6 @@ Detén la aplicación con `Ctrl+C`.
 
 Añade la ruta `GET /medicos/total`, que devuelva cuántos médicos hay.
 
-Pista: Agrega un método con `@GetMapping("/medicos/total")` que devuelva `servicio.listar().size()`.
+Pista: Agrega un método con `@GetMapping("/medicos/total")` que devuelva `medicos.size()`.
 
 La solución (solo los archivos que cambian) está en `solucion/`.

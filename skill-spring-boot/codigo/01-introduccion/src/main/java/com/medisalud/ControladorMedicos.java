@@ -1,22 +1,19 @@
-package com.medisalud.presentacion.controlador;
+package com.medisalud;
 
-import com.medisalud.negocio.model.Medico;
-import com.medisalud.negocio.service.ServicioMedicos;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-// capa presentacion: atiende las peticiones
 @RestController                    // esta clase atiende peticiones web
 public class ControladorMedicos {
 
-    private final ServicioMedicos servicio;
-
-    // constructor: el contenedor de Spring ve que pide y le entrega el bean
-    public ControladorMedicos(ServicioMedicos servicio) {
-        this.servicio = servicio;
-    }
+    // los datos: por ahora, una lista fija
+    private final List<Medico> medicos = List.of(
+            new Medico("M1", "Dra. Rojas", "Cardiologia"),
+            new Medico("M2", "Dr. Vega", "Pediatria"),
+            new Medico("M3", "Dra. Leon", "Cardiologia"));
 
     @GetMapping("/saludo")         // framework: yo no llamo a saludo(), el me llama
     public String saludo() {
@@ -26,16 +23,20 @@ public class ControladorMedicos {
 
     @GetMapping("/medicos")
     public List<Medico> listar() {
-        return servicio.listar();
+        return medicos;
     }
 
     @GetMapping("/medicos/especialidad/{especialidad}")
     public List<String> porEspecialidad(@PathVariable String especialidad) {
-        return servicio.nombresPorEspecialidad(especialidad);
+        return medicos.stream()
+                .filter(m -> m.especialidad().equalsIgnoreCase(especialidad))
+                .map(Medico::nombre)
+                .toList();
     }
 
     @GetMapping("/medicos/{codigo}")
     public String buscar(@PathVariable String codigo) {
-        return servicio.buscar(codigo).map(Medico::nombre).orElse("No existe");
+        Optional<Medico> medico = medicos.stream().filter(m -> m.codigo().equals(codigo)).findFirst();
+        return medico.map(Medico::nombre).orElse("No existe");
     }
 }

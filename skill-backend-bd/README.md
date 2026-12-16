@@ -13,7 +13,7 @@ Las 6 unidades en formato corto: **mapa mental**, ideas clave, **un ejemplo** y 
 # Unidad 1 (opcional): Python 3, sin instalar librerías
 python3 Ejemplo.py
 
-# Unidad 5: MySQL 8.4 (el botón 🐳 Docker de la página explica cada orden)
+# Unidad 5: MySQL 8.4 (la opción «🐳 Docker y conexión» del índice explica cada orden)
 docker run -d --name bd-curso -e MYSQL_ROOT_PASSWORD=curso mysql:8.4
 docker exec -it bd-curso mysql -uroot -pcurso --default-character-set=utf8mb4   # consola
 docker exec -i bd-curso mysql -uroot -pcurso --default-character-set=utf8mb4 -t --force < Ejemplo.sql
@@ -94,3 +94,9 @@ Unidad visual, sin código.
 **Código:** [Ejemplo.js](codigo/06-nosql/Ejemplo.js) · [Ejercicio.js](codigo/06-nosql/Ejercicio.js)
 
 **Por concepto:** [Qué es](codigo/06-nosql/conceptos/Concepto1.js) · [Consultar](codigo/06-nosql/conceptos/Concepto4.js) · [Cambiar](codigo/06-nosql/conceptos/Concepto5.js)
+
+## Más en la página
+
+- **Ejercicios y talleres** de cada unidad, con la solución oculta paso a paso.
+- **Preguntas** de los cuestionarios, por temas, al azar o todas.
+- [Mini proyecto](proyecto/mini-proyecto/guia/guia-mini-proyecto.md) (1 hora) y [proyecto final](proyecto/proyecto-final/guia/guia-proyecto-final.md).

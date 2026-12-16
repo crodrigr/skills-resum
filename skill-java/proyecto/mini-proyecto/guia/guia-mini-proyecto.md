@@ -1,75 +1,28 @@
 # Mini proyecto — Tienda (1 hora)
 
-Una tienda por consola para practicar en una hora las mismas capas del proyecto final: registrar, listar, buscar, cambiar y eliminar productos, y venderlos.
+Una tienda por consola: registrar, listar, buscar, cambiar, eliminar y vender productos.
 
 **Menú:** Registrar, Listar, Buscar, Cambiar precio, Eliminar, Vender, Salir.
 
-**Reglas:** El precio es mayor que cero y el stock no puede ser negativo. No se repiten los códigos. No se puede vender más de lo que hay.
+**Reglas:** El precio es mayor que cero. No se repiten los códigos. No se vende más de lo que hay.
 
 ## Las capas
 
-Una capa es una carpeta con clases que hacen **un mismo tipo de trabajo**. Cada una hace lo suyo y
-le pide el resto a otra. Así encuentras rápido un error, puedes cambiar una parte (memoria por MySQL)
-sin tocar las demás y no repites reglas.
+Cada carpeta hace un solo trabajo y le pide el resto a la siguiente.
 
 ```text
-vista          VistaConsola                 habla con la persona
-  |  pide una acción
-controlador    ControladorTienda            recibe la petición
-  |  delega
-service        ServicioProductos            aplica las reglas
-  |  pide guardar o buscar
-repository     RepositorioProductos         el contrato (interface)
-  ^  lo cumplen
-memoria        RepositorioProductosMemoria  guarda en un Map
-persistencia   ProductoDAO                  guarda en MySQL
+vista        habla con la persona
+  ↓
+controlador  recibe el pedido
+  ↓
+service      aplica las reglas
+  ↓
+repository   guarda y busca (en memoria o en MySQL)
 ```
 
-`entity` (`Producto`) es el dato que viaja entre las capas.
+## 1️⃣ Producto y errores (7 min)
 
-| Capa | Sí hace | No hace |
-|---|---|---|
-| vista | Preguntar, leer, imprimir, mostrar errores | Decidir reglas ni escribir SQL |
-| controlador | Coordinar una petición | Leer el teclado ni imprimir |
-| service | Validar, calcular, cambiar el stock | Saber si hay MySQL o memoria |
-| repository | Declarar qué se puede guardar y buscar | Decir cómo se guarda (la interface) |
-| persistencia | Cumplir el contrato con SQL | Decidir si una venta está permitida |
-| entity | Cuidar sus propios datos | Saber de menús o bases de datos |
-
-**Cómo se unen:** una capa no crea a la de abajo, **la recibe por el constructor**. `Principal`
-decide qué clase cumple el contrato.
-
-**Un viaje completo, «Vender»:** la vista pide código y cantidad → el controlador llama a `vender` →
-el servicio busca el producto, comprueba el stock y lo descuenta → `actualizar` del repositorio →
-el DAO hace el `UPDATE` → el total vuelve hasta la vista. Si falta stock, sube una excepción y la
-vista muestra el mensaje.
-
-## 🧰 Antes de empezar: carpetas (3 min)
-
-Necesitas el JDK 17 o superior. Docker solo hace falta desde el paso 7.
-
-**Ubuntu, macOS o Git Bash**
-
-```text
-mkdir -p TiendaMini/sql TiendaMini/lib
-cd TiendaMini
-mkdir -p src/main/java/com/tienda/entity src/main/java/com/tienda/exception src/main/java/com/tienda/repository src/main/java/com/tienda/service src/main/java/com/tienda/controlador src/main/java/com/tienda/vista src/main/java/com/tienda/persistencia/jdbc
-```
-
-**Windows (PowerShell)**
-
-```text
-mkdir TiendaMini
-cd TiendaMini
-mkdir sql, lib
-mkdir src/main/java/com/tienda/entity, src/main/java/com/tienda/exception, src/main/java/com/tienda/repository, src/main/java/com/tienda/service, src/main/java/com/tienda/controlador, src/main/java/com/tienda/vista, src/main/java/com/tienda/persistencia/jdbc
-```
-
-✅ Todas las rutas de los pasos siguientes se cuentan desde `TiendaMini`.
-
-## 1️⃣ Entidad y excepciones (7 min)
-
-El dato del negocio, con sus reglas propias, y dos errores con nombre.
+El producto y sus dos errores posibles.
 
 ### `src/main/java/com/tienda/entity/Producto.java`
 
@@ -133,9 +86,7 @@ public class Producto {
 }
 ```
 
-- El dato que viaja entre las capas.
-- El constructor y los `set` impiden un producto inválido.
-- `codigo` es `final`: no cambia nunca.
+- No deja crear un producto con datos inválidos.
 
 ### `src/main/java/com/tienda/exception/ProductoNoEncontradoException.java`
 
@@ -150,8 +101,7 @@ public class ProductoNoEncontradoException extends Exception {
 }
 ```
 
-- Se lanza cuando el código no existe.
-- `extends Exception`: quien llama debe tratarla.
+- El código no existe.
 
 ### `src/main/java/com/tienda/exception/StockInsuficienteException.java`
 
@@ -166,25 +116,11 @@ public class StockInsuficienteException extends Exception {
 }
 ```
 
-- Se lanza al vender más de lo que hay.
+- Se quiere vender más de lo que hay.
 
-**Ubuntu, macOS o Git Bash: compilar**
+## 2️⃣ Repositorio (7 min)
 
-```text
-javac -d out $(find src/main/java -name "*.java")
-```
-
-**Windows (PowerShell): compilar**
-
-```text
-javac -d out (Get-ChildItem -Recurse -Filter *.java src/main/java).FullName
-```
-
-✅ Compila: si no aparece ningún mensaje, está bien.
-
-## 2️⃣ Repositorio: contrato y memoria (7 min)
-
-Primero qué se puede hacer con los productos; después una forma de hacerlo.
+Dónde se guardan los productos. Por ahora, en memoria.
 
 ### `src/main/java/com/tienda/repository/RepositorioProductos.java`
 
@@ -209,8 +145,7 @@ public interface RepositorioProductos {
 }
 ```
 
-- Las cinco operaciones que necesita el CRUD.
-- Es una `interface`: no dice dónde se guarda.
+- La lista de operaciones (`interface`).
 
 ### `src/main/java/com/tienda/repository/RepositorioProductosMemoria.java`
 
@@ -257,27 +192,11 @@ public class RepositorioProductosMemoria implements RepositorioProductos {
 }
 ```
 
-- Cumple el contrato con un `Map`.
-- No permite dos productos con el mismo código.
-- Los datos se pierden al salir.
+- Guarda en un `Map`.
 
-**Ubuntu, macOS o Git Bash: compilar**
+## 3️⃣ Servicio (10 min)
 
-```text
-javac -d out $(find src/main/java -name "*.java")
-```
-
-**Windows (PowerShell): compilar**
-
-```text
-javac -d out (Get-ChildItem -Recurse -Filter *.java src/main/java).FullName
-```
-
-✅ Compila: si no aparece ningún mensaje, está bien.
-
-## 3️⃣ Servicio: CRUD y vender (10 min)
-
-Las reglas del negocio. `vender` es el servicio que no es CRUD.
+Las reglas: CRUD y vender.
 
 ### `src/main/java/com/tienda/service/ServicioProductos.java`
 
@@ -345,27 +264,11 @@ public class ServicioProductos {
 }
 ```
 
-- Recibe el contrato por el constructor, no una clase concreta.
-- `buscar`: si no existe, lanza la excepción; los demás lo reutilizan.
-- `vender`: valida la cantidad y el stock, descuenta, guarda y devuelve el total.
-
-**Ubuntu, macOS o Git Bash: compilar**
-
-```text
-javac -d out $(find src/main/java -name "*.java")
-```
-
-**Windows (PowerShell): compilar**
-
-```text
-javac -d out (Get-ChildItem -Recurse -Filter *.java src/main/java).FullName
-```
-
-✅ Compila: si no aparece ningún mensaje, está bien.
+- `vender` revisa el stock, lo descuenta y devuelve el total.
 
 ## 4️⃣ Controlador (5 min)
 
-El intermediario entre el menú y el servicio.
+Une el menú con el servicio.
 
 ### `src/main/java/com/tienda/controlador/ControladorTienda.java`
 
@@ -413,27 +316,11 @@ public class ControladorTienda {
 }
 ```
 
-- Recibe lo que pide la vista y llama al servicio.
-- Crea el `Producto` a partir de los datos.
-- No lee del teclado ni imprime.
+- Recibe el pedido y llama al servicio.
 
-**Ubuntu, macOS o Git Bash: compilar**
+## 5️⃣ Menú (9 min)
 
-```text
-javac -d out $(find src/main/java -name "*.java")
-```
-
-**Windows (PowerShell): compilar**
-
-```text
-javac -d out (Get-ChildItem -Recurse -Filter *.java src/main/java).FullName
-```
-
-✅ Compila: si no aparece ningún mensaje, está bien.
-
-## 5️⃣ Vista: el menú (9 min)
-
-La única capa que habla con la persona.
+Lee lo que escribes y muestra resultados.
 
 ### `src/main/java/com/tienda/vista/VistaConsola.java`
 
@@ -519,27 +406,11 @@ public class VistaConsola {
 }
 ```
 
-- El bucle repite el menú hasta elegir 7.
-- Cada opción pide datos y llama al controlador.
-- Los `catch` muestran el mensaje y el programa sigue.
+- El menú se repite hasta elegir 7.
 
-**Ubuntu, macOS o Git Bash: compilar**
+## 6️⃣ Probar en memoria (4 min)
 
-```text
-javac -d out $(find src/main/java -name "*.java")
-```
-
-**Windows (PowerShell): compilar**
-
-```text
-javac -d out (Get-ChildItem -Recurse -Filter *.java src/main/java).FullName
-```
-
-✅ Compila: si no aparece ningún mensaje, está bien.
-
-## 6️⃣ Principal: unir y probar en memoria (4 min)
-
-`Principal` crea las piezas y las conecta. Todavía no hace falta base de datos.
+`Principal` conecta las piezas.
 
 ### `src/main/java/com/tienda/Principal.java`
 
@@ -564,28 +435,9 @@ public class Principal {
 }
 ```
 
-- Crea repositorio, servicio, controlador y vista.
-- Cada uno recibe al anterior por el constructor.
+- Crea cada pieza y se la pasa a la siguiente.
 
-**Ubuntu, macOS o Git Bash: compilar**
-
-```text
-javac -d out $(find src/main/java -name "*.java")
-```
-
-**Windows (PowerShell): compilar**
-
-```text
-javac -d out (Get-ChildItem -Recurse -Filter *.java src/main/java).FullName
-```
-
-**Ejecutar**
-
-```text
-java -cp out com.tienda.Principal
-```
-
-**Prueba: registrar, vender y listar**
+**Pulsa Run sobre main y escribe: registrar, vender y listar**
 
 ```text
 1
@@ -600,11 +452,11 @@ P100
 7
 ```
 
-✅ La venta suma $12.5 y el producto queda con stock 5. Al salir, los datos se pierden: eso lo arregla el paso 8.
+✅ Total $12.5 y quedan 5. Al salir se pierden los datos.
 
 ## 7️⃣ MySQL con Docker (5 min)
 
-Abre Docker y crea el script de la base y el archivo que levanta MySQL.
+Para que los datos no se pierdan.
 
 ### `sql/tienda.sql`
 
@@ -630,7 +482,6 @@ INSERT IGNORE INTO productos (codigo, nombre, precio, stock) VALUES
 ```
 
 - Crea la base, la tabla y tres productos.
-- `SET NAMES utf8mb4` conserva las tildes.
 
 ### `docker-compose.yml`
 
@@ -661,7 +512,6 @@ volumes:
 ```
 
 - Levanta MySQL en el puerto `3307`.
-- Ejecuta los `.sql` de la carpeta `sql` en el primer arranque.
 
 **Levantar MySQL**
 
@@ -675,9 +525,9 @@ docker compose up -d
 docker compose ps
 ```
 
-## 8️⃣ Cambiar a MySQL (10 min)
+## 8️⃣ Usar MySQL (10 min)
 
-Se crea el DAO y en `Principal` cambia una línea de decisión. Vista, controlador y servicio no se tocan.
+Agregas el DAO y cambias una línea en `Principal`.
 
 ### `src/main/java/com/tienda/persistencia/jdbc/ConexionBD.java` (nuevo)
 
@@ -703,7 +553,7 @@ public final class ConexionBD {
 }
 ```
 
-- Los datos de conexión en un solo lugar.
+- Datos de conexión.
 
 ### `src/main/java/com/tienda/persistencia/jdbc/ProductoDAO.java` (nuevo)
 
@@ -803,9 +653,7 @@ public class ProductoDAO implements RepositorioProductos {
 }
 ```
 
-- Cumple el mismo contrato que la versión en memoria.
-- Los `?` evitan la inyección SQL.
-- `convertir` pasa una fila a un `Producto`.
+- Lo mismo que el repositorio en memoria, pero con SQL.
 
 ### `src/main/java/com/tienda/Principal.java` (se actualiza: reemplaza el anterior)
 
@@ -830,93 +678,79 @@ public class Principal {
 }
 ```
 
-- Cambia qué clase cumple el contrato: `ProductoDAO` en vez de la de memoria.
+- Ahora usa `ProductoDAO`.
 
-**Descargar el conector en lib (Ubuntu, macOS o Git Bash)**
+### Opción A: descargar el conector
 
-```text
-curl -o lib/mysql-connector-j-8.3.0.jar https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar
-```
+Descárgalo en la carpeta `lib`.
 
-**Descargar el conector en lib (Windows PowerShell)**
+**Ubuntu, macOS o Git Bash**
 
 ```text
-curl.exe -o lib/mysql-connector-j-8.3.0.jar https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar
+curl --create-dirs -o lib/mysql-connector-j-8.3.0.jar https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar
 ```
 
-**Ubuntu, macOS o Git Bash: compilar**
+**Windows (PowerShell)**
 
 ```text
-javac -d out $(find src/main/java -name "*.java")
+curl.exe --create-dirs -o lib/mysql-connector-j-8.3.0.jar https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar
 ```
 
-**Windows (PowerShell): compilar**
+### Opción B: con Maven
 
-```text
-javac -d out (Get-ChildItem -Recurse -Filter *.java src/main/java).FullName
+Crea `pom.xml` en `TiendaMini`. VS Code descarga el conector solo; no necesitas `lib`.
+
+### `pom.xml` (nuevo)
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.tienda</groupId>
+    <artifactId>tienda-mini</artifactId>
+    <version>1.0</version>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- El conector de MySQL: Maven lo descarga solo -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.3.0</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
 ```
 
-**Ubuntu, macOS o Git Bash: ejecutar**
+- Le dice a Maven qué conector necesita.
 
-```text
-java -cp "out:lib/mysql-connector-j-8.3.0.jar" com.tienda.Principal
-```
-
-**Windows: ejecutar**
-
-```text
-java -cp "out;lib/mysql-connector-j-8.3.0.jar" com.tienda.Principal
-```
-
-**Prueba: registrar y vender**
-
-```text
-1
-P100
-Regla
-2.5
-10
-6
-P100
-5
-7
-```
-
-**Prueba: ejecuta otra vez y lista**
-
-```text
-2
-7
-```
-
-✅ En la segunda ejecución `P100` sigue ahí con stock 5: ahora los datos se guardan.
-
-## 🏁 Y ahora, el proyecto final
-
-Ya usaste las mismas piezas. El proyecto final tiene más clases de cada una.
-
-- `Producto` → `Paciente`, `Medico`, `Cita` y `Factura`.
-- `ServicioProductos` → un servicio por cada dato: `ServicioCitas`, `ServicioFacturacion`...
-- `vender` → `atenderCita` y `facturarCita`: servicios con reglas.
-- `RepositorioProductos` y `ProductoDAO` → un contrato y un DAO por dato.
-- `ControladorTienda` y `VistaConsola` → la misma idea, con un menú más grande.
-- Se suman patrones: State, Observer, Strategy, Decorator, Facade, Builder y Singleton, y un hilo para los avisos.
+✅ Con cualquiera de las dos: pulsa Run, registra un producto, sal, vuelve a ejecutar y lista.
 
 ## 🧯 Si algo falla
 
-Busca lo que ves en la pantalla.
+Busca el mensaje que ves.
 
-- `cannot find symbol`: falta un archivo de un paso anterior o su nombre no coincide.
+- `cannot find symbol`: falta un archivo de un paso anterior.
 - `Communications link failure`: MySQL aún no está `(healthy)`.
-- `No suitable driver found`: el conector no está en `lib` o falta en `-cp`.
-- `port is already allocated`: otro programa usa el puerto 3307.
-- `Table ... doesn't exist`: ejecuta `docker compose down -v` (borra los datos) y `docker compose up -d`.
+- `No suitable driver found`: falta el conector en `lib` (opción A) o en `pom.xml` (opción B).
 
 ## ✅ Verificación final
 
-- [ ] El programa compila y muestra el menú.
-- [ ] Puedo registrar, listar, buscar, cambiar el precio y eliminar.
-- [ ] Vender descuenta el stock y muestra el total.
-- [ ] Vender más de lo que hay muestra un mensaje.
-- [ ] Con MySQL, los datos siguen ahí al volver a ejecutar.
-- [ ] Sé decir qué hace cada capa y a cuál llama.
+- [ ] El menú funciona.
+- [ ] Vender descuenta el stock.
+- [ ] Con MySQL, los datos no se pierden.

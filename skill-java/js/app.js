@@ -23,6 +23,21 @@
     return html + escapar(codigo.slice(fin));
   }
 
+  // Colorea con una expresión cuyos grupos se llaman como la clase CSS: c, s, k, t, n
+  function pintar(codigo, patron) {
+    let html = "", fin = 0;
+    for (const m of codigo.matchAll(patron)) {
+      const clase = Object.keys(m.groups).find(g => m.groups[g] !== undefined);
+      html += escapar(codigo.slice(fin, m.index)) + `<span class="${clase}">${escapar(m[0])}</span>`;
+      fin = m.index + m[0].length;
+    }
+    return html + escapar(codigo.slice(fin));
+  }
+  const SQL = /(?<c>--[^\n]*|\/\*[\s\S]*?\*\/)|(?<s>'(?:''|[^'\n])*')|\b(?<t>INT|INTEGER|BIGINT|VARCHAR|CHAR|TEXT|DECIMAL|DOUBLE|FLOAT|BOOLEAN|DATE|DATETIME|TIMESTAMP|TIME|ENUM)\b|\b(?<k>ADD|ALTER|AND|AS|ASC|AUTO_INCREMENT|BY|CHARACTER|CHECK|COLUMN|CONSTRAINT|CREATE|DATABASE|DEFAULT|DELETE|DESC|DROP|EXISTS|FOREIGN|FROM|GROUP|IF|IGNORE|IN|INDEX|INSERT|INTO|IS|JOIN|KEY|LEFT|LIMIT|NAMES|NOT|NULL|ON|OR|ORDER|PRIMARY|REFERENCES|SELECT|SET|TABLE|UNIQUE|UPDATE|USE|VALUES|WHERE)\b|\b(?<n>\d+(?:\.\d+)?)\b/gi;
+  const XML = /(?<c><!--[\s\S]*?-->)|(?<s>"[^"\n]*")|(?<k><\/?[\w.:-]+|<\?xml|\/?>|\?>)|(?<t>\b[\w:-]+(?==))/g;
+  const resaltar = (nombre, t) => nombre.endsWith(".java") ? colorear(t)
+    : nombre.endsWith(".sql") ? pintar(t, SQL) : nombre.endsWith(".xml") ? pintar(t, XML) : escapar(t);
+
   const comando = n => n === 18 ? "java -cp mysql-connector-j.jar " : "java ";
 
   const figura = svg => svg ? `
@@ -72,6 +87,35 @@
 
   const modal = document.getElementById("modal");
   const APARTADOS = ["📘 ¿Qué es?", "🎯 ¿Para qué sirve?", "✅ ¿Por qué usarlo?", "⚠️ Ojo con esto"];
+
+  function verTipos() {
+    const T = window.TIPOS;
+    const tabla = (cabeceras, filas, celda) => `<div class="tabla-md"><table><thead><tr>${cabeceras.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+      <tbody>${filas.map(f => `<tr>${f.map(celda).join("")}</tr>`).join("")}</tbody></table></div>`;
+    modal.className = "ancho";
+    modal.style.setProperty("--c", "#2f9e44");
+    modal.innerHTML = `
+      <div class="modal-titulo">
+        <h2 id="modal-titulo">📊 Tipos de datos en Java</h2>
+        <button type="button" data-cerrar-modal aria-label="Cerrar">✖</button>
+      </div>
+      <p>Java tiene dos grupos: <b>primitivos</b> (guardan el valor) y <b>no primitivos</b> o de referencia (apuntan a un objeto).</p>
+      <h3>🔢 Primitivos (son 8)</h3>
+      ${tabla(["Tipo", "Clase de dato", "Tamaño", "Valores", "Por defecto*", "Ejemplo", "Wrapper"], T.primitivos,
+        (c, i) => `<td>${i === 0 ? `<b><code>${escapar(c)}</code></b>` : i === 5 ? `<code>${escapar(c)}</code>` : escapar(c)}</td>`)}
+      <p class="ayuda">* El valor por defecto solo lo reciben los atributos y los elementos de un arreglo. Una variable local hay que inicializarla.</p>
+      <h3>🧱 No primitivos (de referencia)</h3>
+      ${tabla(["Tipo", "Para qué sirve", "Ejemplo"], T.referencias,
+        (c, i) => `<td>${i === 0 ? `<b><code>${escapar(c)}</code></b>` : i === 2 ? `<code>${escapar(c)}</code>` : escapar(c)}</td>`)}
+      <h3>⚖️ En qué se diferencian</h3>
+      ${tabla(["", "Primitivo", "No primitivo"], T.diferencias, (c, i) => `<td>${i === 0 ? `<b>${escapar(c)}</b>` : escapar(c)}</td>`)}
+      <h3>💻 Ejemplo completo</h3>
+      <pre>${colorear(T.codigo)}</pre>
+      <p class="rotulo">Al ejecutarlo imprime:</p><pre class="consola">${escapar(T.salida)}</pre>
+      <div class="botones"><button type="button" class="principal" data-cerrar-modal>Entendido</button></div>`;
+    modal.showModal();
+    modal.scrollTop = 0;
+  }
 
   function verMas(u, i) {        // i === null: la unidad completa
     const rama = i === null ? null : u.ramas[i];
@@ -136,12 +180,16 @@
       </div>`;
   }
 
+  // Iconos del índice y de Preguntas: un emoji sobrio por tipo de entrada, el mismo para todos los temas
+  const EMOJIS = { tema: "📘", pregunta: "💬", mapa: "🧭", proyecto: "📁", lista: "📋", numero: "🔢", azar: "🔀", jugar: "▶️" };
+  const icono = k => `<span class="ico" aria-hidden="true">${EMOJIS[k]}</span>`;
+
   function pintarMenu(actual) {
-    menu.innerHTML = `<a href="#inicio" class="${actual ? "" : "activa"}">🗺️ Mapa del curso</a>` +
-      unidades.map(u => `<a href="#u${u.n}" class="${u.n === actual ? "activa" : ""} ${hechas.has(u.n) ? "hecha" : ""}">${u.emoji} ${u.n}. ${escapar(u.titulo)}</a>`).join("") +
-      `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">❓ Preguntas (${(window.PREGUNTAS || []).length})</a>` +
-      `<a href="#mini" class="${actual === "mini" ? "activa" : ""}">🧩 Mini proyecto (1 hora)</a>` +
-      `<a href="#proyecto" class="${actual === "proyecto" ? "activa" : ""}">🏁 Proyecto final</a>`;
+    menu.innerHTML = `<a href="#inicio" class="${actual ? "" : "activa"}">${icono("mapa")} Mapa del curso</a>` +
+      unidades.map(u => `<a href="#u${u.n}" class="${u.n === actual ? "activa" : ""} ${hechas.has(u.n) ? "hecha" : ""}">${icono("tema")} ${u.n}. ${escapar(u.titulo)}</a>`).join("") +
+      `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">${icono("pregunta")} Preguntas (${(window.PREGUNTAS || []).length})</a>` +
+      `<a href="#mini" class="${actual === "mini" ? "activa" : ""}">${icono("proyecto")} Mini proyecto (1 hora)</a>` +
+      `<a href="#proyecto" class="${actual === "proyecto" ? "activa" : ""}">${icono("proyecto")} Proyecto final</a>`;
     document.getElementById("relleno").style.width = `${hechas.size / unidades.length * 100}%`;
     document.getElementById("conteo").textContent = `${hechas.size}/${unidades.length}`;
   }
@@ -351,9 +399,8 @@
       <section class="bloque">
         <h2>🧠 Mapa mental</h2>
         <div class="mapa">${u.svg}</div>
-        <p class="ayuda">👆 Toca una rama del mapa o una tarjeta para ver un ejemplo de ese concepto.</p>
+        <p class="ayuda">👆 Toca una rama del mapa para ver la explicación y un ejemplo de ese concepto.</p>
         <div class="detalle" id="detalle" aria-live="polite" hidden></div>
-        <div class="conceptos">${u.ramas.map((r, i) => `<div class="concepto" data-tarjeta="${i}" tabindex="0" style="--c:${COLORES[i % 6]}"><b>${texto(r[0])}</b><br>${nombreCompleto(u, i)}${texto(r[2])}<br><button type="button" class="mas" data-mas="${i}" aria-haspopup="dialog">📖 Ver más</button></div>`).join("")}</div>
       </section>
       <details class="bloque paso-plegable" id="paso-ejemplo">
         <summary><h2>💻 Ejemplo completo</h2></summary>
@@ -415,8 +462,8 @@
     const mapa = contenido.querySelector(".mapa");
 
     let elegida = null;
-    const partes = contenido.querySelectorAll("[data-rama], [data-tarjeta]");
-    const indice = el => el.dataset.rama ?? el.dataset.tarjeta;
+    const partes = contenido.querySelectorAll("[data-rama]");
+    const indice = el => el.dataset.rama;
     const resaltar = i => {
       elegida = elegida === i ? null : i;
       mapa.classList.toggle("enfocado", elegida !== null);
@@ -433,7 +480,8 @@
         <div class="detalle-titulo"><h3>🔎 ${texto(rama[0])}</h3><button type="button" data-cerrar aria-label="Cerrar ejemplo">✖</button></div>
         ${nombreCompleto(u, elegida)}
         <p>${texto(rama[2])}</p>
-        <p><button type="button" class="mas" data-mas="${elegida}" aria-haspopup="dialog">📖 Ver más</button></p>
+        <p><button type="button" class="mas" data-mas="${elegida}" aria-haspopup="dialog">📖 Ver más</button>
+          ${u.n === 1 && rama[0] === "Datos" ? `<button type="button" class="mas" data-tipos aria-haspopup="dialog">📊 Ver todos los tipos de datos</button>` : ""}</p>
         ${cuerpoConcepto(c, elegida)}`;
       panel.querySelector("[data-cerrar]").addEventListener("click", () => resaltar(elegida));
       panel.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click",
@@ -514,7 +562,7 @@
       titulo: window.MINI.titulo, intro: window.MINI.intro, corto: "Mini proyecto" }),
     proyecto: () => ({ P: window.PROYECTO, capas: window.CAPAS, clave: "resumen-java-proyecto",
       titulo: "🏁 Proyecto final: MediSalud", corto: "Proyecto final",
-      intro: `Antes de este proyecto haz el <a href="#mini">mini proyecto</a>. Sigue los pasos en orden y copia cada archivo en su carpeta: al final el proyecto funciona. Las explicaciones largas están en la <a href="${window.PROYECTO.guia}">guía del proyecto</a>.` }),
+      intro: `Antes de este proyecto haz el <a href="#mini">mini proyecto</a>. Necesitas JDK 17 o superior, VS Code y Docker. Sigue los pasos y crea cada archivo en su carpeta. Las explicaciones largas están en la <a href="${window.PROYECTO.guia}">guía del proyecto</a>.` }),
   };
 
   /* Árbol del proyecto con los archivos creados hasta un paso; los nuevos van resaltados. */
@@ -554,7 +602,7 @@
       const corte = a.ruta.lastIndexOf("/");
       const carpeta = a.ruta.slice(0, corte + 1);
       const nombre = a.ruta.slice(corte + 1);
-      const pinta = t => nombre.endsWith(".java") ? colorear(t) : escapar(t);
+      const pinta = t => resaltar(nombre, t);
       const cuantas = m => a.lineas.filter(l => l[0] === m).length;
       const marca = a.estado === "cambiado" ? "✏️" : a.estado === "nuevo" ? "🆕" : "📄";
       const resumen = a.lineas ? ` <span class="marca cambia">se modifica: ${[["nuevo", "nuevas"], ["cambiado", "cambiadas"], ["quitada", "quitadas"]]
@@ -570,20 +618,26 @@
           <button type="button" class="mas" data-explica="${i}:${j}" aria-haspopup="dialog">🧩 Explicar código</button></div>
       </details>`;
     };
+    const arbolDe = (p, i) => arbol(P.raiz, [...new Set(P.pasos.slice(0, i + 1).flatMap(x => x.rutas))],
+      new Set(p.rutas.filter(r => !p.archivos.some(a => a.ruta === r && a.estado === "cambiado"))),
+      new Set(p.archivos.filter(a => a.estado === "cambiado").map(a => a.ruta)));
     const paso = (p, i) => {
       const compila = p.compila_al_final;
-      const ordenes = p.ordenes.map((o, k) => `<p class="orden-titulo">${escapar(o.titulo)}</p><pre>${escapar(o.codigo)}</pre><div class="botones">${copia(`o:${i}:${k}`)}</div>`).join("");
+      const orden = k => `<p class="orden-titulo">${escapar(p.ordenes[k].titulo)}</p><pre>${escapar(p.ordenes[k].codigo)}</pre><div class="botones">${copia(`o:${i}:${k}`)}</div>`;
+      const opciones = p.opciones || [];   // caminos alternativos, en pestañas
+      const enOpcion = campo => new Set(opciones.flatMap(o => o[campo]));
+      const ordenes = p.ordenes.map((o, k) => k).filter(k => !enOpcion("ordenes").has(k)).map(orden).join("");
+      const pestanas = !opciones.length ? "" : `<div class="caminos"><div class="pestanas" role="tablist">${opciones.map((o, n) => `<button type="button" role="tab" data-camino="${n}" aria-selected="${n === 0}">${escapar(o.titulo)}</button>`).join("")}</div>
+        ${opciones.map((o, n) => `<div data-panel="${n}"${n ? " hidden" : ""}><p>${texto(o.idea)}</p>${o.archivos.map(j => archivo(p.archivos[j], i, j)).join("")}${o.ordenes.map(orden).join("")}</div>`).join("")}</div>`;
       const nota = p.nota ? `<p>✅ ${texto(p.nota)}</p>` : "";
       return plegable(`${p.icono} ${escapar(p.titulo)}`, `
-        ${p.rutas.length ? `<details class="ver-arbol"><summary>🌳 Cómo va quedando el proyecto</summary>
-          ${arbol(P.raiz, [...new Set(P.pasos.slice(0, i + 1).flatMap(x => x.rutas))],
-            new Set(p.rutas.filter(r => !p.archivos.some(a => a.ruta === r && a.estado === "cambiado"))),
-            new Set(p.archivos.filter(a => a.estado === "cambiado").map(a => a.ruta)))}
-        </details>` : ""}
+        ${p.rutas.length && !P.simple ? (P.arbolVisible
+          ? `<p class="ayuda">🌳 En <b class="verde">verde</b>, lo que haces en este paso.</p>${arbolDe(p, i)}`
+          : `<details class="ver-arbol"><summary>🌳 Cómo va quedando el proyecto</summary>${arbolDe(p, i)}</details>`) : ""}
         <p>${texto(p.idea)}</p>
-        ${p.archivos.length ? `<p class="ayuda">${p.archivos.length === 1 ? "1 archivo" : `${p.archivos.length} archivos, créalos todos`}. Toca cada uno para verlo y copiarlo.</p>` : ""}
-        ${p.archivos.map((a, j) => archivo(a, i, j)).join("")}
-        ${compila ? `${nota}${ordenes}` : `${ordenes}${nota}`}
+        ${p.archivos.length > enOpcion("archivos").size ? `<p class="ayuda">${p.archivos.length - enOpcion("archivos").size === 1 ? "1 archivo" : `${p.archivos.length - enOpcion("archivos").size} archivos, créalos todos`}. Toca cada uno para verlo y copiarlo.</p>` : ""}
+        ${p.archivos.map((a, j) => enOpcion("archivos").has(j) ? "" : archivo(a, i, j)).join("")}
+        ${compila ? `${pestanas}${nota}${ordenes}` : `${ordenes}${pestanas}${nota}`}
         ${p.puntos.length ? `<ul>${p.puntos.map(x => `<li>${texto(x)}</li>`).join("")}</ul>` : ""}`);
     };
     contenido.innerHTML = `
@@ -625,35 +679,35 @@
     const elegida = Number(arg) || 0;
     contenido.innerHTML = `
       <section class="bloque" id="preg-raiz">
-        <h1>❓ Preguntas</h1>
+        <h1>${icono("pregunta")} Preguntas</h1>
         <p class="frase">${banco.length} preguntas de las ${unidades.length} unidades, cada una con su respuesta. Crea un cuestionario a tu medida.</p>
         <div class="preg-config">
           <fieldset>
-            <legend>📚 Temas <button type="button" class="enlace" data-temas="todos">todos</button> · <button type="button" class="enlace" data-temas="ninguno">ninguno</button></legend>
+            <legend>${icono("tema")} Temas <button type="button" class="enlace" data-temas="todos">todos</button> · <button type="button" class="enlace" data-temas="ninguno">ninguno</button></legend>
             <div class="temas">
-              ${unidades.map(u => `<label class="tema"><input type="checkbox" name="tema" value="${u.n}" ${!elegida || elegida === u.n ? "checked" : ""}> ${u.emoji} ${u.n}. ${escapar(u.titulo)} <span>${porUnidad[u.n] || 0}</span></label>`).join("")}
+              ${unidades.map(u => `<label class="tema"><input type="checkbox" name="tema" value="${u.n}" ${!elegida || elegida === u.n ? "checked" : ""}> ${icono("tema")} ${u.n}. ${escapar(u.titulo)} <span>${porUnidad[u.n] || 0}</span></label>`).join("")}
             </div>
           </fieldset>
           <div class="preg-fila">
             <fieldset>
-              <legend>🧩 Tipo</legend>
+              <legend>${icono("lista")} Tipo</legend>
               ${Object.entries(TIPOS_P).map(([k, t]) => `<label><input type="checkbox" name="tipo" value="${k}" checked> ${t}</label>`).join("")}
             </fieldset>
             <fieldset>
-              <legend>🔢 Cuántas</legend>
+              <legend>${icono("numero")} Cuántas</legend>
               <select id="preg-cuantas">${[5, 10, 15, 20, 30].map(n => `<option value="${n}" ${n === 10 ? "selected" : ""}>${n} preguntas</option>`).join("")}<option value="0">Todas las que coincidan</option></select>
             </fieldset>
             <fieldset>
-              <legend>🔀 Orden</legend>
+              <legend>${icono("azar")} Orden</legend>
               <label><input type="radio" name="orden" value="azar" checked> Aleatorio</label>
               <label><input type="radio" name="orden" value="curso"> Como en el curso</label>
             </fieldset>
           </div>
           <p class="preg-cuenta" id="preg-cuenta" aria-live="polite"></p>
           <div class="botones">
-            <button type="button" class="principal" id="preg-crear">▶ Crear cuestionario</button>
-            <button type="button" id="preg-azar">🎲 10 al azar de todo</button>
-            <button type="button" id="preg-todas">📚 Todas las preguntas</button>
+            <button type="button" class="principal" id="preg-crear">${icono("jugar")} Crear cuestionario</button>
+            <button type="button" id="preg-azar">${icono("azar")} 10 al azar de todo</button>
+            <button type="button" id="preg-todas">${icono("lista")} Todas las preguntas</button>
           </div>
         </div>
       </section>
@@ -701,7 +755,7 @@
     salida.innerHTML = `
       <div class="bloque preg-marcador">
         <div><b id="pm-texto"></b><div class="sol-prog"><i id="pm-barra"></i></div></div>
-        <div class="botones"><button type="button" id="pm-barajar">🔀 Barajar</button><button type="button" id="pm-reiniciar">↺ Empezar de nuevo</button></div>
+        <div class="botones"><button type="button" id="pm-barajar">${icono("azar")} Barajar</button><button type="button" id="pm-reiniciar">↺ Empezar de nuevo</button></div>
       </div>
       <div class="preg-lista">${lista.map(tarjeta).join("")}</div>`;
 
@@ -766,6 +820,12 @@
     }
     const sol = e.target.closest("[data-sol]");
     if (sol) accionSolucion(sol);
+    const cam = e.target.closest("[data-camino]");
+    if (cam) {
+      const caja = cam.closest(".caminos");
+      caja.querySelectorAll("[data-camino]").forEach(b => b.setAttribute("aria-selected", b === cam));
+      caja.querySelectorAll("[data-panel]").forEach(d => { d.hidden = d.dataset.panel !== cam.dataset.camino; });
+    }
     const pes = e.target.closest("[data-pestana]");
     if (pes) {
       const k = Number(pes.dataset.pestana);
@@ -778,6 +838,7 @@
       fil.parentElement.querySelectorAll("[data-filtro]").forEach(b => b.setAttribute("aria-pressed", b === fil));
       contenido.querySelectorAll("#paso-ejercicios .propuesto").forEach(d => { d.hidden = k !== "todos" && d.dataset.nivel !== k; });
     }
+    if (e.target.closest("[data-tipos]")) verTipos();
     const mas = e.target.closest("[data-mas]");
     if (mas) verMas(unidades.find(x => `#u${x.n}` === location.hash), mas.dataset.mas === "" ? null : Number(mas.dataset.mas));
   });
@@ -788,6 +849,7 @@
     guardarEj();
     avanceEjercicios();
   });
+  modal.addEventListener("close", () => modal.classList.remove("ancho"));
   modal.addEventListener("click", e => {
     // clic en el fondo oscuro (el propio dialog) o en un botón de cerrar
     if (e.target === modal || e.target.closest("[data-cerrar-modal]")) modal.close();

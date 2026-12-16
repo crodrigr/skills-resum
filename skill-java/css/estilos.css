@@ -32,9 +32,6 @@ h2.siguiente { margin-top: 1.2rem; }
 .hoja { cursor: pointer; }
 .hoja:hover text { text-decoration: underline; }
 .ayuda { color: var(--suave); font-size: .9rem; margin: .4rem 0; }
-.conceptos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; }
-.concepto { border: 2px solid var(--linea); border-top: 6px solid var(--c); border-radius: 10px; padding: .6rem .8rem; transition: transform .2s, border-color .2s; cursor: pointer; }
-.concepto.elegida { border-color: var(--c); transform: translateY(-3px); box-shadow: 0 6px 14px #0002; }
 .detalle { margin: 0 0 1rem; border: 2px solid var(--c); border-left-width: 8px; border-radius: 12px; padding: .4rem 1rem .6rem; scroll-margin-top: 4.5rem; animation: aparecer .3s ease; }
 .detalle-titulo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .detalle h3 { margin: .3rem 0; color: var(--c); }
@@ -257,7 +254,7 @@ textarea { width: 100%; min-height: 7rem; font-family: ui-monospace, monospace; 
 .preg-config legend { font-weight: 700; padding: 0 .4rem; }
 .temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .25rem .8rem; }
 .tema, .preg-config fieldset > label { display: flex; align-items: center; gap: .4rem; font-size: .92rem; cursor: pointer; }
-.tema span { margin-left: auto; background: #eee9d8; border-radius: 999px; padding: 0 .45rem; font-size: .78rem; }
+.tema span:not(.ico) { margin-left: auto; background: #eee9d8; border-radius: 999px; padding: 0 .45rem; font-size: .78rem; }
 .preg-fila { display: flex; flex-wrap: wrap; gap: .8rem; }
 .preg-fila fieldset { flex: 1 1 11rem; }
 .preg-cuenta { color: var(--suave); margin: .2rem 0 .6rem; }
@@ -284,3 +281,17 @@ textarea { width: 100%; min-height: 7rem; font-family: ui-monospace, monospace; 
 .pregunta-card textarea { width: 100%; min-height: 4.5rem; margin: .5rem 0; font: inherit; padding: .5rem; border: 1px solid var(--linea); border-radius: 8px; }
 .respuesta { margin-top: .6rem; border: 2px dashed #d9b36a; border-radius: 12px; padding: .3rem .9rem .7rem; background: #fffaf0; }
 .respuesta h4 { margin: .4rem 0 0; color: #8a5a00; }
+pre .n { color: #e0af68; }
+
+/* Iconos del índice y de Preguntas */
+.ico { display: inline-block; font-size: .95em; margin-right: .15em; }
+b.verde { color: #2f9e44; }
+
+/* Ventana ancha: tipos de datos */
+dialog.ancho, body.clase dialog.ancho { width: min(68rem, 96vw); max-width: 96vw; }
+dialog.ancho table { width: 100%; }
+dialog.ancho .tabla-md code { white-space: nowrap; }
+
+/* Botones en fila (ejecutar, copiar, explicar…): todos del mismo tamaño */
+.botones button, .sol-botones button { font-size: .85rem; height: 2.1rem; padding: 0 .8rem; margin: 0; align-self: center; display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.botones button[hidden] { display: none; }

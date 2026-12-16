@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <style>
+.galeria > div { background-color: #bfdbfe; padding: 16px; }
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.destacada { grid-column: span 2; }
+  </style>
+</head>
+<body>
+<div class="galeria">
+  <div class="destacada">A</div><div>B</div><div>C</div><div>D</div>
+</div>
+</body>
+</html>

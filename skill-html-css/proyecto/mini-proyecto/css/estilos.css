@@ -1,0 +1,58 @@
+:root {
+  --marca: #4338ca;
+  --fondo: #eef2ff;
+  --texto: #1f2937;
+}
+
+body {
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.tarjeta {
+  max-width: 22rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background-color: white;
+  border-radius: 1rem;
+  text-align: center;
+}
+
+.tarjeta__foto {
+  border-radius: 50%;
+  border: 4px solid var(--marca);
+}
+
+.gustos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.gustos li {
+  background-color: var(--fondo);
+  border-radius: 0.5rem;
+}
+
+.boton {
+  display: block;
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  background-color: var(--marca);
+  color: white;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.boton:hover,
+.boton:focus {
+  transform: scale(1.04);
+}

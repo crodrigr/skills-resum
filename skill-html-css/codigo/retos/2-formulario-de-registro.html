@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <style>
+label, input, select, button { display: block; margin-bottom: 8px; }
+label input { display: inline; }
+  </style>
+</head>
+<body>
+<form>
+  <fieldset><legend>Registro</legend>
+    <label for="n">Nombre</label> <input id="n" name="nombre" required>
+    <label for="e">Correo</label> <input id="e" type="email" name="correo" required>
+    <label for="c">Clave</label> <input id="c" type="password" name="clave" minlength="8" required>
+    <label for="p">País</label> <select id="p" name="pais"><option>Colombia</option><option>Perú</option></select>
+    <label><input type="checkbox" name="ok" required> Acepto las condiciones</label>
+    <button type="submit">Crear cuenta</button>
+  </fieldset>
+</form>
+</body>
+</html>

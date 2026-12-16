@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <style>
+@keyframes girar { to { transform: rotate(360deg); } }
+.giro {
+  width: 50px; font-size: 40px; text-align: center;
+  animation: girar 3s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giro { animation: none; }
+}
+  </style>
+</head>
+<body>
+<div class="giro">⚙️</div>
+<p>Si tu sistema pide menos movimiento, no gira.</p>
+</body>
+</html>

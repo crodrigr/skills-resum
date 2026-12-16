@@ -1,0 +1,38 @@
+/* layout.css — Módulos 06 y 07: unidades relativas, Grid y diseño adaptable */
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+.cabecera__logo {
+  height: auto;
+}
+
+/* Teléfono primero: el menú en dos columnas */
+.menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+/* Desde 600px: el menú en una sola fila */
+@media (min-width: 600px) {
+  .menu {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Desde 900px: contenido a la izquierda y accesos a la derecha */
+@media (min-width: 900px) {
+  body {
+    display: grid;
+    grid-template-columns: 1fr 16rem;
+    gap: 1rem;
+  }
+
+  header,
+  .pie {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <style>
+label, input, textarea { display: block; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+<form action="/reservar" method="get">
+  <fieldset>
+    <legend>Reserva</legend>
+    <label for="nombre">Nombre</label>
+    <input type="text" id="nombre" name="nombre">
+    <label for="nota">Nota</label>
+    <textarea id="nota" name="nota"></textarea>
+    <button type="submit">Enviar</button>
+  </fieldset>
+</form>
+</body>
+</html>

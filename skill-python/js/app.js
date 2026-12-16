@@ -186,12 +186,13 @@
   }
 
   // Iconos del índice y de Preguntas: un emoji sobrio por tipo de entrada, el mismo para todos los temas
-  const EMOJIS = { tema: "📘", pregunta: "💬", mapa: "🧭", proyecto: "📁", lista: "📋", numero: "🔢", azar: "🔀", jugar: "▶️" };
+  const EMOJIS = { tema: "📘", pregunta: "💬", mapa: "🧭", proyecto: "📁", algoritmo: "🧮", lista: "📋", numero: "🔢", azar: "🔀", jugar: "▶️" };
   const icono = k => `<span class="ico" aria-hidden="true">${EMOJIS[k]}</span>`;
 
   function pintarMenu(actual) {
     menu.innerHTML = `<a href="#inicio" class="${actual ? "" : "activa"}">${icono("mapa")} Mapa del curso</a>` +
       unidades.map(u => `<a href="#u${u.n}" class="${u.n === actual ? "activa" : ""} ${hechas.has(u.n) ? "hecha" : ""}">${icono("tema")} ${u.n}. ${escapar(u.titulo)}</a>`).join("") +
+      `<a href="#algoritmos" class="${actual === "algoritmos" ? "activa" : ""}">${icono("algoritmo")} Algoritmos clásicos (${(window.ALGORITMOS || []).length})</a>` +
       `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">${icono("pregunta")} Preguntas (${(window.PREGUNTAS || []).length})</a>` +
       `<a href="#mini" class="${actual === "mini" ? "activa" : ""}">${icono("proyecto")} Mini proyecto (1 hora)</a>` +
       `<a href="#proyecto" class="${actual === "proyecto" ? "activa" : ""}">${icono("proyecto")} Proyecto final</a>`;
@@ -454,6 +455,7 @@
         <p class="avanzar"><button type="button" class="principal" data-abrir="paso-ejercicios">📝 Seguir con más ejercicios ↓</button></p>
       </details>
       ${practica(u)}
+      <p class="avanzar"><a class="enlace-boton" href="#algoritmos/${u.n}">🧮 Algoritmos clásicos de esta unidad →</a></p>
       <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>
       <p class="paso">
         <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
@@ -800,14 +802,50 @@
     salida.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function algoritmos(arg) {
+    const unidad = Number(arg) || 0;
+    const lista = (window.ALGORITMOS || []).filter(e => !unidad || e.u === unidad);
+    const de = (k, e) => k === "todos" || (k === "estrella" ? e.estrella : NIVELES[[...e.titulo][0]][0] === k);
+    const filtros = [["todos", "Todos"], ["estrella", "⭐ Imprescindibles"], ["basico", "Básico"], ["intermedio", "Intermedio"], ["avanzado", "Avanzado"]]
+      .map(([k, t]) => [k, t, lista.filter(e => de(k, e)).length]).filter(f => f[2]);
+    contenido.innerHTML = `
+      <section class="bloque">
+        <h1>🧮 Algoritmos clásicos</h1>
+        <p class="frase">Problemas que todo programador resuelve alguna vez. Cada uno usa solo lo visto hasta su unidad.</p>
+        <p class="ayuda">⭐ = imprescindible: si tienes poco tiempo, empieza por esos.${unidad ? ` <a href="#algoritmos">Ver todas las unidades</a>` : ""}</p>
+      </section>
+      <section class="bloque" id="paso-ejercicios">
+        <h2>Ejercicios <small id="avance-ej"></small></h2>
+        <div class="filtros" role="group" aria-label="Filtrar">
+          ${filtros.map(([k, t, c], i) => `<button type="button" class="filtro" data-alg="${k}" aria-pressed="${i === 0}">${t} <span>${c}</span></button>`).join("")}
+        </div>
+        ${unidades.filter(u => lista.some(e => e.u === u.n)).map(u => `
+          <div class="grupo-alg">
+            <h3>${u.emoji} ${u.n}. ${escapar(u.titulo)}</h3>
+            ${lista.filter(e => e.u === u.n).map(e => `<div data-estrella="${e.estrella}">${propuesto(e, false, `alg-${u.n}-${e.titulo.split(" — ")[1].replace("⭐ ", "")}`)}</div>`).join("")}
+          </div>`).join("")}
+      </section>`;
+    contenido.querySelectorAll("[data-alg]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.alg;
+      contenido.querySelectorAll("[data-alg]").forEach(x => x.setAttribute("aria-pressed", x === b));
+      contenido.querySelectorAll("[data-estrella]").forEach(d => {
+        const p = d.firstElementChild;
+        d.hidden = !(k === "todos" || (k === "estrella" ? d.dataset.estrella === "true" : p.dataset.nivel === k));
+      });
+      contenido.querySelectorAll(".grupo-alg").forEach(g => { g.hidden = !g.querySelector("[data-estrella]:not([hidden])"); });
+    }));
+    conectarPractica();
+  }
+
   function navegar() {
     modal.close();
     const u = unidades.find(x => `#u${x.n}` === location.hash);
     const cual = location.hash.slice(1) in PROYECTOS ? location.hash.slice(1) : null;
     const preg = location.hash.match(/^#preguntas(?:\/(\d+))?$/);
-    preg ? preguntas(preg[1]) : cual ? proyecto(cual) : u ? unidad(u) : inicio();
-    pintarMenu(preg ? "preguntas" : cual ?? u?.n);
-    document.title = preg ? "Preguntas · Python práctico" : cual ? `${PROYECTOS[cual]().corto} · Python práctico` : u ? `${u.n}. ${u.titulo} · Python práctico` : "Python en 6 unidades · resumen práctico";
+    const alg = location.hash.match(/^#algoritmos(?:\/(\d+))?$/);
+    alg ? algoritmos(alg[1]) : preg ? preguntas(preg[1]) : cual ? proyecto(cual) : u ? unidad(u) : inicio();
+    pintarMenu(alg ? "algoritmos" : preg ? "preguntas" : cual ?? u?.n);
+    document.title = alg ? "Algoritmos · Python práctico" : preg ? "Preguntas · Python práctico" : cual ? `${PROYECTOS[cual]().corto} · Python práctico` : u ? `${u.n}. ${u.titulo} · Python práctico` : "Python en 6 unidades · resumen práctico";
     window.scrollTo(0, 0);
   }
 

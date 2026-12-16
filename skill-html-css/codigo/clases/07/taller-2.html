@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <style>
+.pagina, .tarjetas { display: grid; gap: 1rem; }
+.pagina > * { background-color: #e2e8f0; padding: 1rem; }
+.tarjetas > div { background-color: #93c5fd; padding: 1rem; }
+@media (min-width: 600px) {
+  .tarjetas { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 900px) {
+  .pagina { grid-template-columns: 200px 1fr; }
+  header, footer { grid-column: 1 / -1; }
+  .tarjetas { grid-template-columns: repeat(4, 1fr); }
+}
+  </style>
+</head>
+<body>
+<div class="pagina">
+  <header>Cabecera</header>
+  <nav>Menú</nav>
+  <main>
+    <div class="tarjetas"><div>1</div><div>2</div><div>3</div><div>4</div></div>
+  </main>
+  <footer>Pie</footer>
+</div>
+</body>
+</html>

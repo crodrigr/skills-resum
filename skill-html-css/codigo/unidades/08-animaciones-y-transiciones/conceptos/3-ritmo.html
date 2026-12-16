@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <style>
+.pista div {
+  width: 80px; padding: 4px; margin: 4px 0;
+  background-color: #a7f3d0;
+  transition: transform 1.2s;
+}
+.a { transition-timing-function: linear; }
+.b { transition-timing-function: ease; }
+.c { transition-timing-function: cubic-bezier(0.3, 1.6, 0.6, 1); }
+.d { transition-timing-function: steps(5); }
+.pista:hover div { transform: translateX(200px); }
+  </style>
+</head>
+<body>
+<div class="pista">
+  <div class="a">linear</div><div class="b">ease</div>
+  <div class="c">rebote</div><div class="d">steps</div>
+</div>
+</body>
+</html>

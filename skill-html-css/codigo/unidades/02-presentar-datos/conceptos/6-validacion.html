@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <style>
+input:invalid { border: 2px solid #dc2626; }
+input:valid { border: 2px solid #16a34a; }
+  </style>
+</head>
+<body>
+<form>
+  <p><label>Nombre <input type="text" name="nombre" required></label></p>
+  <p><label>Celular <input type="text" name="cel" pattern="[0-9]{10}" title="10 números"></label></p>
+  <button type="submit">Enviar</button>
+  <button type="reset">Borrar</button>
+</form>
+</body>
+</html>

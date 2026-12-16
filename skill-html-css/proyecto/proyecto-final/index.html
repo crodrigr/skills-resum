@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academia — Inicio</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/tipografia.css">
+  <link rel="stylesheet" href="css/cajas.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/animaciones.css">
+</head>
+<body>
+  <header class="cabecera">
+    <img class="cabecera__logo" src="imagenes/logo.svg" alt="Logo de la Academia de programación" width="240" height="80">
+    <h1>Academia de programación</h1>
+    <nav class="menu">
+      <a class="menu__enlace menu__enlace--actual" href="index.html">Inicio</a>
+      <a class="menu__enlace" href="estudiantes.html">Estudiantes</a>
+      <a class="menu__enlace" href="cursos.html">Cursos</a>
+      <a class="menu__enlace" href="matricula.html">Matricular</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="bienvenida">
+      <h2>Bienvenida</h2>
+      <!-- Presentación de la academia: el texto de bienvenida se escribe una sola vez -->
+      <p>La <strong>Academia</strong> enseña programación a personas <em>sin experiencia previa</em>.
+      Aquí podés ver quiénes estudian, qué cursos hay y cuánto cuestan.</p>
+      <p>Este sitio es el <mark>portal</mark> de la academia: estudiantes, cursos y matrículas.</p>
+    </section>
+
+    <section>
+      <h2>Recorrido en video</h2>
+      <video src="video/recorrido.mp4" controls width="480">
+        Tu navegador no reproduce video.
+      </video>
+    </section>
+
+    <section>
+      <h2>Dónde estamos</h2>
+      <iframe title="Mapa de la sede de la Academia" width="480" height="320"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=-58.42%2C-34.63%2C-58.36%2C-34.59&amp;layer=mapnik"></iframe>
+    </section>
+
+    <section>
+      <h2>Para saber más</h2>
+      <p>La documentación oficial de HTML está en
+      <a href="https://developer.mozilla.org/es/docs/Web/HTML" target="_blank" rel="noopener">MDN Web Docs</a>.</p>
+    </section>
+  </main>
+
+  <aside class="accesos">
+    <h2>Accesos rápidos</h2>
+    <p><a href="estudiantes.html">Ver los estudiantes</a></p>
+    <p><a href="cursos.html">Ver los cursos</a></p>
+    <p><a href="matricula.html">Matricularme</a></p>
+  </aside>
+
+  <footer class="pie">
+    <p>© 2026 Academia de programación · <a href="#">Volver arriba</a></p>
+  </footer>
+</body>
+</html>

@@ -317,3 +317,6 @@ body.clase .temas .tema { white-space: normal; }
 .ver-hojas { margin: 1rem 0 0; }
 .ver-hojas summary { cursor: pointer; font-weight: 700; color: var(--c); border: 1px solid var(--c); border-radius: 8px; padding: .45rem .8rem; }
 
+
+/* Algoritmos clásicos: un grupo por unidad */
+.grupo-alg h3 { margin: 1.2rem 0 .5rem; }

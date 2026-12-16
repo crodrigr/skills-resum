@@ -1,6 +1,6 @@
 # 🐍 Resumen práctico del curso de Python
 
-Las 6 unidades en formato corto: **mapa mental**, **un ejemplo**, **un ejercicio**, ejercicios propuestos, taller y preguntas.
+Las 6 unidades en formato corto: **mapa mental**, **un ejemplo**, **un ejercicio**, ejercicios propuestos, taller, preguntas y 36 algoritmos clásicos (⭐ los imprescindibles).
 
 ## Cómo usarlo
 

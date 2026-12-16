@@ -1,0 +1,33 @@
+/* animaciones.css — Módulo 08: transiciones y animaciones */
+.menu__enlace,
+.boton,
+.curso {
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.curso:hover {
+  transform: translateY(-4px);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+main > section {
+  animation: aparecer 0.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > section {
+    animation: none;
+  }
+
+  .menu__enlace,
+  .boton,
+  .curso {
+    transition: none;
+  }
+}

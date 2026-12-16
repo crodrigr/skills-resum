@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <style>
+.caja p { font-style: italic; }     /* cualquier nivel */
+.caja > p { color: #dc2626; }       /* solo hijos */
+h3 + p { font-weight: bold; }       /* el que sigue */
+h3 ~ p { color: #2563eb; }          /* todos los que siguen */
+  </style>
+</head>
+<body>
+<section class="caja">
+  <p>Hijo directo</p>
+  <div><p>Nieto</p></div>
+</section>
+<h3>Título</h3>
+<p>Primer párrafo tras el título</p>
+<p>Segundo párrafo</p>
+</body>
+</html>

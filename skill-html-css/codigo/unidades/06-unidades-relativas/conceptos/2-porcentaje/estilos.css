@@ -1,0 +1,5 @@
+.padre { width: 300px; border: 2px solid #475569; }
+.padre div { background-color: #bbf7d0; margin: 4px 0; }
+.mitad { width: 50%; }
+.cuarto { width: 25%; }
+.todo { width: 100%; }

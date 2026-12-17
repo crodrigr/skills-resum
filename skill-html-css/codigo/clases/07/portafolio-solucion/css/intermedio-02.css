@@ -1,0 +1,54 @@
+/* Tamaño base */
+html {
+  font-size: 16px;
+}
+
+/* Sin margen en el cuerpo: las cuadrículas ocupan todo el ancho de la ventana */
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Estilos base (teléfono): una columna */
+.titulo {
+  font-size: 1.25rem;
+}
+
+.galeria {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.foto {
+  height: 60px;
+  line-height: 60px;
+  text-align: center;
+  background-color: #fef3c7;
+}
+
+/* Tableta: dos columnas desde 600px */
+@media (min-width: 600px) {
+  .titulo {
+    font-size: 1.75rem;
+  }
+
+  .galeria {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Computador: cuatro columnas desde 900px (va después: gana en las ventanas anchas) */
+@media (min-width: 900px) {
+  .titulo {
+    font-size: 2.25rem;
+  }
+
+  .galeria {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

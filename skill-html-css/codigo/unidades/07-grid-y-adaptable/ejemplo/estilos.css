@@ -1,0 +1,8 @@
+.pagina { display: grid; gap: 8px; }
+.pagina > * { padding: 14px; background-color: #e2e8f0; }
+header, footer { background-color: #94a3b8; }
+
+@media (min-width: 600px) {
+  .pagina { grid-template-columns: 180px 1fr; }
+  header, footer { grid-column: 1 / -1; }
+}

@@ -1,0 +1,41 @@
+/* Tamaño base */
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.boton {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+  color: #ffffff;
+  background-color: #16a34a;
+  text-decoration: none;
+}
+
+/* Al pasar el cursor: fondo gris oscuro y opacidad 0.6 */
+.boton:hover {
+  background-color: #111827;
+  opacity: 0.6;
+}
+
+/* 1. Las cuatro propiedades por separado */
+.boton-a {
+  transition-property: background-color;
+  transition-duration: 0.4s;
+  transition-timing-function: ease-in;
+  transition-delay: 0.2s;
+}
+
+/* 2. Lo mismo con el atajo */
+.boton-b {
+  transition: background-color 0.4s ease-in 0.2s;
+}
+
+/* 3. Dos transiciones en una declaración, cada una con sus valores */
+.boton-c {
+  transition: background-color 0.3s, opacity 1s ease-out 0.2s;
+}

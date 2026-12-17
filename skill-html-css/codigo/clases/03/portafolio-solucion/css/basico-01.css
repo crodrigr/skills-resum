@@ -1,0 +1,13 @@
+/* Hoja de estilos de Mateo Ruiz (ejercicio Básico 01) */
+h1 {
+  color: #16a34a;
+}
+
+.destacado {
+  color: #111827;
+  background-color: #fef3c7;
+}
+
+#aviso {
+  color: #b45309;
+}

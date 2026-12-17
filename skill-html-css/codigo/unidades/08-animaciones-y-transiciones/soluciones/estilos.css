@@ -1,0 +1,5 @@
+.punto { width: 30px; height: 30px; border-radius: 50%; background-color: #ef4444; }
+@keyframes latido { 50% { transform: scale(1.4); } }
+.boton { transition: background-color 0.3s; }
+.boton:hover { background-color: #bfdbfe; }
+.punto { animation: latido 1s infinite; }

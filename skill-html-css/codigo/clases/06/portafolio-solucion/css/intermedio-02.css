@@ -1,0 +1,49 @@
+/* Tamaño base y altura de línea de la página */
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+.campo, .nota, .banda, .cuadrado {
+  background-color: #fef3c7;
+}
+
+.medida {
+  font-family: monospace;
+}
+
+.cero {
+  display: inline-block;
+}
+
+/* Portada: el 60% del alto de la ventana */
+.portada {
+  min-height: 60vh;
+}
+
+/* Campo de 30 caracteres */
+.campo {
+  font-family: monospace;
+  width: 30ch;
+}
+
+/* Nota: cinco líneas de alto */
+.nota {
+  height: 5lh;
+  overflow: hidden;
+}
+
+/* Banda: el 20% del ancho de la ventana */
+.banda {
+  width: 20vw;
+}
+
+/* Cuadrado: el 30% del lado menor de la ventana, en los dos ejes */
+.cuadrado {
+  width: 30vmin;
+  height: 30vmin;
+}

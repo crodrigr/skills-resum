@@ -1,0 +1,2 @@
+label, input, select, button { display: block; margin-bottom: 8px; }
+label input { display: inline; }

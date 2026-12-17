@@ -1,0 +1,4 @@
+.tarjeta { border: 3px solid #cbd5e1; padding: 6px; }
+li:nth-child(odd) { background-color: #e0f2fe; }
+a[href^="https"] { color: #16a34a; }
+.tarjeta--destacada { border-color: #f59e0b; }

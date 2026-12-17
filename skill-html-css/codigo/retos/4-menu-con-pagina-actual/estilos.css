@@ -1,0 +1,3 @@
+.menu__enlace { padding: 8px 14px; text-decoration: none; color: #1f2937; }
+.menu__enlace:hover, .menu__enlace:focus { background-color: #e2e8f0; }
+.menu__enlace--actual { background-color: #1f2937; color: white; }

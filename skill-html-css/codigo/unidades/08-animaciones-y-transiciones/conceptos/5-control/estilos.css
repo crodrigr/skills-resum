@@ -1,0 +1,6 @@
+@keyframes mover { to { transform: translateX(150px); } }
+.caja { width: 150px; padding: 8px; margin: 6px 0; background-color: #c7d2fe; }
+.a { animation: mover 1.5s ease infinite alternate; }
+.b { animation: mover 2s forwards; }
+.c { animation: mover 2s linear infinite; }
+.c:hover { animation-play-state: paused; }

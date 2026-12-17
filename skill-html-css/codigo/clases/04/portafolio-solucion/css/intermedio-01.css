@@ -1,0 +1,30 @@
+/* Hoja de estilos de Mateo Ruiz (ejercicio Intermedio 01) */
+nav a {
+  color: #16a34a;
+}
+
+ul.menu > li {
+  background-color: #fef3c7;
+}
+
+h2 + p {
+  color: #16a34a;
+}
+
+h2 ~ p {
+  background-color: #fef3c7;
+}
+
+:is(h1, h2, h3) {
+  color: #111827;
+}
+
+a:not([href^="https"]) {
+  background-color: #dbeafe;
+}
+
+article:has(img) {
+  border-style: solid;
+  border-width: 2px;
+  border-color: #16a34a;
+}

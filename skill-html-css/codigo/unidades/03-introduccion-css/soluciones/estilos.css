@@ -1,0 +1,4 @@
+:root { --marca: #1d4ed8; }
+body { background-color: #f8fafc; }
+h1 { color: var(--marca); }
+.aviso { color: #b91c1c; }

@@ -1,0 +1,8 @@
+.rejilla > div { background-color: #93c5fd; padding: 12px; }
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.rejilla > div:first-child { grid-column: 1 / -1; background-color: #fcd34d; }
+.rejilla > div:nth-child(2) { grid-column: span 2; grid-row: span 2; background-color: #86efac; }

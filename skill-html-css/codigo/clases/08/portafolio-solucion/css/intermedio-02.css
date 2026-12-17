@@ -1,0 +1,58 @@
+/* Tamaño base */
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.aviso {
+  width: 300px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  background-color: #fef3c7;
+}
+
+.indicador {
+  width: 60px;
+  height: 60px;
+  background-color: #16a34a;
+}
+
+/* 1. La secuencia de entrada: de invisible y desplazado hacia arriba a visible y en su lugar */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* El aviso la usa 1.5s, con ease-out, y conserva el estado inicial durante la espera y el final al terminar */
+.aviso {
+  animation-name: entrar;
+  animation-duration: 1.5s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+/* 2. La secuencia de giro: una vuelta completa */
+@keyframes girar {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* El indicador gira sin parar, a velocidad constante, con el atajo */
+.indicador {
+  animation: girar 2s linear infinite;
+}

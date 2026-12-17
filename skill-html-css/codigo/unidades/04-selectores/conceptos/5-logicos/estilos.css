@@ -1,0 +1,4 @@
+:is(h2, h3) { color: #7c3aed; }
+li:not(.agotado) { font-weight: bold; }
+.ficha { border: 2px solid #cbd5e1; margin-top: 6px; padding: 4px; }
+.ficha:has(img) { border-color: #16a34a; }

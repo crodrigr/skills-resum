@@ -1,0 +1,2 @@
+.menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.menu a { padding: 10px; text-align: center; background-color: #1f2937; color: white; text-decoration: none; }

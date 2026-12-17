@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <title>Reserva | Mateo Ruiz</title>
+  </head>
+  <body>
+    <h1>Reservá tu sesión</h1>
+    <p>Datos de prueba: este formulario no se envía a ningún servidor.</p>
+
+    <form method="get">
+      <p>
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre">
+      </p>
+      <p>
+        <label for="correo">Correo</label>
+        <input type="email" id="correo" name="correo">
+      </p>
+      <p>Tipo de sesión:</p>
+      <p>
+        <input type="radio" id="tipo-retrato" name="tipo" value="retrato">
+        <label for="tipo-retrato">Retrato</label>
+        <input type="radio" id="tipo-evento" name="tipo" value="evento">
+        <label for="tipo-evento">Evento</label>
+        <input type="radio" id="tipo-album" name="tipo" value="album">
+        <label for="tipo-album">Álbum</label>
+      </p>
+      <p>
+        <label for="fotos">Cantidad de fotos</label>
+        <input type="number" id="fotos" name="fotos" value="10">
+      </p>
+      <p>
+        <input type="checkbox" id="ofertas" name="ofertas" value="si">
+        <label for="ofertas">Quiero recibir ofertas</label>
+      </p>
+      <p>
+        <input type="submit" value="Reservar">
+      </p>
+    </form>
+  </body>
+</html>

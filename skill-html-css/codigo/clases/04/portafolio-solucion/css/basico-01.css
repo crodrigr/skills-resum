@@ -1,0 +1,28 @@
+/* Hoja de estilos de Mateo Ruiz (ejercicio Básico 01) */
+h2 {
+  background-color: #fef3c7;
+}
+
+#reserva {
+  color: #16a34a;
+}
+
+.precio {
+  color: #111827;
+}
+
+a[href^="https"] {
+  color: #16a34a;
+}
+
+a[href$=".pdf"] {
+  font-weight: bold;
+}
+
+input[type="email"] {
+  background-color: #fef3c7;
+}
+
+a[target="_blank"] {
+  background-color: #fef3c7;
+}

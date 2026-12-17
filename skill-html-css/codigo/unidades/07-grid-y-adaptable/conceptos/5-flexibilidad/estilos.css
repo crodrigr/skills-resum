@@ -1,0 +1,10 @@
+img {
+  max-width: 100%;
+  height: auto;
+}
+.caja {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 20px;
+  background-color: #fde68a;
+}

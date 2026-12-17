@@ -1,0 +1,40 @@
+/* Tamaño base */
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.pista {
+  width: 300px;
+  margin-bottom: 0.75rem;
+  background-color: #fef3c7;
+}
+
+.caja {
+  width: 100px;
+  height: 40px;
+  background-color: #16a34a;
+}
+
+/* Al pasar el cursor sobre la pista, la caja se desplaza 200px */
+.pista:hover .caja {
+  transform: translateX(200px);
+}
+
+/* 1. Una curva propia: retrocede al principio y se pasa del destino */
+.elastica {
+  transition: transform 2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+/* 2. Un reloj: cuatro saltos, cada uno al final de su intervalo */
+.reloj {
+  transition: transform 2s steps(4, end);
+}
+
+/* 3. Cuatro intervalos sin salto en los extremos */
+.sin-extremos {
+  transition: transform 2s steps(4, jump-none);
+}

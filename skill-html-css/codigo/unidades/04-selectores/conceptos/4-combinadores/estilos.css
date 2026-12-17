@@ -1,0 +1,4 @@
+.caja p { font-style: italic; }     /* cualquier nivel */
+.caja > p { color: #dc2626; }       /* solo hijos */
+h3 + p { font-weight: bold; }       /* el que sigue */
+h3 ~ p { color: #2563eb; }          /* todos los que siguen */

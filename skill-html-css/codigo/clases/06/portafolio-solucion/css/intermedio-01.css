@@ -1,0 +1,16 @@
+/* Tamaño base */
+html {
+  font-size: 16px;
+}
+
+/* Con rem, los tres niveles miden lo mismo: no se acumula */
+.nivel {
+  font-size: 1.5rem;
+}
+
+/* El botón: la letra fija y el ancho y el relleno acompañan a la letra con em */
+.boton {
+  font-size: 18px;
+  width: 12em;
+  padding: 0.5em 1em;
+}

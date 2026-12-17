@@ -1,0 +1,35 @@
+/* Tamaño base */
+html {
+  font-size: 16px;
+}
+
+/* Sin margen en el cuerpo: las cuadrículas ocupan todo el ancho de la ventana */
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.caja {
+  height: 60px;
+  line-height: 60px;
+  text-align: center;
+  background-color: #fef3c7;
+}
+
+/* 1. Galería: tres columnas iguales con repeat() */
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* 2. Maqueta: una columna fija y dos que se reparten lo que sobra */
+.maqueta {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr;
+}
+
+/* 3. Proporción: 1 a 2 a 1 */
+.proporcion {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+}

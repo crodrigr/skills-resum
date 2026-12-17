@@ -1,0 +1,9 @@
+:root { --marca: #7c2d12; --fondo: #fff7ed; }
+body { background-color: var(--fondo); font-family: Georgia, serif; }
+.tarjeta { border: 2px solid var(--marca); padding: 12px; }
+h2 {
+  background-image: linear-gradient(90deg, var(--marca), #c2410c);
+  color: white;
+  padding: 8px;
+}
+.precio { color: var(--marca); font-size: 24px; }

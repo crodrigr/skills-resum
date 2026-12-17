@@ -1,0 +1,3 @@
+.tarjeta { border: 2px solid #cbd5e1; padding: 0 12px; margin-bottom: 8px; }
+.tarjeta__titulo { color: #334155; }
+.tarjeta--destacada { border-color: #f59e0b; }

@@ -1,0 +1,5 @@
+div { padding: 8px 14px; margin-bottom: 8px; }
+.a { border: 3px solid #0f766e; }
+.b { border-bottom: 4px dashed #db2777; }
+.c { border: 3px solid #7c3aed; border-radius: 12px 0; }
+.d { background-color: #fde68a; border-radius: 999px; }

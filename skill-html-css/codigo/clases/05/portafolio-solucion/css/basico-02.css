@@ -1,0 +1,44 @@
+/* Tabla: bordes unidos, a todo el ancho */
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  border: 1px solid #111827;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+th {
+  color: #fef3c7;
+  background-color: #111827;
+}
+
+/* Las cifras, a la derecha */
+.horas, .precio {
+  text-align: right;
+}
+
+caption {
+  caption-side: bottom;
+}
+
+/* Filas alternas */
+tbody tr:nth-child(even) {
+  background-color: #fef3c7;
+}
+
+/* Listas */
+.incluye {
+  list-style-type: square;
+  list-style-position: inside;
+}
+
+.pasos {
+  list-style-type: upper-roman;
+}
+
+.pasos li {
+  margin-bottom: 0.5rem;
+}

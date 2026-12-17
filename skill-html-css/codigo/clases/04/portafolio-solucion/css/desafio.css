@@ -1,0 +1,84 @@
+/* Hoja de estilos de Mateo Ruiz (Desafío 01) */
+
+/* Base: texto, fondo y títulos */
+body {
+  color: #111827;
+  background-color: #fef3c7;
+}
+
+:is(h2, h3) {
+  color: #111827;
+}
+
+/* Menú: enlaces del nav y enlace activo */
+nav a {
+  color: #16a34a;
+}
+
+.menu__enlace--activo {
+  font-weight: bold;
+}
+
+/* Enlaces según su dirección */
+a[href^="https"] {
+  background-color: #fef3c7;
+}
+
+a[href$=".pdf"] {
+  font-weight: bold;
+}
+
+a:not([href^="https"]) {
+  text-decoration-color: #16a34a;
+}
+
+/* Componente foto (BEM) */
+.foto {
+  background-color: #ffffff;
+  border-style: solid;
+  border-width: 1px;
+  border-color: #cbd5e1;
+}
+
+.foto--destacada {
+  background-color: #fef3c7;
+}
+
+.foto__titulo--grande {
+  font-size: 28px;
+}
+
+/* :has() con la clase del bloque, para que su especificidad supere a la de .foto */
+.foto:has(img) {
+  border-color: #16a34a;
+}
+
+/* Estados */
+a:hover {
+  color: #16a34a;
+}
+
+a:focus {
+  background-color: #fef3c7;
+}
+
+.boton:active {
+  background-color: #16a34a;
+}
+
+input:disabled {
+  background-color: #e5e7eb;
+}
+
+input:checked + label {
+  color: #16a34a;
+}
+
+/* Posición */
+tbody tr:nth-child(even) {
+  background-color: #fef3c7;
+}
+
+h2 + p {
+  color: #16a34a;
+}

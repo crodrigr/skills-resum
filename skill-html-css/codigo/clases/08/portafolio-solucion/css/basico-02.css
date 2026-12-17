@@ -1,0 +1,63 @@
+/* Tamaño base */
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.boton {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+  color: #ffffff;
+  background-color: #16a34a;
+  text-decoration: none;
+}
+
+/* Al pasar el cursor: fondo gris oscuro y opacidad 0.6 */
+.boton:hover {
+  background-color: #111827;
+  opacity: 0.6;
+}
+
+.pista {
+  width: 300px;
+  margin-bottom: 0.75rem;
+  background-color: #fef3c7;
+}
+
+.caja {
+  width: 100px;
+  height: 40px;
+  background-color: #16a34a;
+}
+
+/* Al pasar el cursor sobre la pista, la caja se desplaza 200px */
+.pista:hover .caja {
+  transform: translateX(200px);
+}
+
+/* 1. Salida: la transición del estado base, lenta (0.8s) y que arranca despacio */
+.enlace {
+  transition: background-color 0.8s ease-in;
+}
+
+/* 1. Entrada: la transición de :hover, rápida (0.2s) y que frena al final */
+.enlace:hover {
+  transition: background-color 0.2s ease-out;
+}
+
+/* 2. Tres cajas con el mismo tiempo (2s) y distinto ritmo */
+.c1 {
+  transition: transform 2s ease-in;
+}
+
+.c2 {
+  transition: transform 2s linear;
+}
+
+.c3 {
+  transition: transform 2s ease-out;
+}

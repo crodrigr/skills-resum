@@ -1,0 +1,7 @@
+.galeria > div { background-color: #bfdbfe; padding: 16px; }
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.destacada { grid-column: span 2; }

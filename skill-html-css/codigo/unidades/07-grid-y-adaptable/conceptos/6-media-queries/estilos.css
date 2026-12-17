@@ -1,0 +1,10 @@
+.rejilla > div { background-color: #93c5fd; padding: 12px; }
+.rejilla { display: grid; gap: 8px; }          /* teléfono: 1 columna */
+
+@media (min-width: 600px) {
+  .rejilla { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 900px) {
+  .rejilla { grid-template-columns: repeat(3, 1fr); }
+}

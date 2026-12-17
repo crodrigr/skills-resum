@@ -1,0 +1,5 @@
+li:nth-child(odd) { background-color: #e0f2fe; }
+li:first-child { font-weight: bold; }
+button:hover { background-color: #fde68a; }
+input:focus { outline: 3px solid #2563eb; }
+input:checked + span { text-decoration: line-through; }

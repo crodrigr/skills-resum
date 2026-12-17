@@ -1,0 +1,6 @@
+.rejilla > div { background-color: #93c5fd; padding: 12px; }
+.rejilla {
+  display: grid;
+  grid-template-columns: 120px 1fr 2fr;
+  gap: 8px;
+}

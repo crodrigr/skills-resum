@@ -1,0 +1,36 @@
+/* Hoja de Mateo con variables (ejercicio Intermedio 01) */
+:root {
+  --color-oscuro: #111827;
+  --color-verde: #16a34a;
+  --color-crema: #fef3c7;
+}
+
+body {
+  color: var(--color-oscuro);
+  background-color: var(--color-crema);
+}
+
+h1 {
+  color: var(--color-crema);
+  background-color: var(--color-oscuro);
+}
+
+h2 {
+  color: var(--color-verde);
+}
+
+a {
+  color: var(--color-verde);
+}
+
+.destacado {
+  color: var(--color-oscuro);
+  background-color: #ffffff;
+  border-style: solid;
+  border-width: 2px;
+  border-color: var(--color-verde);
+}
+
+.cita {
+  background-color: rgb(22 163 74 / 0.2);
+}

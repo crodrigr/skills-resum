@@ -1,0 +1,41 @@
+/* Hoja de estilos de Mateo Ruiz (ejercicio Intermedio 02) */
+/* Orden de los estados de enlace: normal, cursor, foco */
+nav a:hover {
+  color: #16a34a;
+}
+
+a:focus {
+  background-color: #fef3c7;
+}
+
+.boton:active {
+  background-color: #16a34a;
+}
+
+input:checked + label {
+  color: #16a34a;
+}
+
+input:disabled {
+  background-color: #e5e7eb;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #fef3c7;
+}
+
+li:first-child {
+  font-weight: bold;
+}
+
+li:last-child {
+  font-weight: bold;
+}
+
+li:nth-child(3) {
+  color: #16a34a;
+}
+
+li:only-child {
+  background-color: #fef3c7;
+}

@@ -1,0 +1,89 @@
+.georgia {
+  font-family: Georgia, "DejaVu Serif", serif;
+}
+
+.times {
+  font-family: "Times New Roman", Times, serif;
+}
+
+.arial {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.verdana {
+  font-family: Verdana, "DejaVu Sans", sans-serif;
+}
+
+.trebuchet {
+  font-family: "Trebuchet MS", Ubuntu, sans-serif;
+}
+
+.courier {
+  font-family: "Courier New", Courier, monospace;
+}
+
+.cursiva {
+  font-family: "Comic Sans MS", Z003, cursive;
+}
+
+.impacto {
+  font-family: Impact, "Ubuntu Condensed", "Arial Narrow", sans-serif;
+}
+
+.grande {
+  font-size: 28px;
+}
+
+.pequena {
+  font-size: 12px;
+}
+
+.negrita {
+  font-weight: bold;
+}
+
+.italica {
+  font-style: italic;
+}
+
+.mayusculas {
+  text-transform: uppercase;
+}
+
+.capital {
+  text-transform: capitalize;
+}
+
+.subrayado {
+  text-decoration: underline;
+  text-decoration-color: #2f9e44;
+}
+
+.tachado {
+  text-decoration: line-through;
+}
+
+.sombra {
+  font-size: 24px;
+  text-shadow: 2px 2px 4px #94a3b8;
+}
+
+.letras {
+  letter-spacing: 4px;
+}
+
+.palabras {
+  word-spacing: 12px;
+}
+
+.lineas {
+  line-height: 2.2;
+}
+
+.sangria {
+  text-indent: 40px;
+}
+
+.centrado {
+  text-align: center;
+}

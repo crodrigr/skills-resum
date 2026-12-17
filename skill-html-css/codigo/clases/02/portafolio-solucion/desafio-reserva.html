@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <title>Servicios y reserva | Mateo Ruiz</title>
+  </head>
+  <body>
+    <header id="arriba">
+      <h1>Servicios y reserva</h1>
+    </header>
+
+    <main>
+      <!-- Servicios: lista no enumerada con una sublista -->
+      <section>
+        <h2>Servicios</h2>
+        <ul>
+          <li>Retratos</li>
+          <li>Eventos
+            <ul>
+              <li>Bodas</li>
+              <li>Cumpleaños</li>
+            </ul>
+          </li>
+          <li>Álbumes impresos</li>
+        </ul>
+      </section>
+
+      <hr>
+
+      <!-- Cómo reservar: lista enumerada, el orden importa -->
+      <section>
+        <h2>Cómo reservar</h2>
+        <ol>
+          <li>Elegís el tipo de sesión</li>
+          <li>Completás el formulario</li>
+          <li>Mateo te escribe para coordinar</li>
+        </ol>
+      </section>
+
+      <hr>
+
+      <!-- Precios: tabla con pie que ocupa las dos columnas -->
+      <section>
+        <h2>Precios</h2>
+        <table>
+          <caption>Precios por sesión</caption>
+          <thead>
+            <tr>
+              <th>Sesión</th>
+              <th>Precio en USD</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Retrato</td>
+              <td>70</td>
+            </tr>
+            <tr>
+              <td>Evento</td>
+              <td>150</td>
+            </tr>
+            <tr>
+              <td>Álbum</td>
+              <td>90</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Todos los precios incluyen la edición básica</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+
+      <hr>
+
+      <section>
+        <h2>Opinión</h2>
+        <blockquote cite="https://mateo-ruiz.example/opiniones/laura">
+          <p>Mateo me ayudó a elegir las mejores fotos y el álbum quedó hermoso.</p>
+        </blockquote>
+        <p>— Laura Díaz, novia</p>
+      </section>
+
+      <hr>
+
+      <!-- Reserva: formulario con method="get" y sin action -->
+      <section>
+        <h2>Reserva</h2>
+        <form method="get">
+          <p>
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre">
+          </p>
+          <p>
+            <label for="correo">Correo</label>
+            <input type="email" id="correo" name="correo">
+          </p>
+          <p>Tipo de sesión:</p>
+          <p>
+            <input type="radio" id="tipo-retrato" name="tipo" value="retrato">
+            <label for="tipo-retrato">Retrato</label>
+            <input type="radio" id="tipo-evento" name="tipo" value="evento">
+            <label for="tipo-evento">Evento</label>
+            <input type="radio" id="tipo-album" name="tipo" value="album">
+            <label for="tipo-album">Álbum</label>
+          </p>
+          <p>
+            <label for="fotos">Cantidad de fotos</label>
+            <input type="number" id="fotos" name="fotos" value="10">
+          </p>
+          <p>
+            <input type="checkbox" id="ofertas" name="ofertas" value="si">
+            <label for="ofertas">Quiero recibir ofertas</label>
+          </p>
+          <p>
+            <input type="submit" value="Reservar">
+          </p>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p><a href="#arriba">Volver arriba</a></p>
+    </footer>
+  </body>
+</html>

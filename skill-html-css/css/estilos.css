@@ -339,3 +339,71 @@ body.clase .temas .tema { white-space: normal; }
 .ver-pagina { margin: .6rem 0; }
 .ver-pagina > summary { cursor: pointer; font-weight: 700; }
 iframe.prueba { position: fixed; left: -3000px; top: 0; width: 900px; height: 600px; border: 0; }
+
+/* Visor de soluciones y proyectos (igual que en Backend y BD) */
+.visor { scroll-margin-top: 4.5rem; margin-top: .6rem; }
+.pasos-botones { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+.pasos-botones [aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; font-weight: 600; }
+.avance { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: .8rem; }
+.codigo-paso { margin-bottom: .8rem; }
+.codigo-paso .botones { margin-top: .3rem; }
+.por-que { margin: .2rem 0 .4rem; padding-left: 1.2rem; color: var(--suave); font-size: .92rem; }
+
+/* Muestrario de tipografías */
+.muestras { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .6rem; }
+.muestra { border: 1px solid var(--linea); border-radius: 10px; padding: .6rem .8rem; min-width: 0; }
+.muestra .rotulo { margin: 0; }
+.muestra .letra { margin: .4rem 0; font-size: 18px; }
+.muestra pre { margin: 0; font-size: .8rem; white-space: pre-wrap; }
+
+/* Laboratorio de la grilla */
+.lineas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem; }
+.lineas-grid > div { border: 1px solid var(--linea); border-top: 4px solid #2f9e44; border-radius: 10px; padding: .6rem .8rem; }
+.lineas-grid > div > code { font-weight: 700; }
+.lineas-grid p { margin: .4rem 0 0; font-size: .92rem; }
+.lab { display: grid; gap: .5rem; margin: .6rem 0; }
+.lab-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.lab-fila > b { min-width: 8.5rem; }
+.lab-fila [aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.lab-fila input[type="range"] { flex: 1; max-width: 18rem; }
+.lab-fila select { font: inherit; font-size: .8rem; width: 4.6rem; height: 1.6rem; padding: 0 .2rem; border: 1px solid var(--linea); border-radius: 6px; }
+#lab-columnas label { display: inline-flex; align-items: center; gap: .2rem; margin-right: .3rem; font-size: .8rem; white-space: nowrap; }
+#lab-columnas { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.lab-fila .apagado { opacity: .45; }
+.lab-marco { overflow: auto; padding: .6rem; border: 2px solid var(--linea); border-radius: 10px; background: #fff; }
+#lab-regla > div { text-align: center; font-size: .8rem; border-bottom: 3px solid #2f9e44; padding-bottom: .15rem; margin-bottom: .4rem; overflow: hidden; white-space: nowrap; }
+#lab-caja { background: repeating-linear-gradient(45deg, #f1f3f5 0 6px, #fff 6px 12px); outline: 2px dashed #868e96; }
+#lab-caja > div { padding: 1rem 0; text-align: center; font-weight: 700; font-size: 1.1rem; min-width: 0; background: hsl(calc(var(--k) * 55 + 200) 75% 86%); }
+#lab-caja .medida { display: block; font: 600 .72rem/1.3 ui-monospace, monospace; color: #1f2937; }
+#lab-caja .medida span { display: block; }
+#flex-caja { min-height: 16rem; min-width: 320px; background: repeating-linear-gradient(45deg, #f1f3f5 0 6px, #fff 6px 12px); outline: 2px dashed #868e96; }
+#flex-caja > div { text-align: center; font-weight: 700; font-size: 1.1rem; background: hsl(calc(var(--k) * 55 + 200) 75% 86%); }
+#paso-flex summary h2 small { font-size: .85rem; font-weight: 400; color: var(--suave); }
+
+/* Controles, vista y código en un mismo cuadro */
+.lab-panel { border: 2px solid #2f9e44; border-radius: 12px; padding: .6rem .8rem; margin-bottom: .6rem; }
+.lab-panel .lab { margin: 0 0 .6rem; gap: .35rem; }
+.lab-panel .lab button { padding: .25rem .6rem; font-size: .85rem; }
+.lab-panel .lab-fila > b { min-width: 7.6rem; font-size: .9rem; }
+.lab-vista { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: .7rem; align-items: start; }
+.lab-vista .rotulo { margin: 0 0 .3rem; }
+.lab-vista .rotulo small { font-weight: 400; color: var(--suave); }
+.lab-vista .codigo-paso { margin: 0; }
+.lab-vista pre.vivo { margin: 0; padding: .6rem 0; font-size: .78rem; line-height: 1.5; }
+pre.vivo .linea { display: block; padding: 0 .7rem; white-space: pre-wrap; border-left: 3px solid transparent; }
+pre.vivo .linea.nueva { background: rgba(250, 204, 21, .22); border-left-color: #facc15; }
+#lab-escena { transform-origin: 0 0; }
+.lab-vista .lab-marco:has(#lab-escena) { overflow: hidden; }
+@media (max-width: 1000px) { .lab-vista { grid-template-columns: minmax(0, 1fr); } }
+/* Grilla y Flexbox: el CSS arriba, al lado de los controles, y siempre a la vista */
+.lab-lado .lab-fila { position: relative; padding-left: 8rem; min-height: 1.9rem; }
+.lab-lado .lab-fila > b { position: absolute; left: 0; top: .3rem; }
+.lab-lado .lab-fila input[type="range"] { max-width: 12rem; }
+.lab-lado > [id$="-codigo"] { position: sticky; top: 4.5rem; }
+.lab-lado > [id$="-codigo"] { max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+.lab-lado > [id$="-codigo"] > div + div { margin-top: .7rem; }
+.lab-lado pre.vivo { max-height: none; }
+@media (max-width: 1000px) { .lab-lado > [id$="-codigo"] { position: static; max-height: none; } }
+.detalle-codigo { border-top: 1px solid var(--linea); padding-top: .4rem; }
+.detalle-codigo h3 { margin: .4rem 0; font-size: 1rem; }
+.detalle-codigo pre { white-space: pre-wrap; margin: .3rem 0; }

@@ -1,0 +1,37 @@
+/* Una caja de práctica (ejercicio Intermedio 02) */
+.caja {
+  width: 400px;
+  height: 80px;
+  color: #ffffff;
+  background-color: #111827;
+}
+
+.lineal {
+  background-image: linear-gradient(90deg, #111827, #16a34a);
+}
+
+.radial {
+  background-image: radial-gradient(circle, #fef3c7, #16a34a);
+}
+
+.mosaico {
+  color: #111827;
+  background-image: url("../imagenes/patron.png");
+  background-repeat: repeat;
+}
+
+.portada {
+  color: #111827;
+  background-image: url("../imagenes/portada.png");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+
+.tenue {
+  opacity: 0.6;
+}
+
+.vidrio {
+  background-color: rgb(22 163 74 / 0.5);
+}

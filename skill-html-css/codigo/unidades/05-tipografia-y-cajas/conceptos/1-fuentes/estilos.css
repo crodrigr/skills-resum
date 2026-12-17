@@ -1,0 +1,4 @@
+.serif { font-family: Georgia, "Times New Roman", serif; }
+.sans { font-family: Arial, Helvetica, sans-serif; }
+.mono { font-family: "Courier New", monospace; }
+.grande { font-size: 28px; font-weight: 800; }

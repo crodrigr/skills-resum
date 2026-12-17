@@ -1,0 +1,9 @@
+/* selector { propiedad: valor; } */
+h1 {
+  color: #1d4ed8;
+}
+
+p {
+  color: #374151;
+  font-size: 18px;
+}

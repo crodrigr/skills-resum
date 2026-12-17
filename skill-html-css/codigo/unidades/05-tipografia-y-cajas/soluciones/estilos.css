@@ -1,0 +1,8 @@
+.caja {
+  width: 200px;
+  box-sizing: border-box;
+  padding: 20px;
+  border: 4px solid #1d4ed8;
+  border-radius: 12px;
+  text-align: center;
+}

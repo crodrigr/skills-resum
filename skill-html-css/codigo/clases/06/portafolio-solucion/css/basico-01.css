@@ -1,0 +1,27 @@
+/* Tamaño base y aspecto común */
+html {
+  font-size: 16px;
+}
+
+.caja {
+  height: 24px;
+  margin-bottom: 8px;
+  background-color: #fef3c7;
+}
+
+/* Cuatro formas de escribir 192px (2 pulgadas) */
+.pulgada {
+  width: 2in;
+}
+
+.pica {
+  width: 12pc;
+}
+
+.punto {
+  width: 144pt;
+}
+
+.centimetro {
+  width: 5.08cm;
+}

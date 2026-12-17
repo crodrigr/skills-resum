@@ -1,0 +1,60 @@
+/* Base */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  color: #111827;
+}
+
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  text-shadow: 2px 2px 4px #16a34a;
+}
+
+/* Aviso */
+.aviso {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+/* Precio anterior y precio nuevo */
+.antes {
+  text-decoration: line-through #dc2626;
+}
+
+.nuevo {
+  font-weight: 700;
+  color: #16a34a;
+}
+
+/* Menú: sin subrayado, que aparece al pasar el cursor */
+nav a {
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+.volver {
+  text-decoration: underline wavy #16a34a;
+}
+
+/* Tabla */
+table {
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #111827;
+  padding: 8px 12px;
+}
+
+.cantidad {
+  text-align: right;
+}
+
+/* Lista */
+.pendientes {
+  list-style-type: square;
+}

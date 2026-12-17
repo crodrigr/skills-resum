@@ -1,0 +1,3 @@
+.respuesta { display: none; }
+input:checked ~ .respuesta { display: block; }
+label { font-weight: bold; }

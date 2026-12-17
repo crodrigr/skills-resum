@@ -1,0 +1,53 @@
+/* Tamaño base declarado */
+html {
+  font-size: 16px;
+}
+
+/* Texto: rem para el tamaño y una altura de línea sin unidad */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Sección que ocupa la mitad de la ventana */
+.portada {
+  min-height: 50vh;
+}
+
+/* Contenedor flexible con un tope */
+.contenedor {
+  width: 80%;
+  max-width: 40rem;
+}
+
+/* Ancho de lectura de 40 caracteres */
+.resumen {
+  max-width: 40ch;
+}
+
+.cero {
+  display: inline-block;
+}
+
+/* Tarjeta: letra fija de 20px y relleno que acompaña a la letra */
+.tarjeta {
+  font-size: 20px;
+  width: 20rem;
+  padding: 1.5em;
+  border: 1px solid #111827;
+  background-color: #fef3c7;
+}
+
+/* Alto de tres líneas de texto */
+.bloque {
+  height: 3lh;
+  overflow: hidden;
+}
+
+/* Cinta: la mitad del ancho y el 10% del alto de la ventana */
+.cinta {
+  width: 50vw;
+  height: 10vh;
+  background-color: #fef3c7;
+}

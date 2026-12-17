@@ -36,11 +36,14 @@
 
   /* La vista en vivo: cada .demo guarda su página aquí hasta que se ve. */
   const paginas = [];
+  const otrasPaginas = {};                               // vistas de varias páginas: los enlaces cambian de una a otra
   const ANCHOS = [[0, "↔️ Ajustado"], [400, "📱 400"], [800, "📟 800"], [1200, "🖥️ 1200"]];
-  function demo(doc, { base = "", titulo = "👁️ Así se ve", alto = 0, anchos = true } = {}) {
+  function demo(doc, { base = "", titulo = "👁️ Así se ve", alto = 0, anchos = true, enlaces = null } = {}) {
     // sin scripts en la vista; la base permite cargar las imágenes y hojas de cada carpeta
     const cabeza = `<meta http-equiv="Content-Security-Policy" content="script-src 'none'">` + (base ? `<base href="${new URL(base, location.href).href}">` : "");
-    const i = paginas.push(/<head[^>]*>/i.test(doc) ? doc.replace(/<head[^>]*>/i, m => m + cabeza) : cabeza + doc) - 1;
+    const preparar = d => /<head[^>]*>/i.test(d) ? d.replace(/<head[^>]*>/i, m => m + cabeza) : cabeza + d;
+    const i = paginas.push(preparar(doc)) - 1;
+    if (enlaces) otrasPaginas[i] = Object.fromEntries(Object.entries(enlaces).map(([ruta, d]) => [ruta, preparar(d)]));
     return `<div class="demo" data-doc="${i}" data-alto="${alto}" data-ancho="0">
       <div class="demo-barra"><span class="rotulo">${titulo}</span>
         ${anchos ? ANCHOS.map(([a, t]) => `<button type="button" data-ancho-ver="${a}" aria-pressed="${a === 0}">${t}</button>`).join("") : ""}
@@ -71,6 +74,8 @@
         if (!a) return;
         e.preventDefault();
         const h = a.getAttribute("href");
+        const destino = otrasPaginas[caja.dataset.doc]?.[h];
+        if (destino) f.srcdoc = destino;
         if (h.startsWith("#")) d.scrollingElement.scrollTop = h.length > 1 ? (d.getElementById(h.slice(1))?.offsetTop ?? 0) : 0;
       });
       d.addEventListener("submit", e => e.preventDefault());
@@ -90,7 +95,7 @@
   window.addEventListener("resize", () => contenido.querySelectorAll(".demo[data-lista]").forEach(medir));
 
   const bloqueCodigo = (html, css) =>
-    (html ? `<p class="rotulo">🧱 HTML</p><pre>${colorear(html)}</pre>` : "") + (css ? `<p class="rotulo">🎨 CSS</p><pre>${colorear(css)}</pre>` : "");
+    (html ? `<p class="rotulo">🧱 HTML</p><pre>${colorear(html)}</pre>` : "") + (css ? `<p class="rotulo">🎨 CSS (estilos.css)</p><pre>${colorear(css)}</pre>` : "");
 
   const figura = svg => svg ? `
     <div class="figura" data-zoom="1">
@@ -175,9 +180,30 @@
       : cual === "solucion" ? ["Solución del ejercicio", u.explica_solucion]
       : cual[0] === "c" ? [u.ramas[i][0], u.conceptos[i].explica]
       : [`${u.ramas[i][0]} · No cumple`, u.conceptos[i].mal.explica];
-    abrirPuntos(titulo, puntos);
+    const detalle = cual === "ejemplo" || cual === "solucion" ? u[cual].detalle : cual[0] === "c" && u.conceptos[i].detalle;
+    detalle ? abrirDetalle(titulo, detalle) : abrirPuntos(titulo, puntos);
   }
 
+  const seccionesDetalle = partes => partes.map(([parte, codigo, puntos]) => `<section class="detalle-codigo">
+        <h3>${texto(parte)}</h3>${codigo ? `<pre>${colorear(codigo)}</pre>` : ""}
+        <ul class="puntos">${puntos.map(t => `<li>${enLineaMd(t)}</li>`).join("")}</ul></section>`).join("");
+  /* La misma explicación, plegada, debajo de las soluciones y los proyectos */
+  const plegadoDetalle = (partes, nombre = "") => partes ? `<details class="ver-arbol"><summary>🧩 Explicar ${nombre ? `<code>${escapar(nombre)}</code>` : "el CSS"} línea por línea</summary>${seccionesDetalle(partes)}</details>` : "";
+
+  /* La explicación larga: cada trozo de código seguido de lo que hace */
+  function abrirDetalle(titulo, partes) {
+    modal.className = "ancho";
+    modal.style.setProperty("--c", "#1c7ed6");
+    modal.innerHTML = `
+      <div class="modal-titulo">
+        <h2 id="modal-titulo">🧩 El código, línea por línea: ${texto(titulo)}</h2>
+        <button type="button" data-cerrar-modal aria-label="Cerrar">✖</button>
+      </div>
+      ${seccionesDetalle(partes)}
+      <div class="botones"><button type="button" class="principal" data-cerrar-modal>Entendido</button></div>`;
+    modal.showModal();
+    modal.scrollTop = 0;
+  }
   function abrirPuntos(titulo, puntos) {
     modal.style.setProperty("--c", "#1c7ed6");
     modal.innerHTML = `
@@ -191,12 +217,22 @@
     modal.scrollTop = 0;
   }
 
+  const botonCompleto = () => `<button type="button" class="mas" data-completo aria-pressed="false">📄 Ver código completo</button>`;
+  /* Las dos formas de ver el código: lo esencial (HTML y CSS) o los archivos completos */
+  const codigoDe = v => `<div class="codigo-doble">
+    <div data-parte>${bloqueCodigo(v.html, v.css)}</div>
+    <div data-entero hidden>${Object.entries(v.completo).map(([nombre, t]) =>
+      `<p class="rotulo">${nombre.endsWith(".css") ? "🎨" : "📄"} ${nombre}</p><pre>${colorear(t)}</pre>`).join("")}</div>
+  </div>`;
+  const botonesCopia = v => Object.keys(v.completo).map(nombre =>
+    `<button type="button" data-copiar="${nombre}">📋 Copiar ${nombre}</button>`).join(" ");
+
   function cuerpoConcepto(c, i) {
     return `
       ${demo(documento(c.html, c.css))}
-      ${bloqueCodigo(c.html, c.css)}
-      <p class="ayuda">Archivo: <code>${c.archivo}</code>. Cambiá un valor, guardá y recargá el navegador.</p>
-      <div class="botones"><button type="button" data-copiar="bien">📋 Copiar este ejemplo</button> ${botonCodigo("c" + i)}</div>`;
+      ${codigoDe(c)}
+      <p class="ayuda">Carpeta: <code>${c.carpeta}/</code>. Cambiá un valor, guardá y recargá el navegador.</p>
+      <div class="botones">${botonesCopia(c)} ${botonCodigo("c" + i)}</div>`;
   }
 
   // Iconos del índice y de Preguntas: un emoji sobrio por tipo de entrada, el mismo para todos los temas
@@ -342,6 +378,26 @@
   const verPagina = (titulo, v) => `<details class="ver-pagina"><summary>${titulo}: <code>${v.archivo.split("/").pop()}</code></summary>
     ${demo(v.doc, { base: v.base })}<p class="ayuda">Archivo: <code>${v.archivo}</code></p><pre>${colorear(v.doc)}</pre></details>`;
 
+  const archivoEntero = (nombre, codigo, explica = []) => `<div class="codigo-paso">
+      <p class="rotulo">${nombre.endsWith(".css") ? "🎨" : "📄"} <code>${escapar(nombre)}</code></p>
+      ${explica.length ? `<ul class="por-que">${explica.map(x => `<li>${texto(x)}</li>`).join("")}</ul>` : ""}
+      <pre data-fuente>${resaltar(nombre, codigo)}</pre>
+      <div class="botones"><button type="button" data-copiar-paso>📋 Copiar ${escapar(nombre.split("/").pop())}</button></div></div>`;
+  const avance = (pasos, i) => `<div class="avance">${i ? `<button type="button" data-paso="${i - 1}">← Paso anterior</button>` : "<span></span>"}
+      ${i < pasos.length - 1 ? `<button type="button" class="principal" data-paso="${i + 1}">Siguiente: ${escapar(pasos[i + 1].boton)} →</button>` : "<span></span>"}</div>`;
+  const visor = (pasos, cuerpo) => `<div class="visor">
+    <div class="pasos-botones" role="group" aria-label="Pasos">${pasos.map((p, i) =>
+      `<button type="button" data-paso="${i}" aria-pressed="${i === 0}">${escapar(p.boton)}</button>`).join("")}</div>
+    ${pasos.map((p, i) => `<div data-vista-paso="${i}" ${i ? "hidden" : ""}>${cuerpo(p, i)}${avance(pasos, i)}</div>`).join("")}
+  </div>`;
+  const vistaPaso = v => v ? demo(v.doc, { base: v.base, titulo: "👁️ Así se ve en este paso", enlaces: v.enlaces }) : "";
+  const pasoSolucion = p => `
+      <div class="nota">${p.nota.map(n => `<p>${enLineaMd(n)}</p>`).join("")}</div>
+      ${vistaPaso(p.vista)}
+      ${p.archivos.map(([nombre, codigo]) => archivoEntero(nombre, codigo)).join("")}
+      ${plegadoDetalle(p.detalle)}
+      ${p.md ? `<div class="md">${window.mdAHtml(p.md, colorear)}</div>` : ""}`;
+
   function propuesto(e, taller, id, directo) {   // enunciado visible; la solución queda oculta hasta que se pida
     const [emoji, ...resto] = e.titulo.split(" ");
     const [nivel, etiqueta] = taller ? ["taller", "Taller"] : NIVELES[emoji] || ["basico", "Básico"];
@@ -359,10 +415,8 @@
           ${e.vista && !taller ? demo(documento(e.vista.html, e.vista.css), { titulo: "🎯 Resultado esperado" }) : ""}
           <details class="solucion-oculta">
             <summary>🔒 Ver la solución paso a paso</summary>
-            <p class="ayuda">Intentalo primero. Después destapá un paso a la vez y compará con lo tuyo.</p>
-            ${solucionPasos(e.solucion, false)}
-            ${(e.final || []).map(v => verPagina("👁️ Resultado final", v)).join("")}
-            ${e.vista && taller ? `<details class="ver-pagina"><summary>👁️ Ver cómo queda el ejemplo</summary>${demo(documento(e.vista.html, e.vista.css))}</details>` : ""}
+            <p class="ayuda">Intentalo primero. En cada paso se ve qué se hace, cómo queda y los archivos enteros.</p>
+            ${visor(e.pasos, pasoSolucion)}
           </details>
           <label class="resolvi"><input type="checkbox" data-resuelto="${id}"> ✅ Ya lo resolví</label>
         </div>`;
@@ -417,6 +471,245 @@
     montarVistas();
   }
 
+  /* Muestrario de tipografías: cada muestra con su declaración; los archivos completos se pueden copiar */
+  function verTipografias(u) {
+    const T = u.tipografias;
+    modal.className = "ancho";
+    modal.style.setProperty("--c", "#2f9e44");
+    modal.innerHTML = `
+      <div class="modal-titulo">
+        <h2 id="modal-titulo">🔤 Ejemplos de tipografías</h2>
+        <button type="button" data-cerrar-modal aria-label="Cerrar">✖</button>
+      </div>
+      <p class="ayuda">Cada muestra usa la declaración escrita debajo. Si tu equipo no tiene una fuente, el navegador usa la siguiente de la lista.</p>
+      ${T.grupos.map(([grupo, muestras]) => `<h3>${grupo}</h3><div class="muestras">${muestras.map(([nombre, css]) => `
+        <div class="muestra"><p class="rotulo">${escapar(nombre)}</p>
+          <p class="letra" style="${escapar(css.replace(/\n/g, " ")).replace(/"/g, "&quot;")}">${escapar(T.texto)}</p>
+          <pre>${colorear(css)}</pre></div>`).join("")}</div>`).join("")}
+      <p class="ayuda">Todo el muestrario está en <code>${T.carpeta}/</code>.</p>
+      <div class="botones">${botonesCopia(T)} <button type="button" class="principal" data-cerrar-modal>Entendido</button></div>`;
+    modal.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click", () => copiar(b, T.completo[b.dataset.copiar])));
+    modal.showModal();
+    modal.scrollTop = 0;
+  }
+
+  /* 🧮 Laboratorio de la grilla (unidad 7): cada control cambia una línea y se ven las medidas */
+  const VALORES_COL = ["60px", "120px", "200px", "1fr", "2fr", "3fr"];
+  const PRESETS = [
+    ["120px 1fr 2fr", ["120px", "1fr", "2fr"]], ["Tres iguales", ["1fr", "1fr", "1fr"]], ["Menú + contenido", ["200px", "1fr"]],
+    ["Todo fijo", ["120px", "120px", "120px"]], ["Se acomoda sola", "repeat(auto-fit, minmax(150px, 1fr))"],
+  ];
+  const laboratorio = () => `
+    <details class="bloque paso-plegable" id="paso-grilla" open>
+      <summary><h2>🧮 Cómo funciona una grilla</h2></summary>
+      <div class="lineas-grid">
+        <div><code>display: grid;</code><p>Convierte la caja en una grilla. Sus <b>hijos directos</b> pasan a ser las casillas.</p></div>
+        <div><code>grid-template-columns: 120px 1fr 2fr;</code><p><b>Cada valor es una columna.</b> <code>120px</code> mide siempre lo mismo. <code>fr</code> es una <b>parte del espacio que sobra</b>: <code>2fr</code> recibe el doble que <code>1fr</code>.</p></div>
+        <div><code>gap: 8px;</code><p>El hueco <b>entre</b> casillas, en filas y columnas. No separa del borde de la caja.</p></div>
+      </div>
+      <p class="ayuda">👇 Probalo: cambiá un valor y mirá a la vez las casillas y el CSS.</p>
+      <div class="lab-panel">
+      <div class="lab-vista lab-lado">
+        <div class="lab-ver">
+      <div class="lab">
+        <div class="lab-fila"><b>Ejemplos</b>${PRESETS.map(([t], i) => `<button type="button" data-preset="${i}">${t}</button>`).join("")}</div>
+        <div class="lab-fila"><b>display</b><button type="button" data-display="grid">grid</button><button type="button" data-display="block">block (sin grilla)</button></div>
+        <div class="lab-fila"><b>Columnas</b><span id="lab-columnas"></span></div>
+        <div class="lab-fila"><b>gap</b><input type="range" id="lab-gap" min="0" max="40" value="8" aria-label="Hueco"><output id="lab-gap-v"></output></div>
+        <div class="lab-fila"><b>Casillas</b><input type="range" id="lab-n" min="2" max="9" value="6" aria-label="Cantidad de casillas"><output id="lab-n-v"></output></div>
+        <div class="lab-fila"><b>Ancho de la caja</b><input type="range" id="lab-ancho" min="320" max="800" step="10" value="600" aria-label="Ancho de la caja"><output id="lab-ancho-v"></output></div>
+      </div>
+          <p class="rotulo">👁️ Así se ve <small id="lab-escala"></small></p>
+          <div class="lab-marco"><div id="lab-escena"><div id="lab-regla"></div><div id="lab-caja"></div></div></div>
+        </div>
+        <div id="lab-codigo"></div>
+      </div>
+      </div>
+      <details class="ver-arbol"><summary>🔢 Ver la cuenta paso a paso</summary><div class="nota" id="lab-cuenta" aria-live="polite"></div></details>
+      <div id="lab-html"></div>
+    </details>`;
+
+  function conectarLaboratorio() {
+    const $ = id => document.getElementById(id);
+    const caja = $("lab-caja");
+    if (!caja) return;
+    let columnas = [...PRESETS[0][1]], display = "grid";
+    const num = n => `${Math.round(n * 10) / 10}px`;
+    const pintarControles = () => {
+      $("lab-columnas").innerHTML = typeof columnas === "string" ? `<code>${columnas}</code>` :
+        columnas.map((c, i) => `<label>${i + 1}.ª <select data-col="${i}" aria-label="Columna ${i + 1}">${VALORES_COL.map(v => `<option${v === c ? " selected" : ""}>${v}</option>`).join("")}</select></label>`).join("") +
+        `<button type="button" data-mas-col ${columnas.length > 4 ? "disabled" : ""}>➕ Columna</button><button type="button" data-menos-col ${columnas.length < 2 ? "disabled" : ""}>➖ Columna</button>`;
+    };
+    const pintarGrilla = () => {
+      const gap = Number($("lab-gap").value), n = Number($("lab-n").value), ancho = Number($("lab-ancho").value);
+      const plantilla = typeof columnas === "string" ? columnas : columnas.join(" ");
+      $("lab-gap-v").textContent = `${gap}px`;
+      $("lab-n-v").textContent = n;
+      $("lab-ancho-v").textContent = `${ancho}px`;
+      $("lab-columnas").querySelectorAll("select, button").forEach(x => { x.classList.toggle("apagado", display !== "grid"); });
+      contenido.querySelectorAll("[data-display]").forEach(b => b.setAttribute("aria-pressed", b.dataset.display === display));
+      caja.innerHTML = Array.from({ length: n }, (_, i) => `<div style="--k:${i % 6}">${i + 1}</div>`).join("");
+      caja.style.cssText = `display:${display};grid-template-columns:${plantilla};gap:${gap}px;width:${ancho}px`;
+      const medidas = display === "grid" ? getComputedStyle(caja).gridTemplateColumns.split(" ").map(parseFloat) : [];
+      const usadas = medidas.filter(m => m > 0);
+      const regla = $("lab-regla");
+      regla.style.cssText = `display:grid;grid-template-columns:${usadas.map(m => `${m}px`).join(" ")};gap:${gap}px;width:${ancho}px`;
+      regla.innerHTML = usadas.map((m, i) => `<div>${typeof columnas === "string" ? "" : `<code>${columnas[i]}</code> = `}<b>${num(m)}</b></div>`).join("");
+
+      // cada casilla dice el valor de su columna y cuánto mide ahora
+      [...caja.children].forEach((c, i) => {
+        const col = i % (usadas.length || 1);
+        const valor = display === "grid" && typeof columnas !== "string" ? columnas[col] : "";
+        c.insertAdjacentHTML("beforeend", `<small class="medida">${valor && valor !== num(usadas[col]) ? `<span>${valor}</span>` : ""}<span>${num(display === "grid" ? usadas[col] : ancho)}</span></small>`);
+      });
+
+      encajar();
+      let cuenta;
+      if (display !== "grid") cuenta = [`Sin <code>display: grid</code> cada caja ocupa todo el ancho y se apilan. <code>grid-template-columns</code> y <code>gap</code> <b>no hacen nada</b>.`];
+      else {
+        const huecos = gap * (usadas.length - 1);
+        if (typeof columnas === "string") cuenta = [
+          `Caben <b>${usadas.length}</b> columnas de al menos 150px en ${ancho}px, y cada una mide <b>${num(usadas[0])}</b>.`,
+          `Mové el <b>ancho de la caja</b>: la cantidad de columnas cambia sola, sin <code>@media</code>.`];
+        else {
+          const fijo = columnas.filter(c => c.endsWith("px")).reduce((a, c) => a + parseFloat(c), 0);
+          const partes = columnas.filter(c => c.endsWith("fr")).reduce((a, c) => a + parseFloat(c), 0);
+          const libre = ancho - huecos - fijo;
+          cuenta = [`<b>1.</b> Huecos: ${usadas.length - 1} × ${gap}px = <b>${huecos}px</b> (entre ${usadas.length} columnas hay ${usadas.length - 1}).`,
+            `<b>2.</b> Columnas fijas: <b>${fijo}px</b>.`,
+            partes ? `<b>3.</b> Sobra: ${ancho} − ${huecos} − ${fijo} = <b>${num(libre)}</b>, que se reparte en ${partes} ${partes === 1 ? "parte" : "partes"}: <b>1fr = ${num(Math.max(0, libre) / partes)}</b>.`
+              : libre >= 0 ? `<b>3.</b> No hay <code>fr</code>: sobran <b>${num(libre)}</b> vacíos a la derecha.` : `<b>3.</b> No caben: se salen <b>${num(-libre)}</b> de la caja.`];
+        }
+        cuenta.push(`Filas: ${n} casillas en ${usadas.length} columnas = <b>${Math.ceil(n / usadas.length)}</b> ${Math.ceil(n / usadas.length) === 1 ? "fila" : "filas"}. Se crean solas.`);
+      }
+      $("lab-cuenta").innerHTML = cuenta.map(t => `<p>${t}</p>`).join("");
+
+      const css = `.contenedor {\n  display: ${display};\n  grid-template-columns: ${plantilla};\n  gap: ${gap}px;\n}\n\n.contenedor div {\n  padding: 1rem;\n  background-color: #dbeafe;\n  text-align: center;\n}\n`;
+      const html = `<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Mi grilla</title>\n  <link rel="stylesheet" href="estilos.css">\n</head>\n<body>\n  <div class="contenedor">\n${Array.from({ length: n }, (_, i) => `    <div>${i + 1}</div>`).join("\n")}\n  </div>\n</body>\n</html>\n`;
+      codigoVivo($("lab-codigo"), css, n);
+      paginaVivo($("lab-html"), html);
+    };
+    const encajar = () => {
+      const escena = $("lab-escena"), marco = escena.parentElement, ancho = Number($("lab-ancho").value);
+      if (!marco.clientWidth) return;
+      const escala = Math.min(1, (marco.clientWidth - 20) / ancho);
+      escena.style.width = `${ancho}px`;
+      escena.style.transform = `scale(${escala})`;
+      marco.style.height = `${Math.ceil(escena.offsetHeight * escala) + 22}px`;
+      $("lab-escala").textContent = escala < 1 ? `(reducida al ${Math.round(escala * 100)}%)` : "";
+    };
+    window.addEventListener("resize", () => caja.isConnected && encajar());
+    const todo = () => { pintarControles(); pintarGrilla(); };
+    const zona = $("paso-grilla");
+    zona.addEventListener("click", e => {
+      const preset = e.target.closest("[data-preset]"), disp = e.target.closest("[data-display]");
+      if (preset) { const v = PRESETS[preset.dataset.preset][1]; columnas = typeof v === "string" ? v : [...v]; display = "grid"; todo(); }
+      if (disp) { display = disp.dataset.display; pintarGrilla(); }
+      if (e.target.closest("[data-mas-col]")) { columnas.push("1fr"); todo(); }
+      if (e.target.closest("[data-menos-col]")) { columnas.pop(); todo(); }
+    });
+    zona.addEventListener("input", e => {
+      const col = e.target.closest("[data-col]");
+      if (col) columnas[col.dataset.col] = col.value;
+      pintarGrilla();
+    });
+    zona.addEventListener("toggle", () => zona.open && pintarGrilla());
+    todo();
+  }
+
+  /* El CSS al lado de la vista: resalta las líneas que cambiaron con el último control */
+  function codigoVivo(lado, css, casillas) {
+    const html = `<div class="contenedor">\n${Array.from({ length: casillas }, (_, i) => `  <div>${i + 1}</div>`).join("\n")}\n</div>\n`;
+    if (!lado.firstElementChild) lado.innerHTML = "<div></div><div></div>";
+    const [cajaCss, cajaHtml] = lado.children;
+    bloqueVivo(cajaCss, css, `🎨 estilos.css <small>(en amarillo, lo que cambió)</small>`,
+      `<div class="botones"><button type="button" data-copiar-paso>📋 Copiar estilos.css</button></div>`);
+    bloqueVivo(cajaHtml, html, `📄 index.html <small>(solo el contenedor)</small>`,
+      `<p class="ayuda"><code>.contenedor</code> del CSS apunta a <code>class="contenedor"</code>. Cada <code>&lt;div&gt;</code> de adentro es una casilla.</p>`);
+  }
+  function bloqueVivo(caja, codigo, titulo, pie) {
+    if (caja.dataset.codigo === codigo) return;       // sin cambios: se mantiene lo resaltado
+    const antes = caja.dataset.codigo?.split("\n");
+    caja.dataset.codigo = codigo;
+    const lineas = codigo.replace(/\n$/, "").split("\n")
+      .map(l => `<span class="linea${antes && l.trim() && !["}", "</div>"].includes(l.trim()) && !antes.includes(l) ? " nueva" : ""}">${colorear(l) || " "}</span>`).join("");
+    caja.innerHTML = `<div class="codigo-paso"><p class="rotulo">${titulo}</p>
+      <pre class="vivo">${lineas}</pre><pre data-fuente hidden>${escapar(codigo)}</pre>${pie}</div>`;
+  }
+  /* index.html completo, plegado debajo */
+  function paginaVivo(caja, html) {
+    const abierto = caja.querySelector("details")?.open;
+    caja.innerHTML = `<details class="ver-arbol"${abierto ? " open" : ""}><summary>📄 Ver también index.html</summary>${archivoEntero("index.html", html)}</details>`;
+  }
+
+  /* ↔️ Flexbox: extra fuera del curso, con el mismo formato que la grilla */
+  const FLEX = {
+    "flex-direction": { row: "en fila, de izquierda a derecha", column: "en columna, de arriba hacia abajo" },
+    "justify-content": { "flex-start": "juntas al principio", center: "juntas en el centro", "flex-end": "juntas al final",
+      "space-between": "la primera y la última en los bordes; el espacio libre va entre ellas", "space-around": "cada una con espacio a sus dos lados",
+      "space-evenly": "todos los espacios iguales" },
+    "align-items": { stretch: "estiradas para ocupar todo", "flex-start": "al principio", center: "centradas", "flex-end": "al final" },
+    "flex-wrap": { nowrap: "todas en una sola línea, aunque se encojan", wrap: "las que no caben bajan a otra línea" },
+  };
+  const laboratorioFlex = () => `
+    <details class="bloque paso-plegable" id="paso-flex">
+      <summary><h2>↔️ Flexbox <small>(extra, fuera del curso)</small></h2></summary>
+      <div class="lineas-grid">
+        <div><code>display: flex;</code><p>Los <b>hijos directos</b> se ponen uno al lado del otro. Sirve para ordenar en <b>una dirección</b>: una fila o una columna.</p></div>
+        <div><code>justify-content</code><p>Reparte las casillas <b>a lo largo</b> de la dirección elegida.</p></div>
+        <div><code>align-items</code><p>Las alinea <b>cruzado</b>: si van en fila, arriba, al centro o abajo.</p></div>
+      </div>
+      <p class="ayuda">💡 <b>Grid</b> arma filas y columnas a la vez; <b>Flex</b> ordena una sola línea (un menú, una barra de botones, centrar algo).</p>
+      <div class="lab-panel">
+      <div class="lab-vista lab-lado">
+        <div class="lab-ver">
+      <div class="lab">
+        ${Object.entries(FLEX).map(([prop, valores]) => `<div class="lab-fila"><b>${prop}</b>${Object.keys(valores).map(v => `<button type="button" data-flex="${prop}" data-v="${v}">${v}</button>`).join("")}</div>`).join("")}
+        <div class="lab-fila"><b>gap</b><input type="range" id="flex-gap" min="0" max="40" value="8" aria-label="Hueco"><output id="flex-gap-v"></output></div>
+        <div class="lab-fila"><b>Casillas</b><input type="range" id="flex-n" min="2" max="12" value="4" aria-label="Cantidad de casillas"><output id="flex-n-v"></output></div>
+        <div class="lab-fila"><b>Casilla 2</b><button type="button" id="flex-crece" aria-pressed="false">flex: 1 (toma lo que sobra)</button></div>
+      </div>
+        <p class="rotulo">👁️ Así se ve</p><div class="lab-marco"><div id="flex-caja"></div></div></div>
+        <div id="flex-codigo"></div>
+      </div>
+      </div>
+      <details class="ver-arbol"><summary>💬 Ver qué hace cada valor</summary><div class="nota" id="flex-cuenta" aria-live="polite"></div></details>
+      <div id="flex-html"></div>
+    </details>`;
+
+  function conectarFlex() {
+    const $ = id => document.getElementById(id);
+    const zona = $("paso-flex");
+    if (!zona) return;
+    const v = { "flex-direction": "row", "justify-content": "flex-start", "align-items": "stretch", "flex-wrap": "nowrap" };
+    let crece = false;
+    const pintar = () => {
+      const gap = Number($("flex-gap").value), n = Number($("flex-n").value);
+      $("flex-gap-v").textContent = `${gap}px`;
+      $("flex-n-v").textContent = n;
+      $("flex-crece").setAttribute("aria-pressed", crece);
+      zona.querySelectorAll("[data-flex]").forEach(b => b.setAttribute("aria-pressed", v[b.dataset.flex] === b.dataset.v));
+      const reglas = `display: flex;\n${Object.entries(v).map(([p, x]) => `${p}: ${x};`).join("\n")}\ngap: ${gap}px;`;
+      $("flex-caja").style.cssText = reglas.replace(/\n/g, "");
+      $("flex-caja").innerHTML = Array.from({ length: n }, (_, i) =>
+        `<div style="--k:${i % 6};padding:${[0.6, 1.4, 0.9][i % 3]}rem 1.4rem;${crece && i === 1 ? "flex:1" : ""}">${i + 1}</div>`).join("");
+      $("flex-cuenta").innerHTML = [
+        ...Object.entries(v).map(([p, x]) => `<p><code>${p}: ${x}</code> → ${FLEX[p][x]}.</p>`),
+        crece ? `<p><code>flex: 1</code> en la casilla 2 → crece y ocupa el espacio libre, así que <code>justify-content</code> ya no tiene qué repartir.</p>` : ""].join("");
+      const css = `.contenedor {\n${reglas.replace(/^/gm, "  ")}\n  min-height: 16rem;\n}\n${crece ? "\n.contenedor div:nth-child(2) {\n  flex: 1;\n}\n" : ""}\n.contenedor div {\n  padding: 0.6rem 1.4rem;\n  background-color: #dbeafe;\n  text-align: center;\n}\n\n/* alturas distintas, para que se note align-items */\n.contenedor div:nth-child(3n+2) { padding: 1.4rem; }\n.contenedor div:nth-child(3n) { padding: 0.9rem 1.4rem; }\n`;
+      const html = `<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Mi flex</title>\n  <link rel="stylesheet" href="estilos.css">\n</head>\n<body>\n  <div class="contenedor">\n${Array.from({ length: n }, (_, i) => `    <div>${i + 1}</div>`).join("\n")}\n  </div>\n</body>\n</html>\n`;
+      codigoVivo($("flex-codigo"), css, n);
+      paginaVivo($("flex-html"), html);
+    };
+    zona.addEventListener("click", e => {
+      const b = e.target.closest("[data-flex]");
+      if (b) { v[b.dataset.flex] = b.dataset.v; pintar(); }
+      if (e.target.closest("#flex-crece")) { crece = !crece; pintar(); }
+    });
+    zona.addEventListener("input", pintar);
+    pintar();
+  }
+
   function unidad(u) {
     contenido.innerHTML = `
       <section class="bloque">
@@ -430,16 +723,19 @@
         <p class="ayuda">👆 Tocá una rama del mapa para ver la explicación y un ejemplo de ese concepto.</p>
         <div class="detalle" id="detalle" aria-live="polite" hidden></div>
       </section>
+      ${u.n === 7 ? laboratorio() + laboratorioFlex() : ""}
       <details class="bloque paso-plegable" id="paso-ejemplo">
         <summary><h2>💻 Ejemplo completo</h2></summary>
         <p>${texto(u.ejemplo_desc)}</p>
         <div class="botones">
-          <button type="button" id="btn-copiar">📋 Copiar página completa</button>
+          ${botonesCopia(u.ejemplo)}
           ${botonCodigo("ejemplo")}
+          ${botonCompleto()}
+          ${u.tipografias ? `<button type="button" class="mas" data-tipografias aria-haspopup="dialog">🔤 Ver tipografías</button>` : ""}
         </div>
         ${demo(documento(u.ejemplo.html, u.ejemplo.css))}
-        ${bloqueCodigo(u.ejemplo.html, u.ejemplo.css)}
-        <p class="ayuda">Para cambiarlo y probar, abrí <code>${u.carpeta}/ejemplo.html</code>.</p>
+        ${codigoDe(u.ejemplo)}
+        <p class="ayuda">Para cambiarlo y probar, abrí <code>${u.carpeta}/ejemplo/</code>.</p>
         <p class="avanzar"><button type="button" class="principal" data-abrir="paso-reto">🎯 Seguir con el mini reto ↓</button></p>
       </details>
       <details class="bloque paso-plegable" id="paso-reto">
@@ -450,7 +746,7 @@
       <details class="bloque paso-plegable" id="paso-ejercicio">
         <summary><h2>✍️ Tu ejercicio</h2></summary>
         <p>${texto(u.ejercicio)}</p>
-        <p class="ayuda">Escribí aquí: la vista cambia mientras escribís. También podés trabajar en <code>${u.carpeta}/ejercicio.html</code>.</p>
+        <p class="ayuda">Escribí aquí: la vista cambia mientras escribís. También podés trabajar en <code>${u.carpeta}/ejercicio/</code>.</p>
         <div class="laboratorio web">
           <div>
             <label class="rotulo" for="ed-html">🧱 HTML</label><textarea id="ed-html" class="editor" spellcheck="false"></textarea>
@@ -469,19 +765,20 @@
         <ul class="revision" id="resultado" aria-live="polite"></ul>
         <div id="solucion" hidden>
           ${demo(documento(u.solucion.html, u.solucion.css), { titulo: "👁️ Resultado" })}
-          ${bloqueCodigo(u.solucion.html, u.solucion.css)}
+          ${Object.entries(u.solucion.completo).map(([nombre, codigo]) => archivoEntero(nombre, codigo)).join("")}
           <p>${botonCodigo("solucion")}</p>
         </div>
         <p class="avanzar"><button type="button" class="principal" data-abrir="paso-ejercicios">📝 Seguir con más ejercicios ↓</button></p>
       </details>
       ${practica(u)}
-      <p class="avanzar"><a class="enlace-boton" href="#retos/${u.n}">🧩 Retos clásicos de esta unidad →</a></p>
       <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>
       <p class="paso">
         <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
         <span>${u.n < unidades.length ? `<a href="#u${u.n + 1}">Unidad ${u.n + 1} →</a>` : `<a href="#mini">Mini proyecto →</a>`}</span>
       </p>`;
     conectar(u);
+    conectarLaboratorio();
+    conectarFlex();
     conectarPractica();
     montarVistas();
   }
@@ -499,6 +796,11 @@
       partes.forEach(el => el.classList.toggle("elegida", indice(el) === elegida));
       mostrarConcepto();
     };
+    const tablaNodo = (n, i) => {
+      const filas = window.TABLAS_NODOS?.[n]?.[i];
+      return filas ? `<div class="tabla-md"><table><thead><tr><th>Subnodo</th><th>Qué hace</th><th>Ejemplo</th><th>Resultado</th></tr></thead>
+        <tbody>${filas.map(f => `<tr>${f.map((c, k) => `<td>${k === 0 || k === 2 ? `<code>${escapar(c)}</code>` : escapar(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+    };
     const mostrarConcepto = () => {
       const panel = $("detalle");
       panel.hidden = elegida === null;
@@ -509,12 +811,14 @@
         <div class="detalle-titulo"><h3>🔎 ${texto(rama[0])}</h3><button type="button" data-cerrar aria-label="Cerrar ejemplo">✖</button></div>
         ${nombreCompleto(u, elegida)}
         <p>${texto(rama[2])}</p>
+        ${tablaNodo(u.n, elegida)}
         <p><button type="button" class="mas" data-mas="${elegida}" aria-haspopup="dialog">📖 Ver más</button>
-          ${elegida === 0 && u.referencia ? `<button type="button" class="mas" data-tablas aria-haspopup="dialog">${u.referencia.boton}</button>` : ""}</p>
+          ${elegida === 0 && u.referencia ? `<button type="button" class="mas" data-tablas aria-haspopup="dialog">${u.referencia.boton}</button>` : ""}
+          ${botonCompleto()}</p>
         ${cuerpoConcepto(c, elegida)}`;
       panel.querySelector("[data-cerrar]").addEventListener("click", () => resaltar(elegida));
       panel.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click",
-        () => copiar(b, documento(c.html, c.css))));
+        () => copiar(b, c.completo[b.dataset.copiar])));
       panel.querySelectorAll("[data-lado]").forEach(b => b.addEventListener("click", () => {
         panel.querySelectorAll("[data-lado]").forEach(x => x.setAttribute("aria-pressed", x === b));
         panel.querySelectorAll("[data-vista]").forEach(v => { v.hidden = v.dataset.vista !== b.dataset.lado; });
@@ -530,7 +834,7 @@
       });
     });
 
-    $("btn-copiar").addEventListener("click", e => copiar(e.currentTarget, documento(u.ejemplo.html, u.ejemplo.css)));
+    document.querySelectorAll("#paso-ejemplo [data-copiar]").forEach(b => b.addEventListener("click", () => copiar(b, u.ejemplo.completo[b.dataset.copiar])));
 
     contenido.querySelectorAll(".pregunta").forEach(div => {
       const q = u.quiz[div.dataset.pregunta];
@@ -647,51 +951,23 @@
     let marcas = [];
     try { marcas = JSON.parse(localStorage.getItem(clave)) || []; } catch { /* sin almacenamiento */ }
     const plegable = (titulo, cuerpo) => `<details class="bloque paso-plegable"><summary><h2>${titulo}</h2></summary>${cuerpo}</details>`;
-    const copia = dato => `<button type="button" class="mas" data-copiar-de="${dato}">📋 Copiar</button>`;
-    // Un desplegable por archivo, con el contenido completo.
-    const archivo = (a, i, j) => {
-      const corte = a.ruta.lastIndexOf("/");
-      const carpeta = a.ruta.slice(0, corte + 1);
-      const nombre = a.ruta.slice(corte + 1);
-      const pinta = t => resaltar(nombre, t);
-      const cuantas = m => a.lineas.filter(l => l[0] === m).length;
-      const marca = a.estado === "cambiado" ? "✏️" : a.estado === "nuevo" ? "🆕" : "📄";
-      const resumen = a.lineas ? ` <span class="marca cambia">se modifica: ${[["nuevo", "nuevas"], ["cambiado", "cambiadas"], ["quitada", "quitadas"]]
-        .filter(([m]) => cuantas(m)).map(([m, t]) => `${cuantas(m)} ${t}`).join(" · ")}</span>` : a.estado === "nuevo" ? ` <span class="marca">archivo nuevo</span>` : "";
-      const codigo = a.lineas
-        ? `<pre class="cambios">${a.lineas.map(([m, t]) => `<span class="linea ${m}">${pinta(t)}\n</span>`).join("")}</pre>
-           <p class="ayuda"><b>+</b> línea nueva · <b>~</b> línea cambiada · <b>−</b> línea que se quita. «Copiar» da el archivo completo ya actualizado.</p>`
-        : `<pre>${pinta(a.codigo)}</pre>`;
-      return `<details class="archivo"><summary>${marca} <code>${escapar(nombre)}</code>${resumen}</summary>
-        <p class="ayuda">📁 Guardalo en <code>${carpeta ? escapar(carpeta) : "la raíz del proyecto"}</code> con el nombre <code>${escapar(nombre)}</code></p>
-        ${codigo}
-        <div class="botones">${copia(`a:${i}:${j}`)}
-          <button type="button" class="mas" data-explica="${i}:${j}" aria-haspopup="dialog">🧩 Explicar código</button></div>
-      </details>`;
-    };
     const arbolDe = (p, i) => arbol(P.raiz, [...new Set(P.pasos.slice(0, i + 1).flatMap(x => x.rutas))],
       new Set(p.rutas.filter(r => !p.archivos.some(a => a.ruta === r && a.estado === "cambiado"))),
       new Set(p.archivos.filter(a => a.estado === "cambiado").map(a => a.ruta)));
-    const paso = (p, i) => {
-      const compila = p.compila_al_final;
-      const orden = k => `<p class="orden-titulo">${escapar(p.ordenes[k].titulo)}</p><pre>${escapar(p.ordenes[k].codigo)}</pre><div class="botones">${copia(`o:${i}:${k}`)}</div>`;
-      const opciones = p.opciones || [];   // caminos alternativos, en pestañas
-      const enOpcion = campo => new Set(opciones.flatMap(o => o[campo]));
-      const ordenes = p.ordenes.map((o, k) => k).filter(k => !enOpcion("ordenes").has(k)).map(orden).join("");
-      const pestanas = !opciones.length ? "" : `<div class="caminos"><div class="pestanas" role="tablist">${opciones.map((o, n) => `<button type="button" role="tab" data-camino="${n}" aria-selected="${n === 0}">${escapar(o.titulo)}</button>`).join("")}</div>
-        ${opciones.map((o, n) => `<div data-panel="${n}"${n ? " hidden" : ""}><p>${texto(o.idea)}</p>${o.archivos.map(j => archivo(p.archivos[j], i, j)).join("")}${o.ordenes.map(orden).join("")}</div>`).join("")}</div>`;
-      const nota = p.nota ? `<p>✅ ${texto(p.nota)}</p>` : "";
-      return plegable(`${p.icono} ${escapar(p.titulo)}`, `
-        ${p.rutas.length && !P.simple ? (P.arbolVisible
-          ? `<p class="ayuda">🌳 En <b class="verde">verde</b>, los archivos nuevos; en amarillo, los que modificás.</p>${arbolDe(p, i)}`
-          : `<details class="ver-arbol"><summary>🌳 Cómo va quedando el proyecto</summary>${arbolDe(p, i)}</details>`) : ""}
-        <p>${texto(p.idea)}</p>
-        ${p.archivos.length > enOpcion("archivos").size ? `<p class="ayuda">${p.archivos.length - enOpcion("archivos").size === 1 ? "1 archivo" : `${p.archivos.length - enOpcion("archivos").size} archivos, créalos todos`}. Tocá cada uno para verlo y copiarlo.</p>` : ""}
-        ${p.archivos.map((a, j) => enOpcion("archivos").has(j) ? "" : archivo(a, i, j)).join("")}
-        ${p.vista ? demo(p.vista.doc, { base: p.vista.base, titulo: "👁️ Así va quedando" }) : ""}
-        ${compila ? `${pestanas}${nota}${ordenes}` : `${ordenes}${pestanas}${nota}`}
-        ${p.puntos.length ? `<ul>${p.puntos.map(x => `<li>${texto(x)}</li>`).join("")}</ul>` : ""}`);
-    };
+    const corto = t => t.replace(/\s*\(\d+ min\)/, "").split(":")[0];
+    // el último paso reúne la versión terminada de cada archivo
+    const terminados = Object.values(Object.fromEntries(P.pasos.flatMap(p => p.archivos).map(a => [a.ruta, a])));
+    const pasos = [...P.pasos.map((p, i) => ({ ...p, boton: `${i + 1}. ${corto(p.titulo)}` })), { boton: "✅ Código completo" }];
+    const cuerpoPaso = (p, i) => i === P.pasos.length ? `
+      <div class="nota"><p>El proyecto terminado: ${terminados.length === 1 ? "un archivo" : `los ${terminados.length} archivos`}, enteros y listos para copiar.</p></div>
+      ${arbol(P.raiz, terminados.map(a => a.ruta), new Set())}
+      ${vistaPaso(P.pasos[P.pasos.length - 1].vista)}
+      ${terminados.map(a => archivoEntero(a.ruta, a.codigo) + plegadoDetalle(a.detalle, a.ruta)).join("")}` : `
+      <div class="nota"><p><b>Qué se hace:</b> ${texto(p.titulo)}.</p><p><b>Cómo:</b> ${texto(p.idea)}</p>
+        ${p.nota ? `<p><b>Resultado:</b> ${texto(p.nota)}</p>` : ""}</div>
+      <p class="ayuda">🌳 En <b class="verde">verde</b>, los archivos nuevos; en amarillo, los que modificás.</p>${arbolDe(p, i)}
+      ${p.archivos.map(a => archivoEntero(a.ruta, a.codigo, a.explica) + plegadoDetalle(a.detalle, a.ruta)).join("")}
+      ${vistaPaso(p.vista)}`;
     contenido.innerHTML = `
       <section class="bloque">
         <h1>${escapar(titulo)}</h1>
@@ -702,20 +978,15 @@
         <p><b>Reglas:</b></p><ul>${P.reglas.map(t => `<li>${texto(t)}</li>`).join("")}</ul>`)}
       ${plegable("🌳 Árbol completo y capas del proyecto", `${capas}<p>Todas las rutas se cuentan desde la carpeta <code>${P.raiz}</code>.</p>
         ${arbol(P.raiz, [...new Set(P.pasos.flatMap(p => p.rutas))], new Set())}`)}
-      ${P.pasos.map(paso).join("")}
+      <section class="bloque">
+        <h2>🪜 El proyecto paso a paso</h2>
+        <p class="ayuda">En cada paso se indica qué se hace y cómo, con los archivos enteros. Intentalo antes de pasar al siguiente.</p>
+        ${visor(pasos, cuerpoPaso)}
+      </section>
       ${plegable("✅ Verificación final", `<ul class="lista-marcar">${P.verifica.map((t, i) => `<li><label><input type="checkbox" data-marca="${i}" ${marcas.includes(i) ? "checked" : ""}> ${texto(t)}</label></li>`).join("")}</ul>`)}`;
     contenido.querySelectorAll("[data-marca]").forEach(caja => caja.addEventListener("change", () => {
       const puestas = [...contenido.querySelectorAll("[data-marca]:checked")].map(x => Number(x.dataset.marca));
       try { localStorage.setItem(clave, JSON.stringify(puestas)); } catch { /* sin almacenamiento */ }
-    }));
-    contenido.querySelectorAll("[data-copiar-de]").forEach(b => b.addEventListener("click", () => {
-      const [tipo, i, j] = b.dataset.copiarDe.split(":");
-      copiar(b, P.pasos[i][tipo === "a" ? "archivos" : "ordenes"][j].codigo);
-    }));
-    contenido.querySelectorAll("[data-explica]").forEach(b => b.addEventListener("click", () => {
-      const [i, j] = b.dataset.explica.split(":");
-      const a = P.pasos[i].archivos[j];
-      abrirPuntos(a.ruta.split("/").pop(), a.explica);
     }));
   }
 
@@ -907,6 +1178,15 @@
       paso.scrollIntoView({ behavior: "smooth", block: "start" });
       paso.querySelector("summary").focus({ preventScroll: true });
     }
+    const copia = e.target.closest("[data-copiar-paso]");
+    if (copia) copiar(copia, copia.closest(".codigo-paso").querySelector("[data-fuente]").textContent);
+    const irPaso = e.target.closest("[data-paso]");
+    if (irPaso) {
+      const caja = irPaso.closest(".visor"), k = irPaso.dataset.paso;
+      caja.querySelectorAll(".pasos-botones [data-paso]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paso === k));
+      caja.querySelectorAll(":scope > [data-vista-paso]").forEach(v => { v.hidden = v.dataset.vistaPaso !== k; });
+      if (irPaso.closest(".avance")) caja.scrollIntoView({ block: "start" });
+    }
     const sol = e.target.closest("[data-sol]");
     if (sol) accionSolucion(sol);
     const cam = e.target.closest("[data-camino]");
@@ -928,6 +1208,17 @@
       contenido.querySelectorAll("#paso-ejercicios .propuesto").forEach(d => { d.hidden = k !== "todos" && d.dataset.nivel !== k; });
     }
     if (e.target.closest("[data-tablas]")) verTablas(unidades.find(x => `#u${x.n}` === location.hash));
+    if (e.target.closest("[data-tipografias]")) verTipografias(unidades.find(x => `#u${x.n}` === location.hash));
+    const entero = e.target.closest("[data-completo]");
+    if (entero) {
+      const ver = entero.getAttribute("aria-pressed") !== "true";
+      const zona = entero.closest("#detalle, #paso-ejemplo");
+      zona.querySelector("[data-parte]").hidden = ver;
+      zona.querySelector("[data-entero]").hidden = !ver;
+      entero.setAttribute("aria-pressed", ver);
+      entero.textContent = ver ? "📄 Ocultar código completo" : "📄 Ver código completo";
+      if (ver) zona.querySelector("[data-entero]").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
     const ancho = e.target.closest("[data-ancho-ver]");
     if (ancho) {
       const caja = ancho.closest(".demo");
@@ -937,7 +1228,7 @@
     }
     const otra = e.target.closest("[data-reiniciar]");
     if (otra) cargar(otra.closest(".demo"));
-    if (e.target.closest("[data-pestana], [data-sol], [data-filtro]")) setTimeout(montarVistas);
+    if (e.target.closest("[data-pestana], [data-sol], [data-filtro], [data-paso]")) setTimeout(montarVistas);
     const mas = e.target.closest("[data-mas]");
     if (mas) verMas(unidades.find(x => `#u${x.n}` === location.hash), mas.dataset.mas === "" ? null : Number(mas.dataset.mas));
   });

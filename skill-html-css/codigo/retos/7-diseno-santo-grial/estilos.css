@@ -1,0 +1,6 @@
+.grial { display: grid; gap: 8px; }
+.grial > * { padding: 16px; background-color: #e2e8f0; }
+@media (min-width: 800px) {
+  .grial { grid-template-columns: 160px 1fr 160px; }
+  header, footer { grid-column: 1 / -1; }
+}

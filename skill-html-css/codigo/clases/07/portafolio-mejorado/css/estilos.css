@@ -1,0 +1,163 @@
+/* Base: tamaño, colores y preparación */
+:root {
+  --oscuro: #111827;
+  --crema: #fef3c7;
+  --acento: #b45309;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  color: var(--oscuro);
+  background-color: #fffbeb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Barra superior: marca y enlaces */
+.barra {
+  padding: 1rem;
+  text-align: center;
+  background-color: var(--oscuro);
+  color: var(--crema);
+}
+
+.marca {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.navegacion a {
+  display: inline-block;
+  margin: 0.25rem;
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--crema);
+  border-radius: 2rem;
+  color: var(--crema);
+  text-decoration: none;
+}
+
+.navegacion a:hover,
+.navegacion a:focus,
+.navegacion a.activo {
+  background-color: var(--crema);
+  color: var(--oscuro);
+}
+
+/* Portada de la página de inicio */
+.portada {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: white;
+  background-color: var(--oscuro);
+  background-image: linear-gradient(135deg, #111827, #b45309);
+}
+
+.portada h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+/* Botón */
+.boton {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border-radius: 0.5rem;
+  background-color: var(--crema);
+  color: var(--oscuro);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.boton:hover,
+.boton:focus {
+  background-color: var(--acento);
+  color: white;
+}
+
+.seccion .boton {
+  background-color: var(--oscuro);
+  color: var(--crema);
+}
+
+.seccion .boton:hover,
+.seccion .boton:focus {
+  background-color: var(--acento);
+  color: white;
+}
+
+/* Secciones y galería: tantas columnas de 250px como quepan */
+.seccion {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.tarjeta {
+  margin: 0;
+  padding: 0.5rem;
+  border: 2px solid var(--crema);
+  border-radius: 1rem;
+  background-color: white;
+}
+
+.tarjeta:hover {
+  border-color: var(--acento);
+}
+
+.tarjeta img {
+  width: 100%;
+  border-radius: 0.5rem;
+}
+
+.tarjeta figcaption {
+  padding-top: 0.5rem;
+  font-weight: bold;
+}
+
+/* Pie */
+.pie {
+  padding: 1rem;
+  text-align: center;
+  background-color: var(--oscuro);
+  color: var(--crema);
+}
+
+.pie a {
+  color: var(--crema);
+}
+
+/* Tableta y computador */
+@media (min-width: 600px) {
+  .portada h1 {
+    font-size: 2.75rem;
+  }
+
+  .tarjeta--grande {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}

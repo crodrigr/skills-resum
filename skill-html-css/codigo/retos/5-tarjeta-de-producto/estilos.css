@@ -1,0 +1,5 @@
+* { box-sizing: border-box; }
+.producto { max-width: 260px; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; }
+.producto img { max-width: 100%; height: auto; }
+.producto__texto { padding: 0 16px; }
+.producto__precio { font-size: 22px; font-weight: bold; color: #b45309; }

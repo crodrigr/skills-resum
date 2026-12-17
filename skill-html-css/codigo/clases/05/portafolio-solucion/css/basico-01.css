@@ -1,0 +1,33 @@
+/* Tipografía base de la página */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Títulos con serifa */
+h1, h2 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.titulo {
+  text-align: center;
+}
+
+/* Entradilla y fecha */
+.intro {
+  font-size: 1.25rem;
+  font-style: italic;
+}
+
+.fecha {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Párrafos del cuerpo del artículo */
+.cuerpo p {
+  text-indent: 1.5rem;
+  text-align: justify;
+}

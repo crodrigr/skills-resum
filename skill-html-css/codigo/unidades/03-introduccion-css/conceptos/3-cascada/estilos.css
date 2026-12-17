@@ -1,0 +1,4 @@
+p { color: #16a34a; }
+p { color: #2563eb; }      /* empate: gana la última */
+.aviso { color: #d97706; } /* la clase pesa más */
+#unico { color: #dc2626; } /* el id pesa todavía más */

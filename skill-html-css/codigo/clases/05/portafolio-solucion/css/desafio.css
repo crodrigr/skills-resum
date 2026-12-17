@@ -1,0 +1,39 @@
+/* Base */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  color: #111827;
+}
+
+h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+}
+
+/* Tarjeta: 320px de borde a borde, borde distinto por lado, dos esquinas redondeadas */
+.tarjeta {
+  box-sizing: border-box;
+  width: 320px;
+  border-top: 4px solid #111827;
+  border-right: 1px solid #111827;
+  border-bottom: 4px double #16a34a;
+  border-left: 1px solid #111827;
+  border-radius: 16px 0;
+  padding: 20px 24px;
+  margin: 16px auto;
+}
+
+.tarjeta--destacada {
+  background-color: #fef3c7;
+}
+
+.tarjeta__titulo {
+  margin-top: 0;
+}
+
+/* El texto no crece: si no entra, se desplaza en vertical */
+.tarjeta__texto {
+  height: 80px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}

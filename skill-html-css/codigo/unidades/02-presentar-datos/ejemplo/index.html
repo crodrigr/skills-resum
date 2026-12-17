@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejemplo</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <h1>Reservas</h1>
+  <table>
+    <caption>Horarios</caption>
+    <tr><th scope="row">Semana</th><td>8 a 19</td></tr>
+    <tr><th scope="row">Sábado</th><td>9 a 15</td></tr>
+  </table>
+  <form>
+    <fieldset>
+      <legend>Tus datos</legend>
+      <label for="c">Correo</label>
+      <input id="c" type="email" name="correo" required>
+      <label for="p">Personas</label>
+      <input id="p" type="number" name="personas" min="1" value="2">
+      <button type="submit">Reservar</button>
+    </fieldset>
+  </form>
+</body>
+</html>

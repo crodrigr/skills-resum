@@ -1,0 +1,53 @@
+/* Aspecto común: el relleno separa el texto del borde */
+div {
+  padding: 8px;
+  margin-bottom: 12px;
+}
+
+.nota {
+  border: 2px solid #111827;
+}
+
+/* Una barra solo a la izquierda */
+.aviso {
+  border-left: 6px solid #16a34a;
+}
+
+/* Un borde distinto por lado */
+.recuadro {
+  border-top: 4px solid #111827;
+  border-right: 1px solid #111827;
+  border-bottom: 4px double #111827;
+  border-left: 1px solid #111827;
+}
+
+/* Dos valores: arriba y abajo / izquierda y derecha */
+.etiqueta {
+  border-style: solid;
+  border-width: 1px 4px;
+  border-color: #111827 #16a34a;
+}
+
+.redonda {
+  border: 1px solid #111827;
+  border-radius: 12px;
+}
+
+/* Un círculo: caja cuadrada y radio del 50% */
+.circulo {
+  width: 80px;
+  height: 80px;
+  border: 2px solid #16a34a;
+  border-radius: 50%;
+}
+
+/* Solo las dos esquinas de arriba */
+.pestana {
+  border: 1px solid #111827;
+  border-radius: 16px 16px 0 0;
+}
+
+.esquina {
+  border: 1px solid #111827;
+  border-bottom-right-radius: 24px;
+}

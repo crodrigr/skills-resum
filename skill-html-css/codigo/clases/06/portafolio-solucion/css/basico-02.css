@@ -1,0 +1,40 @@
+/* Tamaño base */
+html {
+  font-size: 16px;
+}
+
+.marco {
+  width: 600px;
+  margin-bottom: 16px;
+  background-color: #fef3c7;
+}
+
+/* Porcentajes: contra el ancho del marco (600px) y la letra del padre (16px) */
+.mitad {
+  width: 50%;
+}
+
+.letra {
+  font-size: 125%;
+}
+
+.relleno {
+  padding: 5%;
+}
+
+/* em: contra la letra del propio elemento (20px) */
+.boton {
+  font-size: 20px;
+  width: 15em;
+  padding: 0.5em;
+}
+
+/* rem: contra la raíz (16px) */
+.titulo-rem {
+  font-size: 1.5rem;
+}
+
+/* Tres niveles de 1.5em: 24px, 36px y 54px */
+.nivel {
+  font-size: 1.5em;
+}

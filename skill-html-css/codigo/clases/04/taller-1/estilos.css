@@ -1,0 +1,10 @@
+.galeria { list-style: none; padding: 0; }
+.galeria__item { border: 2px solid #cbd5e1; padding: 10px; margin-bottom: 8px; }
+
+.galeria__item--destacado { border-color: #f59e0b; }
+
+.galeria a[href^="https"] { color: #16a34a; }
+.galeria__item > img { display: block; }
+
+.galeria__item:nth-child(odd) { background-color: #f1f5f9; }
+.galeria__item a:hover, .galeria__item a:focus { background-color: #fde68a; }

@@ -1,0 +1,3 @@
+ul { list-style: none; padding: 0; }
+li { padding: 8px; }
+li:nth-child(even) { background-color: #e2e8f0; }

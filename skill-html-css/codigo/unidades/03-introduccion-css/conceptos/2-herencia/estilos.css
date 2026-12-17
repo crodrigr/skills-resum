@@ -1,0 +1,9 @@
+.nota {
+  color: #7c2d12;
+  font-family: Georgia, serif;
+  border: 2px solid #f59e0b;
+}
+
+.suave {
+  color: inherit;
+}

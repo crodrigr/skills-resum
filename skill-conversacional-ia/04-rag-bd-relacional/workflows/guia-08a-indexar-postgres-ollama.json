@@ -112,7 +112,7 @@
     {
       "parameters": {
         "method": "PUT",
-        "url": "http://qdrant:6333/collections/base_conocimiento_bd_ollama/points?wait=true",
+        "url": "http://qdrant:6333/collections/incidents_conocimiento/points?wait=true",
         "sendBody": true,
         "options": {},
         "specifyBody": "json",
@@ -130,7 +130,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://qdrant:6333/collections/base_conocimiento_bd_ollama/points/delete?wait=true",
+        "url": "http://qdrant:6333/collections/incidents_conocimiento/points/delete?wait=true",
         "sendBody": true,
         "options": {},
         "specifyBody": "json",

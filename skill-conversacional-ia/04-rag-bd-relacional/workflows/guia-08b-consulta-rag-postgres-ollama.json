@@ -62,7 +62,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://qdrant:6333/collections/base_conocimiento_bd_ollama/points/search",
+        "url": "http://qdrant:6333/collections/incidents_conocimiento/points/search",
         "sendBody": true,
         "options": {},
         "bodyParameters": {

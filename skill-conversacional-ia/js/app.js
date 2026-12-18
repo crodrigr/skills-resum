@@ -354,75 +354,91 @@
       </section>`;
   }
 
-  // Cada apartado de un paso queda plegado, aunque tenga un solo bloque
-  function plegarApartados(raiz) {
-    const BLOQUE = ".con-copia, .tabla-md, ul, ol";
-    const grupos = [];
-    let grupo = null;
-    [...raiz.children].forEach(e => {
-      if (e.matches("h3, h4")) { grupos.push(grupo = { titulo: e, partes: [e], util: false }); e.hidden = true; return; }
-      if (e.matches("blockquote, hr")) return;           // los avisos quedan a la vista
-      const bloque = e.matches(BLOQUE) || !!e.querySelector("img");
-      if (grupo) { grupo.partes.push(e); grupo.util ||= bloque; }
-      else if (bloque) {
-        const antes = e.previousElementSibling;          // «📄 Escribe en …» sirve de título
-        const rotulo = antes?.matches("p") && antes.textContent.startsWith("📄") ? antes : null;
-        if (rotulo) rotulo.hidden = true;
-        grupos.push({ titulo: rotulo, partes: rotulo ? [rotulo, e] : [e], util: true });
-      }
+  /* Proyectos del curso con la forma de «Soporte TI»: aquí se preparan los bloques y
+     proyecto-estandar.js pone «Empieza aquí», avance, un paso a la vez, Extras y Código completo. */
+  const ROTULO_PASO = /^\P{L}*Paso (\d+)\s*[—·:-]\s*/u;
+
+  function pasosDe(g) {
+    const pasos = [], extras = [];
+    g.pasos.forEach(p => {
+      if (/Parte \d/.test(p.titulo)) {                  // una «Parte» trae dentro sus pasos
+        const [antes, ...trozos] = p.md.split(/^### (?=Paso \d)/m);
+        trozos.forEach((s, i) => {
+          const fin = s.indexOf("\n");
+          pasos.push({ titulo: s.slice(0, fin), md: (i ? "" : antes) + s.slice(fin + 1) });
+        });
+      } else if (ROTULO_PASO.test(p.titulo)) pasos.push(p);
+      else extras.push(p);
     });
-    grupos.filter(g => g.util).forEach(g => {
-      const caja = document.createElement("details"), resumen = document.createElement("summary");
-      const primero = g.partes[g.partes.length > 1 && g.titulo ? 1 : 0];
-      const codigo = primero.querySelector("pre");
-      const cabeceras = [...primero.querySelectorAll("th")].map(th => th.textContent).join(" · ");
-      caja.className = "ver-caja";
-      resumen.innerHTML = `<b>${g.titulo ? g.titulo.innerHTML
-        : codigo ? (/^\s*(docker|ollama)/.test(codigo.textContent) ? "⌨️ Comandos" : "📄 Código")
-        : cabeceras ? `📋 ${escapar(cabeceras)}` : "🪜 Lista"}</b>`;
-      g.partes[0].before(caja);
-      caja.append(resumen, ...g.partes);
+    return { pasos, extras };
+  }
+
+  /* Cada código queda plegado una sola vez. Los archivos llevan su ruta, para «Código completo». */
+  function plegarCodigo(raiz, archivos) {
+    raiz.querySelectorAll(".con-copia").forEach(bloque => {
+      const explica = [];
+      let e = bloque.previousElementSibling;
+      while (e && e.matches("p, blockquote")) { explica.unshift(e); e = e.previousElementSibling; }
+      const rotulo = e?.matches("h3, h4, h5, h6") && /^\s*(📄|➕)/.test(e.textContent) ? e : null;
+      const codigo = bloque.querySelector("pre").textContent;
+      const fuenteDe = (caja, ruta, total) => {
+        const f = document.createElement("pre");
+        f.dataset.fuente = "";
+        f.hidden = true;
+        f.textContent = total;
+        caja.dataset.archivo = ruta;
+        caja.append(f);
+      };
+      const buscar = ruta => archivos.has(ruta) ? ruta : [...archivos.keys()].find(r => r.endsWith(`/${ruta.split("/").pop()}`)) || ruta;
+      const yaPlegado = bloque.closest("details:not(.paso-plegable)");
+      if (yaPlegado) {                                    // la guía ya trae «Ver X completo»
+        yaPlegado.classList.add("pe-nodo");
+        const nombre = yaPlegado.querySelector("summary code")?.textContent.trim();
+        if (nombre && /completo/i.test(yaPlegado.querySelector("summary").textContent)) {
+          archivos.set(buscar(nombre), codigo);
+          fuenteDe(yaPlegado, buscar(nombre), codigo);
+        }
+        return;
+      }
+      const d = document.createElement("details"), s = document.createElement("summary");
+      d.className = "pe-nodo";
+      d.append(s);
+      bloque.before(d);
+      if (!rotulo) {
+        s.textContent = /^\s*(mvn|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(codigo) ? "⌨️ Comandos" : "📄 Código";
+        d.append(bloque);
+        return;
+      }
+      const ruta = rotulo.querySelector("code")?.textContent.trim() || "";
+      const completa = buscar(ruta);
+      const suma = rotulo.textContent.includes("➕");
+      const total = suma && archivos.has(completa) ? `${archivos.get(completa).replace(/\n+$/, "")}\n\n${codigo.replace(/^\n+/, "")}` : codigo;
+      archivos.set(completa, total);
+      s.textContent = `${suma ? "➕ Añade al final de" : "📄"} ${completa}`;
+      d.append(...explica, bloque);
+      fuenteDe(d, completa, total);
+      rotulo.remove();
     });
   }
 
   function proyecto(g) {
-    const clave = `resumen-ia-proyecto-${g.id}`;
-    let marcas = [];
-    try { marcas = JSON.parse(localStorage.getItem(clave)) || []; } catch { /* sin almacenamiento */ }
-    const esPaso = p => /Paso \d|Parte \d/.test(p.titulo);
-    const total = g.pasos.filter(esPaso).length;
-    const plegable = (titulo, cuerpo) => `<details class="ver-caja"><summary><b>${titulo}</b></summary>${cuerpo}</details>`;
+    const { pasos, extras } = pasosDe(g);
+    const plegable = (rol, titulo, cuerpo, num) => `<details class="bloque paso-plegable" data-pe-rol="${rol}" ${num === undefined ? "" : `data-pe-num="${num}"`}><summary><h2>${titulo}</h2></summary>${cuerpo}</details>`;
+    const primero = Number(pasos[0]?.titulo.match(/Paso (\d+)/)?.[1] ?? 1);
     contenido.innerHTML = `
       <section class="bloque">
+        <p><a href="#proyectos">← Prácticas y proyectos</a></p>
         <h1>${g.emoji} ${escapar(g.titulo)}</h1>
-        <details class="empieza">
-          <summary><h2>👋 Empieza aquí</h2></summary>
-          ${md(g.entrada)}
-          <h3>🧰 Necesitas</h3>
-          ${md(g.necesitas)}
-          <div class="flujo">${g.flujo.map(t => `<span>${escapar(t)}</span>`).join("<b>→</b>")}</div>
-          <p>Haz los pasos <b>en orden</b> y marca cada uno al terminar.</p>
-          ${plegable(g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(g.arbol))}
-        </details>
-        <div class="avance-proy"><i></i></div>
-        <p class="ayuda cuenta-proy" aria-live="polite"></p>
+        <p class="frase">${g.flujo.map(escapar).join(" → ")}</p>
       </section>
-      ${g.pasos.map((p, i) => `<details class="bloque paso-plegable"><summary><h2>${texto(p.titulo)}</h2></summary>${md(p.md)}
-        ${esPaso(p) ? `<p class="avanzar"><label><input type="checkbox" data-marca="${i}" ${marcas.includes(i) ? "checked" : ""}> ✅ Paso terminado</label></p>` : ""}</details>`).join("")}
-      <p class="paso"><span><a href="#proyectos">← Prácticas y proyectos</a></span></p>`;
+      ${plegable("intro", "🎯 Qué vas a construir", `${md(g.entrada)}<h4>🧰 Necesitas</h4>${md(g.necesitas)}
+        <div class="flujo">${g.flujo.map(t => `<span>${escapar(t)}</span>`).join("<b>→</b>")}</div>`)}
+      ${plegable("intro", g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(g.arbol))}
+      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(p.md), primero + i)).join("")}
+      ${extras.map(p => plegable("extra", texto(p.titulo), md(p.md))).join("")}`;
     botonesCopiar(contenido);
-    contenido.querySelectorAll(".paso-plegable > .md").forEach(plegarApartados);
-    const avance = () => {
-      const puestas = [...contenido.querySelectorAll("[data-marca]:checked")].map(x => Number(x.dataset.marca));
-      contenido.querySelector(".avance-proy i").style.width = `${puestas.length / total * 100}%`;
-      contenido.querySelector(".cuenta-proy").textContent = `${puestas.length} de ${total} pasos hechos`;
-      return puestas;
-    };
-    avance();
-    contenido.querySelectorAll("[data-marca]").forEach(c => c.addEventListener("change", () => {
-      const puestas = avance();
-      try { localStorage.setItem(clave, JSON.stringify(puestas)); } catch { /* sin almacenamiento */ }
-    }));
+    const archivos = new Map();
+    contenido.querySelectorAll(".paso-plegable > .md").forEach(c => plegarCodigo(c, archivos));
   }
 
   function navegar() {

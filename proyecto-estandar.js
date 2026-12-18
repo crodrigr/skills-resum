@@ -113,15 +113,15 @@
 
   function transformar() {
     const hash = location.hash;
-    if (!/^#(mini|proyecto)$/.test(hash) || contenido.querySelector(".pe-marca")) return;
+    if (!/^#(mini$|proyecto$|proyecto\/)/.test(hash) || contenido.querySelector(".pe-marca")) return;
     const cabecera = contenido.querySelector(":scope > section.bloque");
     const plegables = [...contenido.querySelectorAll(":scope > details.paso-plegable")];
     if (!cabecera || !plegables.length) return;
     cabecera.classList.add("pe-cabecera", "pe-marca");
     contenido.querySelectorAll(".visor").forEach(v => { v.dataset.pe = "1"; });
 
-    const intro = plegables.filter(d => INTRO.test(titulo(d)));
-    const extras = plegables.filter(d => EXTRA.test(titulo(d)));
+    const intro = plegables.filter(d => d.dataset.peRol ? d.dataset.peRol === "intro" : INTRO.test(titulo(d)));
+    const extras = plegables.filter(d => d.dataset.peRol ? d.dataset.peRol === "extra" : EXTRA.test(titulo(d)));
     let visor = contenido.querySelector(".visor"), seccionVisor = visor?.closest("section.bloque"), vistas;
 
     if (visor) {                                   // el curso ya tiene sus botones de paso
@@ -143,9 +143,12 @@
       const barra = visor.firstElementChild;
       vistas = pasos.map((d, i) => {
         const b = nuevo("button", "", ""), v = nuevo("div", "pe-vista");
-        b.type = "button"; b.textContent = `${i + 1}. ${corto(titulo(d))}`; b.dataset.pe = i;
+        const num = d.dataset.peNum ?? i + 1;
+        b.type = "button"; b.textContent = `${num}. ${corto(titulo(d))}`; b.dataset.pe = i;
         barra.append(b);
         v.append(paso(i, limpio(titulo(d)), cuerpoDe(d)));
+        v.querySelector(".pe-num").textContent = num;
+        v.querySelector(".pe-hecho").lastChild.textContent = ` Paso ${num} hecho`;
         plegar(v);
         visor.append(v);
         d.remove();
@@ -184,8 +187,7 @@
 
     const empieza = caja("👋 Empieza aquí", []);
     empieza.append(nuevo("p", "", "<b>Vas a construir paso a paso</b> este proyecto. Haz los pasos en orden y márcalos al terminar."));
-    intro.forEach(d => { empieza.append(nuevo("h3", "", ""), ...cuerpoDe(d)); empieza.querySelector("h3:last-of-type"); d.remove(); });
-    empieza.querySelectorAll(":scope > h3").forEach((h, i) => { h.textContent = ["🎯 Qué vas a construir", "🌳 El árbol del proyecto"][i] || ""; });
+    intro.forEach((d, i) => { const h = nuevo("h3", ""); h.textContent = d.dataset.peRol ? titulo(d) : ["🎯 Qué vas a construir", "🌳 El árbol del proyecto"][i] || titulo(d); empieza.append(h, ...cuerpoDe(d)); d.remove(); });
     const avance = nuevo("section", "bloque pe-avance", `<div class="pe-barra"><div></div></div><p></p>`);
     cabecera.after(empieza, avance, seccionVisor);
     if (extras.length) {

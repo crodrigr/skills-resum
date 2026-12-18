@@ -1,0 +1,478 @@
+(() => {
+  const unidades = window.UNIDADES;
+  const PROY = window.PROYECTOS;
+  const contenido = document.getElementById("contenido");
+  const menu = document.getElementById("menu");
+  const COLORES = ["#e8590c", "#1c7ed6", "#2f9e44", "#9c36b5", "#d6336c", "#0c8599"];
+  const CLAVE = "resumen-ia-hechas";
+  const PRACTICAS = [
+    ["01-ollama-docker", "🦙", "Ollama con Docker", "Un modelo de IA en tu PC: terminal, API y parámetros.", "#495057"],
+    ["02-rag-documentos", "📚", "RAG con documentos", "Indexa archivos, pregunta desde un chat y publícalo como API.", "#e8590c"],
+    ["03-openrouter", "☁️", "OpenRouter", "Modelos en la nube: conectar, indexar y consultar.", "#7048e8"],
+    ["04-rag-bd-relacional", "🗄️", "RAG sobre PostgreSQL", "Indexa tablas SQL en Qdrant y pregunta desde un chat de n8n.", "#1971c2"],
+    ["05-proyecto-final-basico", "🛠️", "Proyecto final básico", "Soporte TI: Spring Boot, n8n (RAG) y una página web.", "#2f9e44"],
+  ];
+
+  const leer = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAVE)) || []); } catch { return new Set(); } };
+  const hechas = leer();
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...hechas])); } catch { /* sin almacenamiento */ } };
+
+  const escapar = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const texto = t => escapar(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
+
+  const PATRON = /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|\b(abstract|boolean|break|case|catch|char|class|continue|default|do|double|else|enum|extends|false|final|finally|for|if|implements|import|int|interface|new|null|private|protected|public|record|return|static|super|switch|this|throw|throws|true|try|void|while)\b|\b([A-Z][a-zA-Z]+)\b/g;
+  function colorear(codigo) {
+    let html = "", fin = 0;
+    for (const m of codigo.matchAll(PATRON)) {
+      const clase = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "t";
+      html += escapar(codigo.slice(fin, m.index)) + `<span class="${clase}">${escapar(m[0])}</span>`;
+      fin = m.index + m[0].length;
+    }
+    return html + escapar(codigo.slice(fin));
+  }
+  const md = t => `<div class="md">${window.mdAHtml(t, colorear)}</div>`;
+
+  async function copiar(boton, codigo) {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      boton.textContent = "✔ Copiado";
+    } catch {
+      boton.textContent = "Selecciona y usa Ctrl+C";
+    }
+  }
+  function botonesCopiar(raiz) {
+    raiz.querySelectorAll(".md pre:not(.mermaid)").forEach(pre => {
+      const caja = document.createElement("div"), b = document.createElement("button");
+      caja.className = "con-copia";
+      b.type = "button";
+      b.textContent = "📋 Copiar";
+      b.addEventListener("click", () => copiar(b, pre.textContent));
+      pre.replaceWith(caja);
+      caja.append(pre, b);
+    });
+  }
+
+  const EMOJIS = { tema: "📘", pregunta: "💬", mapa: "🧭", proyecto: "📁", lista: "📋", numero: "🔢", azar: "🔀", jugar: "▶️" };
+  const icono = k => `<span class="ico" aria-hidden="true">${EMOJIS[k]}</span>`;
+
+  function pintarMenu(actual) {
+    menu.innerHTML = `<a href="#inicio" class="${actual ? "" : "activa"}">${icono("mapa")} Mapa del curso</a>` +
+      unidades.map(u => `<a href="#u${u.n}" class="${u.n === actual ? "activa" : ""} ${hechas.has(u.n) ? "hecha" : ""}">${icono("tema")} ${u.n}. ${escapar(u.titulo)}</a>`).join("") +
+      `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">${icono("pregunta")} Preguntas (${window.PREGUNTAS.length})</a>` +
+      `<a href="#proyectos" class="${actual === "proyectos" ? "activa" : ""}">${icono("proyecto")} Prácticas y proyectos</a>`;
+    document.getElementById("relleno").style.width = `${hechas.size / unidades.length * 100}%`;
+    document.getElementById("conteo").textContent = `${hechas.size}/${unidades.length}`;
+  }
+
+  const tarjeta = (href, emoji, titulo, frase, color) =>
+    `<a class="tarjeta" href="${href}" style="--c:${color}"><b>${emoji} ${escapar(titulo)}</b><span>${escapar(frase)}</span></a>`;
+  const relacionada = ref => {
+    const [tipo, id] = ref.split(":");
+    if (tipo === "p") { const [d, e, t, f, c] = PRACTICAS.find(p => p[0] === id); return tarjeta(`${d}/index.html`, e, t, f, c); }
+    const g = PROY.find(p => p.id === id);
+    return tarjeta(`#proyecto/${g.id}`, g.emoji, g.titulo, g.intro, "#0c8599");
+  };
+
+  function inicio() {
+    contenido.innerHTML = `
+      <section class="bloque">
+        <h1>🤖 IA conversacional en ${unidades.length} unidades</h1>
+        <p class="frase">Mapa, conceptos, ejemplos, ejercicios, taller, preguntas y proyectos. Haz clic en una unidad del mapa para empezar.</p>
+        <div class="mapa">${window.MAPA_CURSO}</div>
+      </section>
+      <section class="bloque">
+        <h2>Cómo estudiar cada unidad</h2>
+        <p>Los ejemplos, el mini reto y los ejercicios empiezan cerrados: ábrelos a medida que avances.</p>
+        <ol>
+          <li><b>Mira el mapa</b> y toca cada concepto para ver su explicación y su analogía.</li>
+          <li><b>Revisa los ejemplos</b> completos.</li>
+          <li><b>Responde</b> el mini reto.</li>
+          <li><b>Resuelve</b> los ejercicios y el taller antes de destapar la solución.</li>
+          <li><b>Construye</b> la práctica o el proyecto relacionado.</li>
+        </ol>
+      </section>`;
+  }
+
+  const lista = window.EJERCICIOS;
+  const NIVELES = { "🟢": ["basico", "Básico"], "🟡": ["intermedio", "Intermedio"], "🔴": ["avanzado", "Avanzado"], "🏆": ["desafio", "Desafío"] };
+  const CLAVE_EJ = "resumen-ia-ejercicios";
+  const leerEj = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAVE_EJ)) || []); } catch { return new Set(); } };
+  const resueltos = leerEj();
+  const guardarEj = () => { try { localStorage.setItem(CLAVE_EJ, JSON.stringify([...resueltos])); } catch { /* sin almacenamiento */ } };
+
+  function solucionPasos(md, enun) {
+    const pasos = window.mdPasos(md);
+    return `
+      <div class="sol${enun ? " enun" : ""}" data-total="${pasos.length}" data-inicio="${enun ? 1 : 0}">
+        <div class="sol-barra">
+          <span class="sol-cuenta" aria-live="polite"></span>
+          <div class="sol-prog"><i></i></div>
+        </div>
+        <div class="sol-botones">
+          <button type="button" class="principal" data-sol="sig"></button>
+          <button type="button" data-sol="ant">↩️ Ocultar el último</button>
+          <button type="button" data-sol="todo">📖 Mostrar todo</button>
+          <button type="button" data-sol="nada">🙈 Ocultar todo</button>
+        </div>
+        <ol class="sol-pasos">
+          ${pasos.map((p, i) => `
+          <li class="paso-sol bloqueado" data-i="${i}">
+            <button type="button" class="paso-cab" data-sol="paso" aria-expanded="false">
+              <span class="num">${i + 1}</span>
+              <span class="paso-titulo" data-titulo="${escapar(p.titulo)}">🔒 Paso ${i + 1}</span>
+              <span class="plegar" aria-hidden="true"></span>
+            </button>
+            <div class="paso-cuerpo md">${window.mdAHtml(p.md, colorear)}</div>
+          </li>`).join("")}
+        </ol>
+      </div>`;
+  }
+
+  let mermaidListo = false;
+  function dibujarDiagramas() {      // solo los que están a la vista: oculto, Mermaid no puede medirlos
+    if (!window.mermaid) return;
+    if (!mermaidListo) { window.mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" }); mermaidListo = true; }
+    const nodos = [...contenido.querySelectorAll("pre.mermaid:not([data-processed])")].filter(n => n.offsetParent !== null);
+    if (nodos.length) window.mermaid.run({ nodes: nodos }).catch(() => {});
+  }
+  document.addEventListener("toggle", () => dibujarDiagramas(), true);
+
+  function pintarSolucion(sol, hasta, enfocar) {   // hasta: cuántos pasos quedan a la vista
+    const pasos = [...sol.querySelectorAll(".paso-sol")];
+    pasos.forEach((li, i) => {
+      const visible = i < hasta, t = li.querySelector(".paso-titulo");
+      if (visible === !li.classList.contains("bloqueado")) return;   // sin cambio
+      li.classList.toggle("bloqueado", !visible);
+      li.classList.remove("plegado");
+      li.querySelector(".paso-cab").setAttribute("aria-expanded", visible);
+      t.textContent = visible ? t.dataset.titulo : `🔒 Paso ${i + 1}`;
+    });
+    sol.dataset.hasta = hasta;
+    const total = pasos.length;
+    sol.querySelector(".sol-cuenta").textContent = hasta ? `Vas en el paso ${hasta} de ${total}` : `${total} pasos · todavía ocultos`;
+    sol.querySelector(".sol-prog i").style.width = `${hasta / total * 100}%`;
+    const sig = sol.querySelector('[data-sol="sig"]');
+    sig.textContent = hasta === 0 ? "👀 Ver el primer paso" : hasta < total ? `➡️ Siguiente paso (${hasta + 1} de ${total})` : sol.classList.contains("enun") ? "✔ Enunciado completo" : "🎉 ¡Solución completa!";
+    sig.disabled = hasta >= total;
+    sol.querySelector('[data-sol="ant"]').disabled = hasta === 0;
+    sol.querySelector('[data-sol="nada"]').disabled = hasta === 0;
+    sol.querySelector('[data-sol="todo"]').disabled = hasta >= total;
+    dibujarDiagramas();
+    if (enfocar && hasta) pasos[hasta - 1].scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function accionSolucion(boton) {
+    const sol = boton.closest(".sol"), hasta = Number(sol.dataset.hasta || 0), total = Number(sol.dataset.total);
+    const que = boton.dataset.sol;
+    if (que === "paso") {                                  // clic en un paso: plegar/desplegar, o revelar si es el siguiente
+      const li = boton.closest(".paso-sol");
+      if (li.classList.contains("bloqueado")) { if (Number(li.dataset.i) === hasta) pintarSolucion(sol, hasta + 1, true); return; }
+      const plegado = li.classList.toggle("plegado");
+      boton.setAttribute("aria-expanded", !plegado);
+      return;
+    }
+    pintarSolucion(sol, que === "sig" ? Math.min(total, hasta + 1) : que === "ant" ? Math.max(0, hasta - 1) : que === "todo" ? total : 0, que === "sig" || que === "todo");
+  }
+
+  const TIPOS = [[/objetivo|qué vas a hacer/i, "meta"], [/código|ejemplo|partida/i, "codigo"], [/contexto|situación|problema/i, "contexto"],
+                 [/pasos/i, "pasos"], [/caso|salida|bien/i, "casos"], [/restricc/i, "limites"]];
+  function enunciadoSecciones(md) {   // cada «### título» se pinta como una tarjeta con su color
+    const partes = [];
+    let dentro = false;
+    for (const l of md.split("\n")) {
+      if (l.startsWith("```")) dentro = !dentro;
+      if (!dentro && l.startsWith("### ")) partes.push({ t: l.slice(4).trim(), c: [] });
+      else if (partes.length) partes[partes.length - 1].c.push(l);
+      else partes.push({ t: "", c: [l] });
+    }
+    return partes.map(p => {
+      const tipo = (TIPOS.find(([re]) => re.test(p.t)) || [0, "otro"])[1];
+      return `<section class="sec sec-${tipo}">${p.t ? `<h3>${texto(p.t)}</h3>` : ""}<div class="md">${window.mdAHtml(p.c.join("\n"), colorear)}</div></section>`;
+    }).join("");
+  }
+
+  function propuesto(e, taller, id, directo) {   // enunciado visible; la solución queda oculta hasta que se pida
+    const [emoji, ...resto] = e.titulo.split(" ");
+    const [nivel, etiqueta] = taller ? ["taller", "Taller"] : NIVELES[emoji] || ["basico", "Básico"];
+    const m = resto.join(" ").match(/^(.*?)\s+—\s+(.*)$/);
+    const nombre = m ? m[2] : resto.join(" ");
+    const numero = m ? m[1].replace(/^\D+/, "") : "";
+    const cabecera = `
+          <span class="chip">${emoji} ${etiqueta}${numero && !taller ? " " + numero : ""}</span>
+          <span class="nombre">${texto(nombre)}</span>
+          <span class="visto" aria-label="Resuelto">✔</span>`;
+    const cuerpo = `
+        <div class="cuerpo">
+          <div class="enunciado">${enunciadoSecciones(e.enunciado)}</div>
+          ${e.solucion ? `<details class="solucion-oculta">
+            <summary>🔒 Ver la solución paso a paso</summary>
+            <p class="ayuda">Inténtalo primero. Después ve destapando un paso a la vez y compara con lo tuyo.</p>
+            ${solucionPasos(e.solucion, false)}
+          </details>` : ""}
+          <label class="resolvi"><input type="checkbox" data-resuelto="${id}"> ✅ Ya lo resolví</label>
+        </div>`;
+    if (directo) return `<div class="propuesto ${nivel} directo" data-nivel="${nivel}" data-id="${id}"${directo === "oculto" ? " hidden" : ""} role="tabpanel"><div class="titulo-directo">${cabecera}</div>${cuerpo}</div>`;
+    return `
+      <details class="propuesto ${nivel}" data-nivel="${nivel}" data-id="${id}">
+        <summary>
+          ${cabecera}
+        </summary>
+        ${cuerpo}
+      </details>`;
+  }
+
+  function practica(u) {
+    const d = window.EJERCICIOS && window.EJERCICIOS[u.n];
+    if (!d) return "";
+    const n = d.ejercicios.length;
+    const conteo = {};
+    d.ejercicios.forEach(e => { const k = (NIVELES[[...e.titulo][0]] || ["basico"])[0]; conteo[k] = (conteo[k] || 0) + 1; });
+    const filtros = [["todos", "Todos", n], ...Object.values(NIVELES).filter(([k]) => conteo[k]).map(([k, t]) => [k, t, conteo[k]])];
+    return `
+      <details class="bloque paso-plegable" id="paso-ejercicios">
+        <summary><h2>📝 Ejercicios <small id="avance-ej">(${n})</small></h2></summary>
+        <p>Intenta cada uno por tu cuenta. El enunciado se abre al tocarlo; la <b>solución</b> se destapa paso a paso y solo cuando tú quieras.</p>
+        <div class="filtros" role="group" aria-label="Filtrar por nivel">
+          ${filtros.map(([k, t, c], i) => `<button type="button" class="filtro" data-filtro="${k}" aria-pressed="${i === 0}">${t} <span>${c}</span></button>`).join("")}
+        </div>
+        ${d.ejercicios.map((e, i) => propuesto(e, false, `${u.n}-e${i}`)).join("")}
+        <p class="avanzar"><button type="button" class="principal" data-abrir="paso-taller">🛠️ Seguir con el taller ↓</button></p>
+      </details>
+      <details class="bloque paso-plegable" id="paso-taller">
+        <summary><h2>🛠️ Taller${d.talleres.length > 1 ? "es" : ""}</h2></summary>
+        <p>Un trabajo más largo, en equipo: sigue los retos en orden.</p>
+        ${d.talleres.length > 1 ? `<div class="pestanas" role="tablist">${d.talleres.map((t, i) => `<button type="button" role="tab" data-pestana="${i}" aria-selected="${i === 0}">${texto(t.titulo.replace(/^\S+\s+/, "").replace(/\s+—.*$/, ""))}<small>${texto((t.titulo.match(/—\s*(.*)$/) || [, ""])[1])}</small></button>`).join("")}</div>` : ""}
+        ${d.talleres.map((t, i) => propuesto(t, true, `${u.n}-t${i}`, i === 0 ? "visible" : "oculto")).join("")}
+      </details>`;
+  }
+
+  function avanceEjercicios() {
+    const cab = document.getElementById("avance-ej");
+    if (!cab) return;
+    const todos = contenido.querySelectorAll("#paso-ejercicios .propuesto");
+    let hechos = 0;
+    todos.forEach(d => { const ok = resueltos.has(d.dataset.id); d.classList.toggle("resuelto", ok); d.querySelector("[data-resuelto]").checked = ok; if (ok) hechos++; });
+    cab.textContent = `(${hechos}/${todos.length} resueltos)`;
+    contenido.querySelectorAll("#paso-taller .propuesto").forEach(d => { const ok = resueltos.has(d.dataset.id); d.classList.toggle("resuelto", ok); d.querySelector("[data-resuelto]").checked = ok; });
+  }
+
+  function conectarPractica() {
+    contenido.querySelectorAll(".sol").forEach(sol => pintarSolucion(sol, Number(sol.dataset.inicio), false));
+    avanceEjercicios();
+  }
+
+  function unidad(u) {
+    const ejemplos = Object.values(u.ejemplos);
+    const hayPractica = !!lista[u.n];
+    const plegable = (id, titulo, cuerpo) => cuerpo ? `<details class="bloque paso-plegable" id="${id}"><summary><h2>${titulo}</h2></summary>${cuerpo}</details>` : "";
+    contenido.innerHTML = `
+      <section class="bloque">
+        <h1>${u.emoji} ${u.n}. ${escapar(u.titulo)}</h1>
+        <p class="frase">${texto(u.frase)}</p>
+        <div class="analogia">💡 <b>Para explicarlo:</b> ${texto(u.analogia)}</div>
+      </section>
+      <section class="bloque">
+        <h2>🧠 Mapa mental</h2>
+        <div class="mapa">${u.svg}</div>
+        <p class="ayuda">👆 Toca un concepto del mapa para ver la explicación y su ejemplo.</p>
+        <div class="detalle" id="detalle" aria-live="polite" hidden></div>
+      </section>
+      ${plegable("paso-ejemplos", `💻 Ejemplos <small>(${ejemplos.length})</small>`, ejemplos.map(e =>
+        `<details class="archivo"><summary>📄 ${texto(e.titulo)}</summary>${md(e.md)}</details>`).join(""))}
+      ${plegable("paso-reto", "🎯 Mini reto", u.reto.map((q, i) => `<div class="pregunta" data-pregunta="${i}">${md(q.q)}${q.o.map(([l, t]) =>
+        `<button type="button" data-opcion="${l}">${l}) ${texto(t)}</button>`).join("")}<p class="veredicto" aria-live="polite"></p></div>`).join(""))}
+      ${hayPractica ? practica(u) : ""}
+      ${plegable("paso-resumen", "📌 Resumen", u.resumen ? md(u.resumen) : "")}
+      ${plegable("paso-glosario", "📚 Glosario", u.glosario ? md(u.glosario) : "")}
+      <section class="bloque">
+        <h2>🛠️ Practícalo</h2>
+        <div class="tarjetas">${u.practicas.map(relacionada).join("")}</div>
+        <div class="botones"><button type="button" id="btn-hecha"></button></div>
+      </section>
+      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>
+      <p class="paso">
+        <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
+        <span>${u.n < unidades.length ? `<a href="#u${u.n + 1}">Unidad ${u.n + 1} →</a>` : `<a href="#proyectos">Prácticas y proyectos →</a>`}</span>
+      </p>`;
+    conectar(u);
+    botonesCopiar(contenido);
+    conectarPractica();
+  }
+
+  function conectar(u) {
+    const mapa = contenido.querySelector(".mapa"), panel = document.getElementById("detalle");
+    const ramas = contenido.querySelectorAll("[data-rama]");
+    let elegida = null;
+    const elegir = i => {
+      elegida = elegida === i ? null : i;
+      mapa.classList.toggle("enfocado", elegida !== null);
+      ramas.forEach(el => el.classList.toggle("elegida", Number(el.dataset.rama) === elegida));
+      panel.hidden = elegida === null;
+      if (panel.hidden) return;
+      const c = u.conceptos[elegida];
+      panel.style.setProperty("--c", COLORES[elegida % 6]);
+      panel.innerHTML = `
+        <div class="detalle-titulo"><h3>🔎 ${texto(c.nombre)}</h3><button type="button" data-cerrar aria-label="Cerrar concepto">✖</button></div>
+        ${md(c.md)}
+        ${c.ejemplos.map(f => `<details class="archivo"><summary>📎 ${texto(u.ejemplos[f].titulo)}</summary>${md(u.ejemplos[f].md)}</details>`).join("")}`;
+      panel.querySelector("[data-cerrar]").addEventListener("click", () => elegir(elegida));
+      botonesCopiar(panel);
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    ramas.forEach(el => {
+      el.addEventListener("click", () => elegir(Number(el.dataset.rama)));
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(Number(el.dataset.rama)); } });
+    });
+
+    contenido.querySelectorAll(".pregunta").forEach(div => {
+      const q = u.reto[div.dataset.pregunta];
+      div.querySelectorAll("[data-opcion]").forEach(b => b.addEventListener("click", () => {
+        div.querySelectorAll("[data-opcion]").forEach(x => x.classList.remove("bien", "mal"));
+        const ok = q.ok.includes(b.dataset.opcion);
+        b.classList.add(ok ? "bien" : "mal");
+        div.querySelector(".veredicto").innerHTML = ok ? `🎉 ¡Correcto! ${window.mdAHtml(q.r, colorear)}` : "🤔 Casi. Inténtalo otra vez.";
+      }));
+    });
+
+    const boton = document.getElementById("btn-hecha");
+    const etiqueta = () => { boton.textContent = hechas.has(u.n) ? "↺ Marcar como pendiente" : "🏁 Marcar unidad como lograda"; };
+    etiqueta();
+    boton.addEventListener("click", () => {
+      hechas.has(u.n) ? hechas.delete(u.n) : hechas.add(u.n);
+      guardar();
+      pintarMenu(u.n);
+      etiqueta();
+    });
+  }
+
+  function proyectos() {
+    contenido.innerHTML = `
+      <section class="bloque">
+        <h1>📁 Prácticas y proyectos</h1>
+        <p class="frase">De lo más guiado a lo más completo. Cada uno se sigue paso a paso.</p>
+        <h2>🧪 Prácticas con Ollama, n8n y Qdrant</h2>
+        <div class="tarjetas">${PRACTICAS.map(([d]) => relacionada(`p:${d}`)).join("")}</div>
+      </section>
+      <section class="bloque">
+        <h2>🏗️ Proyectos del curso</h2>
+        <div class="tarjetas">${PROY.map(g => relacionada(`j:${g.id}`)).join("")}</div>
+      </section>`;
+  }
+
+  // Cada apartado de un paso queda plegado, aunque tenga un solo bloque
+  function plegarApartados(raiz) {
+    const BLOQUE = ".con-copia, .tabla-md, ul, ol";
+    const grupos = [];
+    let grupo = null;
+    [...raiz.children].forEach(e => {
+      if (e.matches("h3, h4")) { grupos.push(grupo = { titulo: e, partes: [e], util: false }); e.hidden = true; return; }
+      if (e.matches("blockquote, hr")) return;           // los avisos quedan a la vista
+      const bloque = e.matches(BLOQUE) || !!e.querySelector("img");
+      if (grupo) { grupo.partes.push(e); grupo.util ||= bloque; }
+      else if (bloque) {
+        const antes = e.previousElementSibling;          // «📄 Escribe en …» sirve de título
+        const rotulo = antes?.matches("p") && antes.textContent.startsWith("📄") ? antes : null;
+        if (rotulo) rotulo.hidden = true;
+        grupos.push({ titulo: rotulo, partes: rotulo ? [rotulo, e] : [e], util: true });
+      }
+    });
+    grupos.filter(g => g.util).forEach(g => {
+      const caja = document.createElement("details"), resumen = document.createElement("summary");
+      const primero = g.partes[g.partes.length > 1 && g.titulo ? 1 : 0];
+      const codigo = primero.querySelector("pre");
+      const cabeceras = [...primero.querySelectorAll("th")].map(th => th.textContent).join(" · ");
+      caja.className = "ver-caja";
+      resumen.innerHTML = `<b>${g.titulo ? g.titulo.innerHTML
+        : codigo ? (/^\s*(docker|ollama)/.test(codigo.textContent) ? "⌨️ Comandos" : "📄 Código")
+        : cabeceras ? `📋 ${escapar(cabeceras)}` : "🪜 Lista"}</b>`;
+      g.partes[0].before(caja);
+      caja.append(resumen, ...g.partes);
+    });
+  }
+
+  function proyecto(g) {
+    const clave = `resumen-ia-proyecto-${g.id}`;
+    let marcas = [];
+    try { marcas = JSON.parse(localStorage.getItem(clave)) || []; } catch { /* sin almacenamiento */ }
+    const esPaso = p => /Paso \d|Parte \d/.test(p.titulo);
+    const total = g.pasos.filter(esPaso).length;
+    const plegable = (titulo, cuerpo) => `<details class="ver-caja"><summary><b>${titulo}</b></summary>${cuerpo}</details>`;
+    contenido.innerHTML = `
+      <section class="bloque">
+        <h1>${g.emoji} ${escapar(g.titulo)}</h1>
+        <details class="empieza" open>
+          <summary><h2>👋 Empieza aquí</h2></summary>
+          ${md(g.entrada)}
+          <h3>🧰 Necesitas</h3>
+          ${md(g.necesitas)}
+          <div class="flujo">${g.flujo.map(t => `<span>${escapar(t)}</span>`).join("<b>→</b>")}</div>
+          <p>Haz los pasos <b>en orden</b> y marca cada uno al terminar.</p>
+          ${plegable(g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(g.arbol))}
+        </details>
+        <div class="avance-proy"><i></i></div>
+        <p class="ayuda cuenta-proy" aria-live="polite"></p>
+      </section>
+      ${g.pasos.map((p, i) => `<details class="bloque paso-plegable"><summary><h2>${texto(p.titulo)}</h2></summary>${md(p.md)}
+        ${esPaso(p) ? `<p class="avanzar"><label><input type="checkbox" data-marca="${i}" ${marcas.includes(i) ? "checked" : ""}> ✅ Paso terminado</label></p>` : ""}</details>`).join("")}
+      <p class="paso"><span><a href="#proyectos">← Prácticas y proyectos</a></span></p>`;
+    botonesCopiar(contenido);
+    contenido.querySelectorAll(".paso-plegable > .md").forEach(plegarApartados);
+    const avance = () => {
+      const puestas = [...contenido.querySelectorAll("[data-marca]:checked")].map(x => Number(x.dataset.marca));
+      contenido.querySelector(".avance-proy i").style.width = `${puestas.length / total * 100}%`;
+      contenido.querySelector(".cuenta-proy").textContent = `${puestas.length} de ${total} pasos hechos`;
+      return puestas;
+    };
+    avance();
+    contenido.querySelectorAll("[data-marca]").forEach(c => c.addEventListener("change", () => {
+      const puestas = avance();
+      try { localStorage.setItem(clave, JSON.stringify(puestas)); } catch { /* sin almacenamiento */ }
+    }));
+  }
+
+  function navegar() {
+    const h = location.hash;
+    const u = unidades.find(x => `#u${x.n}` === h);
+    const g = PROY.find(x => `#proyecto/${x.id}` === h);
+    const preg = h.match(/^#preguntas(?:\/(\d+))?$/);
+    preg ? preguntas(preg[1]) : g ? proyecto(g) : h === "#proyectos" ? proyectos() : u ? unidad(u) : inicio();
+    pintarMenu(preg ? "preguntas" : g || h === "#proyectos" ? "proyectos" : u?.n);
+    const t = preg ? "Preguntas" : g ? g.titulo : h === "#proyectos" ? "Proyectos" : u ? `${u.n}. ${u.titulo}` : "";
+    document.title = t ? `${t} · IA conversacional` : "IA conversacional · resumen práctico";
+    window.scrollTo(0, 0);
+  }
+
+  contenido.addEventListener("click", e => {
+    const abrir = e.target.closest("[data-abrir]");
+    if (abrir) {
+      const paso = document.getElementById(abrir.dataset.abrir);
+      paso.open = true;
+      paso.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    const sol = e.target.closest("[data-sol]");
+    if (sol) accionSolucion(sol);
+    const pes = e.target.closest("[data-pestana]");
+    if (pes) {
+      const k = Number(pes.dataset.pestana);
+      pes.parentElement.querySelectorAll("[data-pestana]").forEach(b => b.setAttribute("aria-selected", b === pes));
+      contenido.querySelectorAll("#paso-taller .propuesto").forEach((d, i) => { d.hidden = i !== k; });
+    }
+    const fil = e.target.closest("[data-filtro]");
+    if (fil) {
+      const k = fil.dataset.filtro;
+      fil.parentElement.querySelectorAll("[data-filtro]").forEach(b => b.setAttribute("aria-pressed", b === fil));
+      contenido.querySelectorAll("#paso-ejercicios .propuesto").forEach(d => { d.hidden = k !== "todos" && d.dataset.nivel !== k; });
+    }
+  });
+  contenido.addEventListener("change", e => {
+    const c = e.target.closest("[data-resuelto]");
+    if (!c) return;
+    c.checked ? resueltos.add(c.dataset.resuelto) : resueltos.delete(c.dataset.resuelto);
+    guardarEj();
+    avanceEjercicios();
+  });
+
+  document.getElementById("btn-proyectar").addEventListener("click", () => document.body.classList.toggle("clase"));
+  window.addEventListener("hashchange", navegar);
+  navegar();
+})();

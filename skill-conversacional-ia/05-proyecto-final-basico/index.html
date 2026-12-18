@@ -71,23 +71,22 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 <style>:not(pre)>code{overflow-wrap:anywhere}</style>
 </head>
 <body>
-<header><h1>🛠️ Soporte TI con IA y RAG</h1><p>Spring Boot · PostgreSQL · n8n · Qdrant · Ollama · HTML y JavaScript</p></header><nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Servicios</a><a href="#p2" data-n="2">2. Ollama</a><a href="#p3" data-n="3">3. Qdrant</a><a href="#p4" data-n="4">4. Datos</a><a href="#p5" data-n="5">5. n8n</a><a href="#p6" data-n="6">6. Backend</a><a href="#p7" data-n="7">7. Persistencia</a><a href="#p8" data-n="8">8. Negocio</a><a href="#p9" data-n="9">9. Presentación</a><a href="#p10" data-n="10">10. Frontend</a></nav>
+<header><p><a href="../index.html#proyectos" style="color:#cbd5e1">← IA conversacional</a></p><h1>🛠️ Soporte TI con IA y RAG</h1><p>Spring Boot · PostgreSQL · n8n · Qdrant · Ollama · HTML y JavaScript</p></header><nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Servicios</a><a href="#p2" data-n="2">2. Ollama</a><a href="#p3" data-n="3">3. Qdrant</a><a href="#p4" data-n="4">4. Datos</a><a href="#p5" data-n="5">5. n8n</a><a href="#p6" data-n="6">6. Backend</a><a href="#p7" data-n="7">7. Persistencia</a><a href="#p8" data-n="8">8. Integración</a><a href="#p9" data-n="9">9. Negocio</a><a href="#p10" data-n="10">10. Presentación</a><a href="#p11" data-n="11">11. Frontend</a></nav>
 <main>
-<section id="inicio"><h2>👋 Empieza aquí</h2><p><b>Vas a construir paso a paso</b> una aplicación que registra incidentes y pide la solución a un asistente RAG en n8n.</p><p><b>Necesitas</b> Docker con Compose, Java 21 o superior, Maven, Python 3, 8 GB de RAM y libres los puertos 5688, 6343, 11444, 5440, 9191 y 9192.</p><div class="nota">▶️ Si solo quieres ejecutarlo ya hecho, sigue el <a href="https://github.com/crodrigr/sistemas-incidentes-rag#readme">README</a>.</div><div class="flujo"><span>🌐 Frontend <code>:9192</code></span><b>→</b><span>⚙️ Backend <code>:9191</code></span><b>→</b><span>🤖 n8n <code>:5688</code></span><b>→</b><span>🎯 Qdrant · 💬 Ollama · 🐘 PostgreSQL</span></div><div class="tabla"><table class="columnas"><colgroup><col style="width:24%"><col style="width:50%"><col style="width:26%"></colgroup><tr><th>Capa del backend</th><th>Pregunta que responde</th><th>Puede usar</th></tr><tr><td>Presentación</td><td>¿Qué me piden y qué contesto?</td><td>Negocio</td></tr><tr><td>Negocio</td><td>¿Está permitido? ¿Qué pasa después?</td><td>Persistencia</td></tr><tr><td>Persistencia</td><td>¿Dónde está el dato?</td><td>PostgreSQL y n8n</td></tr></table></div><p>Haz los pasos <b>en orden</b>: ábrelos con <b>👁 Mostrar</b> y márcalos al terminar.</p><div class="barra"><div id="avance"></div></div><p id="cuenta"></p></section>
-<section class="paso" id="p1"><h2><span class="num">1</span> Servicios: Ollama, Qdrant, n8n y PostgreSQL<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Todo lo demás depende de ellos, por eso van primero.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol del proyecto:</p><pre data-lang="texto"><code><span class="t-typ">sistemas-incidentes-rag/</span>
-├── docker-compose.yml          <span class="t-com">← n8n, Qdrant, Ollama y PostgreSQL</span>
-├── <span class="t-typ">basedatos/</span>
-│   └── conocimiento.sql        <span class="t-com">← lo que aprende el asistente</span>
-├── <span class="t-typ">n8n/</span>
-│   ├── workflow-indexar.json   <span class="t-com">← flujo 1: aprender</span>
-│   └── workflow-api-rag.json   <span class="t-com">← flujo 2: responder</span>
-├── <span class="t-typ">backend/</span>                    <span class="t-com">← Spring Boot (puerto 9191)</span>
-└── <span class="t-typ">frontend/</span>                   <span class="t-com">← HTML y JavaScript (puerto 9192)</span></code></pre><details class="nodo"><summary><code>docker-compose.yml</code> <small>los cuatro servicios</small></summary><p class="ruta">📄 <code>docker-compose.yml</code></p><pre data-lang="yaml" data-file="docker-compose.yml"><code><span class="t-com"># Solo levanta los servicios. La configuración se hace a mano: ver README.md</span>
-<span class="t-attr">name</span>: incidents
+<section id="inicio"><details class="pv-ver pv-inicio" open><summary><h2>👋 Empieza aquí</h2></summary><p><b>Vas a construir paso a paso</b> una aplicación que registra incidentes y pide la solución a un asistente RAG en n8n.</p><p><b>Necesitas</b> Docker con Compose, Java 21 o superior, Maven, Python 3, 8 GB de RAM y libres los puertos 5688, 6343, 11444, 5440, 9191 y 9192.</p><div class="nota">▶️ Si solo quieres ejecutarlo ya hecho, sigue el <a href="https://github.com/crodrigr/sistemas-incidentes-rag#readme">README</a>.</div><div class="flujo"><span>🌐 Frontend <code>:9192</code></span><b>→</b><span>⚙️ Backend <code>:9191</code></span><b>→</b><span>🤖 n8n <code>:5688</code></span><b>→</b><span>🎯 Qdrant · 💬 Ollama · 🐘 PostgreSQL</span></div><div class="tabla"><table class="columnas"><colgroup><col style="width:24%"><col style="width:50%"><col style="width:26%"></colgroup><tr><th>Capa del backend</th><th>Pregunta que responde</th><th>Puede usar</th></tr><tr><td>Presentación</td><td>¿Qué me piden y qué contesto?</td><td>Negocio</td></tr><tr><td>Negocio</td><td>¿Está permitido? ¿Qué pasa después?</td><td>Persistencia e Integración</td></tr><tr><td>Persistencia</td><td>¿Dónde está el dato?</td><td>PostgreSQL</td></tr><tr><td>Integración</td><td>¿Cómo hablo con otro sistema?</td><td>n8n</td></tr></table></div><p>Haz los pasos <b>en orden</b>: elige cada uno en la barra de pasos y márcalo al terminar.</p><details id="arbol" class="pv-ver"><summary>🌳 El árbol del proyecto</summary><div class="pv-arbol pv-arbol-fijo">lab-conversacional-ia/
+├── docker-compose.yml            ← los servicios
+├── basedatos/
+│   └── conocimiento.sql          ← tablas y datos de soporte
+└── 05-proyecto-final/
+    ├── workflows/                ← indexar y API RAG
+    ├── backend/                  ← Spring Boot (9191)
+    └── frontend/                 ← HTML y JavaScript (9192)</div></details></details><div class="barra"><div id="avance"></div></div><p id="cuenta"></p></section>
+<section class="paso" id="p1"><h2><span class="num">1</span> Servicios: Ollama, Qdrant, n8n y PostgreSQL<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Todo lo demás depende de ellos, por eso van primero.</p><div class="cuerpo" hidden><details class="nodo" data-cerrado><summary><code>docker-compose.yml</code> <small>ya creado en el proyecto 4</small></summary><p class="nota-nuevo">✅ <b>Ya lo creaste</b> en <a href="../04-rag-bd-relacional/index.html#p1">el proyecto 4, paso 1</a>. Si lo tienes, no lo cambies. <b>Si no lo hiciste, créalo ahora</b> con este contenido.</p><p class="ruta">📄 <code>docker-compose.yml</code></p><pre data-lang="yaml" data-file="docker-compose.yml"><code><span class="t-com"># El mismo archivo en todos los proyectos: solo se le agregan servicios</span>
+<span class="t-attr">name</span>: lab-ia
 
 <span class="t-attr">services</span>:
 <span class="t-attr">  ollama</span>:
-<span class="t-attr">    container_name</span>: incidents-ollama
+<span class="t-attr">    container_name</span>: lab-ia-ollama
 <span class="t-attr">    image</span>: ollama/ollama:latest
 <span class="t-attr">    restart</span>: unless-stopped
 <span class="t-attr">    ports</span>:
@@ -96,7 +95,7 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
       - ollama_data:/root/.ollama
 
 <span class="t-attr">  qdrant</span>:
-<span class="t-attr">    container_name</span>: incidents-qdrant
+<span class="t-attr">    container_name</span>: lab-ia-qdrant
 <span class="t-attr">    image</span>: qdrant/qdrant:v1.20.2
 <span class="t-attr">    restart</span>: unless-stopped
 <span class="t-attr">    ports</span>:
@@ -105,7 +104,7 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
       - qdrant_data:/qdrant/storage
 
 <span class="t-attr">  postgres</span>:
-<span class="t-attr">    container_name</span>: incidents-postgres
+<span class="t-attr">    container_name</span>: lab-ia-postgres
 <span class="t-attr">    image</span>: postgres:17
 <span class="t-attr">    restart</span>: unless-stopped
 <span class="t-attr">    ports</span>:
@@ -118,7 +117,7 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
       - postgres_data:/var/lib/postgresql/data
 
 <span class="t-attr">  n8n</span>:
-<span class="t-attr">    container_name</span>: incidents-n8n
+<span class="t-attr">    container_name</span>: lab-ia-n8n
 <span class="t-attr">    image</span>: n8nio/n8n:3.4.4
 <span class="t-attr">    restart</span>: unless-stopped
 <span class="t-attr">    ports</span>:
@@ -127,19 +126,23 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 <span class="t-attr">      N8N_ENCRYPTION_KEY</span>: clave123
 <span class="t-attr">      N8N_SECURE_COOKIE</span>: <span class="t-str">"false"</span>
 <span class="t-attr">      WEBHOOK_URL</span>: http://localhost:5688/
+<span class="t-attr">      N8N_RESTRICT_FILE_ACCESS_TO</span>: /data/documentos
 <span class="t-attr">    volumes</span>:
       - n8n_data:/home/node/.n8n
+      - ./documentos:/data/documentos:ro
 
 <span class="t-attr">volumes</span>:
 <span class="t-attr">  ollama_data</span>:
 <span class="t-attr">  qdrant_data</span>:
 <span class="t-attr">  postgres_data</span>:
 <span class="t-attr">  n8n_data</span>:
-</code></pre></details><p class="accion">Levantar (desde la raíz del proyecto):</p><pre data-lang="bash"><code>docker compose up <span class="t-attr">-d</span>
-docker compose ps</code></pre><div class="tabla"><table class="columnas"><colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup><tr><th>Servicio</th><th>En tu PC</th><th>Dentro de Docker</th></tr><tr><td>n8n</td><td><code>localhost:5688</code></td><td><code>n8n:5678</code></td></tr><tr><td>Qdrant</td><td><code>localhost:6343</code></td><td><code>qdrant:6333</code></td></tr><tr><td>Ollama</td><td><code>localhost:11444</code></td><td><code>ollama:11434</code></td></tr><tr><td>PostgreSQL</td><td><code>localhost:5440</code></td><td><code>postgres:5432</code></td></tr></table></div><div class="ver">✅ <b>Debes ver:</b> los cuatro contenedores <code>incidents-…</code> en <code>Up</code>.</div><label class="hecho"><input type="checkbox" data-paso="1"> Paso 1 hecho</label></div></section>
-<section class="paso" id="p2"><h2><span class="num">2</span> Ollama: descarga los modelos<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Uno redacta las respuestas y otro convierte el texto en vectores.</p><div class="cuerpo" hidden><pre data-lang="bash"><code>docker exec incidents-ollama ollama pull qwen2.5:3b
-docker exec incidents-ollama ollama pull nomic-embed-text
-docker exec incidents-ollama ollama list</code></pre><div class="ver">✅ <b>Debes ver:</b> los dos modelos en la lista (unos 2,2 GB).</div><label class="hecho"><input type="checkbox" data-paso="2"> Paso 2 hecho</label></div></section>
+</code></pre></details><details class="pv-ver" data-cerrado><summary>🐳 Levantar los servicios</summary><p class="accion">Levantar (desde la raíz del proyecto):</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia
+docker compose up <span class="t-attr">-d</span>
+docker compose ps</code></pre><div class="tabla"><table class="columnas"><colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup><tr><th>Servicio</th><th>En tu PC</th><th>Dentro de Docker</th></tr><tr><td>n8n</td><td><code>localhost:5688</code></td><td><code>n8n:5678</code></td></tr><tr><td>Qdrant</td><td><code>localhost:6343</code></td><td><code>qdrant:6333</code></td></tr><tr><td>Ollama</td><td><code>localhost:11444</code></td><td><code>ollama:11434</code></td></tr><tr><td>PostgreSQL</td><td><code>localhost:5440</code></td><td><code>postgres:5432</code></td></tr></table></div></details>
+<div class="ver">✅ <b>Debes ver:</b> los cuatro contenedores <code>lab-ia-…</code> en <code>Up</code>.</div><label class="hecho"><input type="checkbox" data-paso="1"> Paso 1 hecho</label></div></section>
+<section class="paso" id="p2"><h2><span class="num">2</span> Ollama: descarga los modelos<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Uno redacta las respuestas y otro convierte el texto en vectores.</p><div class="cuerpo" hidden><pre data-lang="bash"><code>docker exec -it lab-ia-ollama ollama pull qwen2.5:3b
+docker exec -it lab-ia-ollama ollama pull nomic-embed-text
+docker exec -it lab-ia-ollama ollama list</code></pre><div class="ver">✅ <b>Debes ver:</b> los dos modelos en la lista (unos 2,2 GB).</div><label class="hecho"><input type="checkbox" data-paso="2"> Paso 2 hecho</label></div></section>
 <section class="paso" id="p3"><h2><span class="num">3</span> Qdrant: crea la colección<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Aquí se guardan los vectores de 768 dimensiones.</p><div class="cuerpo" hidden><pre data-lang="bash"><code>curl <span class="t-attr">-X</span> PUT http://localhost:6343/collections/incidents_conocimiento \
   <span class="t-attr">-H</span> <span class="t-str">'Content-Type: application/json'</span> \
   <span class="t-attr">-d</span> <span class="t-str">'{"vectors":{"size":768,"distance":"Cosine"}}'</span></code></pre><div class="ver">✅ <b>Debes ver:</b> <code>"status":"ok"</code>.</div><label class="hecho"><input type="checkbox" data-paso="3"> Paso 3 hecho</label></div></section>
@@ -208,8 +211,9 @@ FOR EACH ROW EXECUTE <span class="t-kw">FUNCTION</span> marcar_por_paso();
   (<span class="t-num">3</span>, <span class="t-num">1</span>, <span class="t-str">'Verificar la identidad del usuario.'</span>),
   (<span class="t-num">3</span>, <span class="t-num">2</span>, <span class="t-str">'Desbloquear la cuenta y forzar el cambio de contraseña.'</span>),
   (<span class="t-num">4</span>, <span class="t-num">1</span>, <span class="t-str">'Revisar el servidor VPN seleccionado.'</span>);
-</code></pre></details><pre data-lang="bash"><code>docker exec <span class="t-attr">-i</span> incidents-postgres psql <span class="t-attr">-U</span> incidents <span class="t-attr">-d</span> incidents &lt; basedatos/conocimiento.sql</code></pre><div class="ver">✅ <b>Debes ver:</b> <code>CREATE TABLE</code> e <code>INSERT</code> sin errores.</div><label class="hecho"><input type="checkbox" data-paso="4"> Paso 4 hecho</label></div></section>
-<section class="paso" id="p5"><h2><span class="num">5</span> n8n: los dos flujos<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Uno aprende de la base de datos y el otro responde.</p><div class="cuerpo" hidden><p>Abre <a href="http://localhost:5688">http://localhost:5688</a>, crea el usuario (tu correo y la contraseña <code>Admin123</code>) y dos credenciales:</p><div class="tabla"><table class="columnas"><colgroup><col style="width:18%"><col style="width:22%"><col style="width:60%"></colgroup><tr><th>Tipo</th><th>Nombre</th><th>Valores</th></tr><tr><td>Postgres</td><td><code>Postgres local</code></td><td>Host <code>postgres</code>, Database <code>incidents</code>, User <code>incidents</code>, Password <code>123456</code>, Port <code>5432</code>, SSL Disable</td></tr><tr><td>Header Auth</td><td><code>API RAG key</code></td><td>Name <code>api-key</code>, Value <code>123456</code></td></tr></table></div><p>Para cada flujo: <b>Create workflow → ⋯ → Import from file</b>.</p><h3>Flujo 1: aprender</h3><div class="flujo"><span>PostgreSQL: artículos pendientes</span><b>→</b><span>¿Activo y verificado?</span><b>→</b><span>Ollama: embedding</span><b>→</b><span>Qdrant: guardar</span><b>→</b><span>marcar indexado</span></div><p><button type="button" class="principal" data-descargar="n8n/workflow-indexar.json">⬇️ Descargar workflow-indexar.json</button></p><details class="nodo"><summary><code>workflow-indexar.json</code> <small>flujo 1</small></summary><p class="ruta">📄 <code>n8n/workflow-indexar.json</code></p><pre data-lang="json" data-file="n8n/workflow-indexar.json"><code>{
+</code></pre></details><div class="nota">🔁 ¿Hiciste el proyecto 4? Las tablas ya existen: <b>no cargues el archivo</b>. Solo marca los artículos como pendientes:</div><pre data-lang="bash"><code>docker exec lab-ia-postgres psql -U incidents -d incidents -c "UPDATE articulos SET indexado_en = NULL;"</code></pre><p>Si no lo hiciste, sigue estos pasos.</p><p class="accion">Ubícate y comprueba que el archivo está:</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia
+ls basedatos/conocimiento.sql</code></pre><p>Debe responder <code>basedatos/conocimiento.sql</code>. Si dice <i>No such file or directory</i>, revisa dónde lo guardaste.</p><p class="accion">Carga el archivo:</p><pre data-lang="bash"><code>docker exec <span class="t-attr">-i</span> lab-ia-postgres psql <span class="t-attr">-U</span> incidents <span class="t-attr">-d</span> incidents &lt; basedatos/conocimiento.sql</code></pre><div class="ver">✅ <b>Debes ver:</b> <code>CREATE TABLE</code> e <code>INSERT</code> sin errores.</div><label class="hecho"><input type="checkbox" data-paso="4"> Paso 4 hecho</label></div></section>
+<section class="paso" id="p5"><h2><span class="num">5</span> n8n: los dos flujos<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Uno aprende de la base de datos y el otro responde.</p><div class="cuerpo" hidden><p>Abre <a href="http://localhost:5688">http://localhost:5688</a>, crea el usuario (tu correo y la contraseña <code>Admin123</code>) y dos credenciales:</p><div class="tabla"><table class="columnas"><colgroup><col style="width:18%"><col style="width:22%"><col style="width:60%"></colgroup><tr><th>Tipo</th><th>Nombre</th><th>Valores</th></tr><tr><td>Postgres</td><td><code>Postgres local</code></td><td>Host <code>lab-ia-postgres</code>, Database <code>incidents</code>, User <code>incidents</code>, Password <code>123456</code>, Port <code>5432</code>, SSL Disable</td></tr><tr><td>Header Auth</td><td><code>API RAG key</code></td><td>Name <code>api-key</code>, Value <code>123456</code></td></tr></table></div><p>Para cada flujo: <b>Create workflow → ⋯ → Import from file</b>.</p><h3>Flujo 1: aprender</h3><div class="flujo"><span>PostgreSQL: artículos pendientes</span><b>→</b><span>¿Activo y verificado?</span><b>→</b><span>Ollama: embedding</span><b>→</b><span>Qdrant: guardar</span><b>→</b><span>marcar indexado</span></div><p><button type="button" class="principal" data-descargar="05-proyecto-final/workflows/workflow-indexar.json">⬇️ Descargar workflow-indexar.json</button></p><details class="nodo"><summary><code>workflow-indexar.json</code> <small>flujo 1</small></summary><p class="ruta">📄 <code>05-proyecto-final/workflows/workflow-indexar.json</code></p><pre data-lang="json" data-file="05-proyecto-final/workflows/workflow-indexar.json"><code>{
   <span class="t-str">"id"</span>: <span class="t-str">"soporteIndexar01"</span>,
   <span class="t-str">"name"</span>: <span class="t-str">"Indexar base de datos"</span>,
   <span class="t-str">"nodes"</span>: [
@@ -471,7 +475,7 @@ FOR EACH ROW EXECUTE <span class="t-kw">FUNCTION</span> marcar_por_paso();
     <span class="t-str">"executionOrder"</span>: <span class="t-str">"v1"</span>
   }
 }
-</code></pre></details><p>Impórtalo, elige <code>Postgres local</code> en sus dos nodos de Postgres y pulsa <b>Execute workflow</b>.</p><h3>Flujo 2: responder</h3><div class="flujo"><span>📨 Webhook <code>rag</code></span><b>→</b><span>Ollama: embedding</span><b>→</b><span>🎯 Qdrant: 3 parecidos</span><b>→</b><span>PostgreSQL: leer</span><b>→</b><span>💬 Ollama: redactar</span></div><p><button type="button" class="principal" data-descargar="n8n/workflow-api-rag.json">⬇️ Descargar workflow-api-rag.json</button></p><details class="nodo"><summary><code>workflow-api-rag.json</code> <small>flujo 2</small></summary><p class="ruta">📄 <code>n8n/workflow-api-rag.json</code></p><pre data-lang="json" data-file="n8n/workflow-api-rag.json"><code>{
+</code></pre></details><p>Impórtalo, elige <code>Postgres local</code> en sus dos nodos de Postgres y pulsa <b>Execute workflow</b>.</p><h3>Flujo 2: responder</h3><div class="flujo"><span>📨 Webhook <code>rag</code></span><b>→</b><span>Ollama: embedding</span><b>→</b><span>🎯 Qdrant: 3 parecidos</span><b>→</b><span>PostgreSQL: leer</span><b>→</b><span>💬 Ollama: redactar</span></div><p><button type="button" class="principal" data-descargar="05-proyecto-final/workflows/workflow-api-rag.json">⬇️ Descargar workflow-api-rag.json</button></p><details class="nodo"><summary><code>workflow-api-rag.json</code> <small>flujo 2</small></summary><p class="ruta">📄 <code>05-proyecto-final/workflows/workflow-api-rag.json</code></p><pre data-lang="json" data-file="05-proyecto-final/workflows/workflow-api-rag.json"><code>{
   <span class="t-str">"id"</span>: <span class="t-str">"soporteConsulta1"</span>,
   <span class="t-str">"name"</span>: <span class="t-str">"API RAG soporte"</span>,
   <span class="t-str">"nodes"</span>: [
@@ -746,33 +750,35 @@ FOR EACH ROW EXECUTE <span class="t-kw">FUNCTION</span> marcar_por_paso();
   <span class="t-attr">-H</span> <span class="t-str">'api-key: 123456'</span> \
   <span class="t-attr">-H</span> <span class="t-str">'Content-Type: application/json'</span> \
   <span class="t-attr">-d</span> <span class="t-str">'{"pregunta":"Mi impresora no imprime"}'</span></code></pre><div class="nota">🔑 <code>123456</code> es solo para practicar en tu PC.</div><div class="ver">✅ <b>Debes ver:</b> un JSON <code>{"response":"…"}</code>. No sigas al backend hasta que responda.</div><label class="hecho"><input type="checkbox" data-paso="5"> Paso 5 hecho</label></div></section>
-<section class="paso" id="p6"><h2><span class="num">6</span> Backend: base del proyecto<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Dependencias, arranque y configuración.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol completo de <code>backend</code> · 18 archivos; en este paso creas 3:</p><pre data-lang="texto"><code><span class="t-typ">backend/</span>
+<section class="paso" id="p6"><h2><span class="num">6</span> Backend: base del proyecto<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Dependencias, arranque y configuración.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol completo de <code>backend</code> · 18 archivos; en este paso creas 3:</p><details class="pv-ver" data-cerrado><summary>🌳 El árbol del backend</summary><pre data-lang="texto"><code><span class="t-typ">backend/</span>
 ├── <span class="t-new">pom.xml   ← nuevo</span>
 └── <span class="t-typ">src/</span>
     ├── <span class="t-typ">main/</span>
     │   ├── <span class="t-typ">java/com/soportesimple/</span>
     │   │   ├── <span class="t-new">SoporteSimpleApplication.java   ← nuevo</span>
+    │   │   ├── <span class="t-typ">integracion/</span>
+    │   │   │   └── ClienteRag.java   <span class="t-com">(paso 8)</span>
     │   │   ├── <span class="t-typ">negocio/</span>
-    │   │   │   ├── AsistenteException.java   <span class="t-com">(paso 8)</span>
-    │   │   │   ├── AsistenteService.java   <span class="t-com">(paso 8)</span>
-    │   │   │   ├── IncidenteService.java   <span class="t-com">(paso 8)</span>
-    │   │   │   ├── NoEncontradoException.java   <span class="t-com">(paso 8)</span>
-    │   │   │   └── ReglaException.java   <span class="t-com">(paso 8)</span>
+    │   │   │   ├── AsistenteException.java   <span class="t-com">(paso 9)</span>
+    │   │   │   ├── AsistenteService.java   <span class="t-com">(paso 9)</span>
+    │   │   │   ├── IncidenteService.java   <span class="t-com">(paso 9)</span>
+    │   │   │   ├── NoEncontradoException.java   <span class="t-com">(paso 9)</span>
+    │   │   │   └── ReglaException.java   <span class="t-com">(paso 9)</span>
     │   │   ├── <span class="t-typ">persistencia/</span>
-    │   │   │   ├── ClienteRag.java   <span class="t-com">(paso 7)</span>
     │   │   │   ├── Estado.java   <span class="t-com">(paso 7)</span>
     │   │   │   ├── Incidente.java   <span class="t-com">(paso 7)</span>
     │   │   │   ├── IncidenteRepository.java   <span class="t-com">(paso 7)</span>
     │   │   │   └── Origen.java   <span class="t-com">(paso 7)</span>
     │   │   └── <span class="t-typ">presentacion/</span>
-    │   │       ├── AsistenteController.java   <span class="t-com">(paso 9)</span>
-    │   │       ├── CorsConfig.java   <span class="t-com">(paso 9)</span>
-    │   │       ├── IncidenteController.java   <span class="t-com">(paso 9)</span>
-    │   │       └── ManejadorErrores.java   <span class="t-com">(paso 9)</span>
+    │   │       ├── AsistenteController.java   <span class="t-com">(paso 10)</span>
+    │   │       ├── CorsConfig.java   <span class="t-com">(paso 10)</span>
+    │   │       ├── IncidenteController.java   <span class="t-com">(paso 10)</span>
+    │   │       └── ManejadorErrores.java   <span class="t-com">(paso 10)</span>
     │   └── <span class="t-typ">resources/</span>
     │       └── <span class="t-new">application.yml   ← nuevo</span>
     └── <span class="t-typ">test/java/com/soportesimple/</span>
-        └── SoporteSimpleTest.java   <span class="t-com">(paso 9)</span></code></pre><div class="flujo"><span>🚪 Presentación</span><b>→</b><span>🧠 Negocio</span><b>→</b><span>🗄️ Persistencia</span><b>→</b><span>🐘 PostgreSQL · 🤖 n8n</span></div><div class="nota">✍️ Abre cada archivo de abajo, crea el archivo en la ruta que indica, pulsa <b>Copiar</b> y pégalo.</div><details class="nodo"><summary><code>pom.xml</code> <small>dependencias</small></summary><p class="ruta">📄 <code>backend/pom.xml</code></p><pre data-lang="xml" data-file="backend/pom.xml"><code><span class="t-tag">&lt;?xml</span> version=<span class="t-str">"1.0"</span> encoding=<span class="t-str">"UTF-8"</span>?<span class="t-tag">&gt;</span>
+        └── SoporteSimpleTest.java   <span class="t-com">(paso 10)</span></code></pre></details>
+<div class="flujo"><span>🚪 Presentación</span><b>→</b><span>🧠 Negocio</span><b>→</b><span>🗄️ Persistencia → 🐘 PostgreSQL<br>🔌 Integración → 🤖 n8n</span></div><div class="nota">✍️ Abre cada archivo de abajo, crea el archivo en la ruta que indica, pulsa <b>Copiar</b> y pégalo.</div><details class="nodo"><summary><code>pom.xml</code> <small>dependencias</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/pom.xml</code></p><pre data-lang="xml" data-file="05-proyecto-final/backend/pom.xml"><code><span class="t-tag">&lt;?xml</span> version=<span class="t-str">"1.0"</span> encoding=<span class="t-str">"UTF-8"</span>?<span class="t-tag">&gt;</span>
 <span class="t-tag">&lt;project</span> xmlns=<span class="t-str">"http://maven.apache.org/POM/4.0.0"</span><span class="t-tag">&gt;</span>
   <span class="t-tag">&lt;modelVersion</span><span class="t-tag">&gt;</span>4.0.0<span class="t-tag">&lt;/modelVersion</span><span class="t-tag">&gt;</span>
   <span class="t-tag">&lt;parent</span><span class="t-tag">&gt;</span>
@@ -828,7 +834,7 @@ FOR EACH ROW EXECUTE <span class="t-kw">FUNCTION</span> marcar_por_paso();
     <span class="t-tag">&lt;/plugins</span><span class="t-tag">&gt;</span>
   <span class="t-tag">&lt;/build</span><span class="t-tag">&gt;</span>
 <span class="t-tag">&lt;/project</span><span class="t-tag">&gt;</span>
-</code></pre></details><details class="nodo"><summary><code>SoporteSimpleApplication.java</code> <small>arranque</small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/SoporteSimpleApplication.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/SoporteSimpleApplication.java"><code><span class="t-kw">package</span> com.soportesimple;
+</code></pre></details><details class="nodo"><summary><code>SoporteSimpleApplication.java</code> <small>arranque</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/SoporteSimpleApplication.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/SoporteSimpleApplication.java"><code><span class="t-kw">package</span> com.soportesimple;
 
 <span class="t-kw">import</span> org.springframework.boot.<span class="t-typ">SpringApplication</span>;
 <span class="t-kw">import</span> org.springframework.boot.autoconfigure.<span class="t-typ">SpringBootApplication</span>;
@@ -839,7 +845,7 @@ FOR EACH ROW EXECUTE <span class="t-kw">FUNCTION</span> marcar_por_paso();
         <span class="t-typ">SpringApplication</span>.run(<span class="t-typ">SoporteSimpleApplication</span>.<span class="t-kw">class</span>, args);
     }
 }
-</code></pre></details><details class="nodo"><summary><code>application.yml</code> <small>puerto, base de datos, n8n y CORS</small></summary><p class="ruta">📄 <code>backend/src/main/resources/application.yml</code></p><pre data-lang="yaml" data-file="backend/src/main/resources/application.yml"><code><span class="t-attr">server</span>:
+</code></pre></details><details class="nodo"><summary><code>application.yml</code> <small>puerto, base de datos, n8n y CORS</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/resources/application.yml</code></p><pre data-lang="yaml" data-file="05-proyecto-final/backend/src/main/resources/application.yml"><code><span class="t-attr">server</span>:
 <span class="t-attr">  port</span>: ${PUERTO:9191}
 
 <span class="t-attr">spring</span>:
@@ -859,29 +865,29 @@ FOR EACH ROW EXECUTE <span class="t-kw">FUNCTION</span> marcar_por_paso();
 <span class="t-attr">app</span>:
 <span class="t-attr">  cors</span>:
 <span class="t-attr">    origenes</span>: ${CORS_ORIGENES:http://localhost:9192,http://127.0.0.1:9192}   <span class="t-com"># dónde corre el frontend</span>
-</code></pre></details><pre data-lang="bash"><code>cd backend
+</code></pre></details><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/05-proyecto-final/backend
 mvn <span class="t-attr">-q</span> compile
-cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="6"> Paso 6 hecho</label></div></section>
-<section class="paso" id="p7"><h2><span class="num">7</span> Backend: capa de persistencia<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Guarda datos y los pide fuera. Se escribe primero porque no depende de las otras capas.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol de <code>backend</code> · en este paso creas 5 archivos:</p><pre data-lang="texto"><code><span class="t-typ">backend/</span>
+cd ~/lab-conversacional-ia</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="6"> Paso 6 hecho</label></div></section>
+<section class="paso" id="p7"><h2><span class="num">7</span> Backend: capa de persistencia<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Guarda y lee en PostgreSQL. Se escribe primero porque no depende de las otras capas.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol de <code>backend</code> · en este paso creas 4 archivos:</p><details class="pv-ver" data-cerrado><summary>🌳 El árbol del backend</summary><pre data-lang="texto"><code><span class="t-typ">backend/</span>
 ├── pom.xml
 └── <span class="t-typ">src/main/</span>
     ├── <span class="t-typ">java/com/soportesimple/</span>
     │   ├── SoporteSimpleApplication.java
     │   └── <span class="t-typ">persistencia/</span>
-    │       ├── <span class="t-new">ClienteRag.java   ← nuevo</span>
     │       ├── <span class="t-new">Estado.java   ← nuevo</span>
     │       ├── <span class="t-new">Incidente.java   ← nuevo</span>
     │       ├── <span class="t-new">IncidenteRepository.java   ← nuevo</span>
     │       └── <span class="t-new">Origen.java   ← nuevo</span>
     └── <span class="t-typ">resources/</span>
-        └── application.yml</code></pre><details class="nodo"><summary><code>Estado.java</code> <small></small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/persistencia/Estado.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/persistencia/Estado.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
+        └── application.yml</code></pre></details>
+<details class="nodo"><summary><code>Estado.java</code> <small></small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/persistencia/Estado.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/persistencia/Estado.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
 
 <span class="t-kw">public</span> <span class="t-kw">enum</span> <span class="t-typ">Estado</span> { <span class="t-typ">ABIERTO</span>, <span class="t-typ">RESUELTO</span> }
-</code></pre></details><details class="nodo"><summary><code>Origen.java</code> <small></small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/persistencia/Origen.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/persistencia/Origen.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
+</code></pre></details><details class="nodo"><summary><code>Origen.java</code> <small></small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/persistencia/Origen.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/persistencia/Origen.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
 
 <span class="t-com">/** Quién dio la solución. */</span>
 <span class="t-kw">public</span> <span class="t-kw">enum</span> <span class="t-typ">Origen</span> { <span class="t-typ">MANUAL</span>, <span class="t-typ">IA</span> }
-</code></pre></details><details class="nodo"><summary><code>Incidente.java</code> <small>la tabla</small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/persistencia/Incidente.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/persistencia/Incidente.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
+</code></pre></details><details class="nodo"><summary><code>Incidente.java</code> <small>la tabla</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/persistencia/Incidente.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/persistencia/Incidente.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
 
 <span class="t-kw">import</span> jakarta.persistence.<span class="t-typ">Column</span>;
 <span class="t-kw">import</span> jakarta.persistence.<span class="t-typ">Entity</span>;
@@ -941,7 +947,7 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
     <span class="t-kw">public</span> <span class="t-typ">Origen</span> getOrigen() { <span class="t-kw">return</span> origen; }
     <span class="t-kw">public</span> <span class="t-typ">Instant</span> getCreado() { <span class="t-kw">return</span> creado; }
 }
-</code></pre></details><details class="nodo"><summary><code>IncidenteRepository.java</code> <small>guardar y listar</small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/persistencia/IncidenteRepository.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/persistencia/IncidenteRepository.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
+</code></pre></details><details class="nodo"><summary><code>IncidenteRepository.java</code> <small>guardar y listar</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/persistencia/IncidenteRepository.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/persistencia/IncidenteRepository.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
 
 <span class="t-kw">import</span> java.util.<span class="t-typ">List</span>;
 <span class="t-kw">import</span> org.springframework.data.jpa.repository.<span class="t-typ">JpaRepository</span>;
@@ -950,7 +956,24 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
 <span class="t-kw">public</span> <span class="t-kw">interface</span> <span class="t-typ">IncidenteRepository</span> <span class="t-kw">extends</span> <span class="t-typ">JpaRepository</span>&lt;<span class="t-typ">Incidente</span>, <span class="t-typ">Long</span>&gt; {
     <span class="t-typ">List</span>&lt;<span class="t-typ">Incidente</span>&gt; findAllByOrderByIdDesc();
 }
-</code></pre></details><details class="nodo"><summary><code>ClienteRag.java</code> <small>llama al webhook</small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/persistencia/ClienteRag.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/persistencia/ClienteRag.java"><code><span class="t-kw">package</span> com.soportesimple.persistencia;
+</code></pre></details><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/05-proyecto-final/backend
+mvn <span class="t-attr">-q</span> compile
+cd ~/lab-conversacional-ia</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="7"> Paso 7 hecho</label></div></section>
+<section class="paso" id="p8"><h2><span class="num">8</span> Backend: capa de integración<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Habla con sistemas externos: aquí, el flujo RAG de n8n. No toca la base de datos.</p><div class="cuerpo" hidden><div class="flujo"><span>🧠 Negocio</span><b>→</b><span>🔌 Integración</span><b>→</b><span>🤖 n8n</span></div><p class="accion">🌳 Árbol de <code>backend</code> · en este paso creas 1 archivo:</p><details class="pv-ver" data-cerrado><summary>🌳 El árbol del backend</summary><pre data-lang="texto"><code><span class="t-typ">backend/</span>
+├── pom.xml
+└── <span class="t-typ">src/main/</span>
+    ├── <span class="t-typ">java/com/soportesimple/</span>
+    │   ├── SoporteSimpleApplication.java
+    │   ├── <span class="t-typ">integracion/</span>
+    │   │   └── <span class="t-new">ClienteRag.java   ← nuevo</span>
+    │   └── <span class="t-typ">persistencia/</span>
+    │       ├── Estado.java
+    │       ├── Incidente.java
+    │       ├── IncidenteRepository.java
+    │       └── Origen.java
+    └── <span class="t-typ">resources/</span>
+        └── application.yml</code></pre></details>
+<details class="nodo"><summary><code>ClienteRag.java</code> <small>llama al webhook</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/integracion/ClienteRag.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/integracion/ClienteRag.java"><code><span class="t-kw">package</span> com.soportesimple.integracion;
 
 <span class="t-kw">import</span> java.net.http.<span class="t-typ">HttpClient</span>;
 <span class="t-kw">import</span> java.time.<span class="t-typ">Duration</span>;
@@ -960,7 +983,7 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
 <span class="t-kw">import</span> org.springframework.stereotype.<span class="t-typ">Component</span>;
 <span class="t-kw">import</span> org.springframework.web.client.<span class="t-typ">RestClient</span>;
 
-<span class="t-com">/** Acceso al conocimiento externo: el flujo RAG publicado en n8n. */</span>
+<span class="t-com">/** Integración con un servicio externo: el flujo RAG publicado en n8n. */</span>
 <span class="t-ann">@Component</span>
 <span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-typ">ClienteRag</span> {
 
@@ -993,14 +1016,16 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
         <span class="t-kw">return</span> respuesta == <span class="t-kw">null</span> ? <span class="t-kw">null</span> : respuesta.response();
     }
 }
-</code></pre></details><pre data-lang="bash"><code>cd backend
+</code></pre></details><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/05-proyecto-final/backend
 mvn <span class="t-attr">-q</span> compile
-cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="7"> Paso 7 hecho</label></div></section>
-<section class="paso" id="p8"><h2><span class="num">8</span> Backend: capa de negocio<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Las reglas: la IA propone y la persona decide.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol de <code>backend</code> · en este paso creas 5 archivos:</p><pre data-lang="texto"><code><span class="t-typ">backend/</span>
+cd ~/lab-conversacional-ia</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="8"> Paso 8 hecho</label></div></section>
+<section class="paso" id="p9"><h2><span class="num">9</span> Backend: capa de negocio<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Las reglas: la IA propone y la persona decide.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol de <code>backend</code> · en este paso creas 5 archivos:</p><details class="pv-ver" data-cerrado><summary>🌳 El árbol del backend</summary><pre data-lang="texto"><code><span class="t-typ">backend/</span>
 ├── pom.xml
 └── <span class="t-typ">src/main/</span>
     ├── <span class="t-typ">java/com/soportesimple/</span>
     │   ├── SoporteSimpleApplication.java
+    │   ├── <span class="t-typ">integracion/</span>
+    │   │   └── ClienteRag.java
     │   ├── <span class="t-typ">negocio/</span>
     │   │   ├── <span class="t-new">AsistenteException.java   ← nuevo</span>
     │   │   ├── <span class="t-new">AsistenteService.java   ← nuevo</span>
@@ -1008,20 +1033,20 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
     │   │   ├── <span class="t-new">NoEncontradoException.java   ← nuevo</span>
     │   │   └── <span class="t-new">ReglaException.java   ← nuevo</span>
     │   └── <span class="t-typ">persistencia/</span>
-    │       ├── ClienteRag.java
     │       ├── Estado.java
     │       ├── Incidente.java
     │       ├── IncidenteRepository.java
     │       └── Origen.java
     └── <span class="t-typ">resources/</span>
-        └── application.yml</code></pre><details class="nodo"><summary><code>NoEncontradoException.java</code> <small></small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/negocio/NoEncontradoException.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/negocio/NoEncontradoException.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
+        └── application.yml</code></pre></details>
+<details class="nodo"><summary><code>NoEncontradoException.java</code> <small></small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/NoEncontradoException.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/NoEncontradoException.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
 
 <span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-typ">NoEncontradoException</span> <span class="t-kw">extends</span> <span class="t-typ">RuntimeException</span> {
     <span class="t-kw">public</span> <span class="t-typ">NoEncontradoException</span>(<span class="t-typ">Long</span> id) {
         super(<span class="t-str">"No existe el incidente "</span> + id);
     }
 }
-</code></pre></details><details class="nodo"><summary><code>ReglaException.java</code> <small></small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/negocio/ReglaException.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/negocio/ReglaException.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
+</code></pre></details><details class="nodo"><summary><code>ReglaException.java</code> <small></small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/ReglaException.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/ReglaException.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
 
 <span class="t-com">/** Se intentó algo que las reglas no permiten. */</span>
 <span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-typ">ReglaException</span> <span class="t-kw">extends</span> <span class="t-typ">RuntimeException</span> {
@@ -1029,16 +1054,16 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
         super(mensaje);
     }
 }
-</code></pre></details><details class="nodo"><summary><code>AsistenteException.java</code> <small></small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/negocio/AsistenteException.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/negocio/AsistenteException.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
+</code></pre></details><details class="nodo"><summary><code>AsistenteException.java</code> <small></small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/AsistenteException.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/AsistenteException.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
 
 <span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-typ">AsistenteException</span> <span class="t-kw">extends</span> <span class="t-typ">RuntimeException</span> {
     <span class="t-kw">public</span> <span class="t-typ">AsistenteException</span>(<span class="t-typ">String</span> mensaje, <span class="t-typ">Throwable</span> causa) {
         super(mensaje, causa);
     }
 }
-</code></pre></details><details class="nodo"><summary><code>AsistenteService.java</code> <small>consulta a la IA</small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/negocio/AsistenteService.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/negocio/AsistenteService.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
+</code></pre></details><details class="nodo"><summary><code>AsistenteService.java</code> <small>consulta a la IA</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/AsistenteService.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/AsistenteService.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
 
-<span class="t-kw">import</span> com.soportesimple.persistencia.<span class="t-typ">ClienteRag</span>;
+<span class="t-kw">import</span> com.soportesimple.integracion.<span class="t-typ">ClienteRag</span>;
 <span class="t-kw">import</span> org.springframework.stereotype.<span class="t-typ">Service</span>;
 <span class="t-kw">import</span> org.springframework.web.client.<span class="t-typ">RestClientException</span>;
 
@@ -1065,7 +1090,7 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
         <span class="t-kw">return</span> respuesta;
     }
 }
-</code></pre></details><details class="nodo"><summary><code>IncidenteService.java</code> <small>reglas de incidentes</small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/negocio/IncidenteService.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/negocio/IncidenteService.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
+</code></pre></details><details class="nodo"><summary><code>IncidenteService.java</code> <small>reglas de incidentes</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/IncidenteService.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/negocio/IncidenteService.java"><code><span class="t-kw">package</span> com.soportesimple.negocio;
 
 <span class="t-kw">import</span> com.soportesimple.persistencia.<span class="t-typ">Estado</span>;
 <span class="t-kw">import</span> com.soportesimple.persistencia.<span class="t-typ">Incidente</span>;
@@ -1114,15 +1139,17 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
         <span class="t-kw">return</span> incidente;
     }
 }
-</code></pre></details><pre data-lang="bash"><code>cd backend
+</code></pre></details><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/05-proyecto-final/backend
 mvn <span class="t-attr">-q</span> compile
-cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="8"> Paso 8 hecho</label></div></section>
-<section class="paso" id="p9"><h2><span class="num">9</span> Backend: capa de presentación<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Traduce HTTP a llamadas del negocio.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol de <code>backend</code> · en este paso creas 5 archivos:</p><pre data-lang="texto"><code><span class="t-typ">backend/</span>
+cd ~/lab-conversacional-ia</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="9"> Paso 9 hecho</label></div></section>
+<section class="paso" id="p10"><h2><span class="num">10</span> Backend: capa de presentación<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Traduce HTTP a llamadas del negocio.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol de <code>backend</code> · en este paso creas 5 archivos:</p><details class="pv-ver" data-cerrado><summary>🌳 El árbol del backend</summary><pre data-lang="texto"><code><span class="t-typ">backend/</span>
 ├── pom.xml
 └── <span class="t-typ">src/</span>
     ├── <span class="t-typ">main/</span>
     │   ├── <span class="t-typ">java/com/soportesimple/</span>
     │   │   ├── SoporteSimpleApplication.java
+    │   │   ├── <span class="t-typ">integracion/</span>
+    │   │   │   └── ClienteRag.java
     │   │   ├── <span class="t-typ">negocio/</span>
     │   │   │   ├── AsistenteException.java
     │   │   │   ├── AsistenteService.java
@@ -1130,7 +1157,6 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
     │   │   │   ├── NoEncontradoException.java
     │   │   │   └── ReglaException.java
     │   │   ├── <span class="t-typ">persistencia/</span>
-    │   │   │   ├── ClienteRag.java
     │   │   │   ├── Estado.java
     │   │   │   ├── Incidente.java
     │   │   │   ├── IncidenteRepository.java
@@ -1143,7 +1169,8 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
     │   └── <span class="t-typ">resources/</span>
     │       └── application.yml
     └── <span class="t-typ">test/java/com/soportesimple/</span>
-        └── <span class="t-new">SoporteSimpleTest.java   ← nuevo</span></code></pre><details class="nodo"><summary><code>IncidenteController.java</code> <small></small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/presentacion/IncidenteController.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/presentacion/IncidenteController.java"><code><span class="t-kw">package</span> com.soportesimple.presentacion;
+        └── <span class="t-new">SoporteSimpleTest.java   ← nuevo</span></code></pre></details>
+<details class="nodo"><summary><code>IncidenteController.java</code> <small></small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/presentacion/IncidenteController.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/presentacion/IncidenteController.java"><code><span class="t-kw">package</span> com.soportesimple.presentacion;
 
 <span class="t-kw">import</span> com.soportesimple.negocio.<span class="t-typ">IncidenteService</span>;
 <span class="t-kw">import</span> com.soportesimple.persistencia.<span class="t-typ">Incidente</span>;
@@ -1200,7 +1227,7 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
         <span class="t-kw">return</span> servicio.resolver(id, datos.solucion(), datos.origen());
     }
 }
-</code></pre></details><details class="nodo"><summary><code>AsistenteController.java</code> <small></small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/presentacion/AsistenteController.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/presentacion/AsistenteController.java"><code><span class="t-kw">package</span> com.soportesimple.presentacion;
+</code></pre></details><details class="nodo"><summary><code>AsistenteController.java</code> <small></small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/presentacion/AsistenteController.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/presentacion/AsistenteController.java"><code><span class="t-kw">package</span> com.soportesimple.presentacion;
 
 <span class="t-kw">import</span> com.soportesimple.negocio.<span class="t-typ">AsistenteService</span>;
 <span class="t-kw">import</span> jakarta.validation.<span class="t-typ">Valid</span>;
@@ -1228,7 +1255,7 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
         <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-typ">Respuesta</span>(asistente.preguntar(consulta.pregunta()));
     }
 }
-</code></pre></details><details class="nodo"><summary><code>ManejadorErrores.java</code> <small>errores → códigos HTTP</small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/presentacion/ManejadorErrores.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/presentacion/ManejadorErrores.java"><code><span class="t-kw">package</span> com.soportesimple.presentacion;
+</code></pre></details><details class="nodo"><summary><code>ManejadorErrores.java</code> <small>errores → códigos HTTP</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/presentacion/ManejadorErrores.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/presentacion/ManejadorErrores.java"><code><span class="t-kw">package</span> com.soportesimple.presentacion;
 
 <span class="t-kw">import</span> com.soportesimple.negocio.<span class="t-typ">AsistenteException</span>;
 <span class="t-kw">import</span> com.soportesimple.negocio.<span class="t-typ">NoEncontradoException</span>;
@@ -1271,7 +1298,7 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
         <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-typ">Error</span>(e.getMessage());
     }
 }
-</code></pre></details><details class="nodo"><summary><code>CorsConfig.java</code> <small>deja llamar al frontend</small></summary><p class="ruta">📄 <code>backend/src/main/java/com/soportesimple/presentacion/CorsConfig.java</code></p><pre data-lang="java" data-file="backend/src/main/java/com/soportesimple/presentacion/CorsConfig.java"><code><span class="t-kw">package</span> com.soportesimple.presentacion;
+</code></pre></details><details class="nodo"><summary><code>CorsConfig.java</code> <small>deja llamar al frontend</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/main/java/com/soportesimple/presentacion/CorsConfig.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/main/java/com/soportesimple/presentacion/CorsConfig.java"><code><span class="t-kw">package</span> com.soportesimple.presentacion;
 
 <span class="t-kw">import</span> org.springframework.beans.factory.annotation.<span class="t-typ">Value</span>;
 <span class="t-kw">import</span> org.springframework.context.annotation.<span class="t-typ">Configuration</span>;
@@ -1295,7 +1322,7 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
                 .allowedMethods(<span class="t-str">"GET"</span>, <span class="t-str">"POST"</span>);
     }
 }
-</code></pre></details><details class="nodo"><summary><code>SoporteSimpleTest.java</code> <small>prueba de las tres capas</small></summary><p class="ruta">📄 <code>backend/src/test/java/com/soportesimple/SoporteSimpleTest.java</code></p><pre data-lang="java" data-file="backend/src/test/java/com/soportesimple/SoporteSimpleTest.java"><code><span class="t-kw">package</span> com.soportesimple;
+</code></pre></details><details class="nodo"><summary><code>SoporteSimpleTest.java</code> <small>prueba de las tres capas</small></summary><p class="ruta">📄 <code>05-proyecto-final/backend/src/test/java/com/soportesimple/SoporteSimpleTest.java</code></p><pre data-lang="java" data-file="05-proyecto-final/backend/src/test/java/com/soportesimple/SoporteSimpleTest.java"><code><span class="t-kw">package</span> com.soportesimple;
 
 <span class="t-kw">import</span> <span class="t-kw">static</span> org.assertj.core.api.<span class="t-typ">Assertions</span>.assertThat;
 
@@ -1391,17 +1418,17 @@ cd ..</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</d
         <span class="t-kw">return</span> <span class="t-typ">HttpClient</span>.newHttpClient().send(peticion, <span class="t-typ">HttpResponse</span>.<span class="t-typ">BodyHandlers</span>.ofString());
     }
 }
-</code></pre></details><p class="accion">Probar y arrancar:</p><pre data-lang="bash"><code>cd backend
+</code></pre></details><p class="accion">Probar y arrancar:</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/05-proyecto-final/backend
 mvn test
-mvn spring-boot:run</code></pre><div class="ver">✅ <b>Debes ver:</b> <code>BUILD SUCCESS</code> en las pruebas y la API en el puerto 9191.</div><label class="hecho"><input type="checkbox" data-paso="9"> Paso 9 hecho</label></div></section>
-<section class="paso" id="p10"><h2><span class="num">10</span> Frontend<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">HTML, CSS y JavaScript sin frameworks.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol de <code>frontend</code> · en este paso creas 5 archivos:</p><pre data-lang="texto"><code><span class="t-typ">frontend/</span>
+mvn spring-boot:run</code></pre><div class="ver">✅ <b>Debes ver:</b> <code>BUILD SUCCESS</code> en las pruebas y la API en el puerto 9191.</div><label class="hecho"><input type="checkbox" data-paso="10"> Paso 10 hecho</label></div></section>
+<section class="paso" id="p11"><h2><span class="num">11</span> Frontend<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">HTML, CSS y JavaScript sin frameworks.</p><div class="cuerpo" hidden><p class="accion">🌳 Árbol de <code>frontend</code> · en este paso creas 5 archivos:</p><pre data-lang="texto"><code><span class="t-typ">frontend/</span>
 ├── <span class="t-new">index.html   ← nuevo</span>
 ├── <span class="t-typ">css/</span>
 │   └── <span class="t-new">estilos.css   ← nuevo</span>
 └── <span class="t-typ">js/</span>
     ├── <span class="t-new">api.js   ← nuevo</span>
     ├── <span class="t-new">app.js   ← nuevo</span>
-    └── <span class="t-new">config.js   ← nuevo</span></code></pre><details class="nodo"><summary><code>index.html</code> <small>estructura</small></summary><p class="ruta">📄 <code>frontend/index.html</code></p><pre data-lang="html" data-file="frontend/index.html"><code><span class="t-tag">&lt;!doctype</span> html<span class="t-tag">&gt;</span>
+    └── <span class="t-new">config.js   ← nuevo</span></code></pre><details class="nodo"><summary><code>index.html</code> <small>estructura</small></summary><p class="ruta">📄 <code>05-proyecto-final/frontend/index.html</code></p><pre data-lang="html" data-file="05-proyecto-final/frontend/index.html"><code><span class="t-tag">&lt;!doctype</span> html<span class="t-tag">&gt;</span>
 <span class="t-tag">&lt;html</span> lang=<span class="t-str">"es"</span><span class="t-tag">&gt;</span>
 <span class="t-tag">&lt;head</span><span class="t-tag">&gt;</span>
 <span class="t-tag">&lt;meta</span> charset=<span class="t-str">"utf-8"</span><span class="t-tag">&gt;</span>
@@ -1437,7 +1464,7 @@ mvn spring-boot:run</code></pre><div class="ver">✅ <b>Debes ver:</b> <code>BUI
 <span class="t-tag">&lt;script</span> type=<span class="t-str">"module"</span> src=<span class="t-str">"js/app.js"</span><span class="t-tag">&gt;</span><span class="t-tag">&lt;/script</span><span class="t-tag">&gt;</span>
 <span class="t-tag">&lt;/body</span><span class="t-tag">&gt;</span>
 <span class="t-tag">&lt;/html</span><span class="t-tag">&gt;</span>
-</code></pre></details><details class="nodo"><summary><code>estilos.css</code> <small>apariencia</small></summary><p class="ruta">📄 <code>frontend/css/estilos.css</code></p><pre data-lang="css" data-file="frontend/css/estilos.css"><code>body {
+</code></pre></details><details class="nodo"><summary><code>estilos.css</code> <small>apariencia</small></summary><p class="ruta">📄 <code>05-proyecto-final/frontend/css/estilos.css</code></p><pre data-lang="css" data-file="05-proyecto-final/frontend/css/estilos.css"><code>body {
   font: 16px/1.5 system-ui, sans-serif;
   max-width: 760px;
   margin: 0 auto;
@@ -1485,9 +1512,9 @@ button {
   color: #991b1b;
   min-height: 1.5rem;
 }
-</code></pre></details><details class="nodo"><summary><code>config.js</code> <small>dónde está el backend</small></summary><p class="ruta">📄 <code>frontend/js/config.js</code></p><pre data-lang="js" data-file="frontend/js/config.js"><code><span class="t-com">/** Dirección del backend. */</span>
+</code></pre></details><details class="nodo"><summary><code>config.js</code> <small>dónde está el backend</small></summary><p class="ruta">📄 <code>05-proyecto-final/frontend/js/config.js</code></p><pre data-lang="js" data-file="05-proyecto-final/frontend/js/config.js"><code><span class="t-com">/** Dirección del backend. */</span>
 <span class="t-kw">export</span> <span class="t-kw">const</span> <span class="t-typ">API_URL</span> = <span class="t-str">'http://localhost:9191/api'</span>;
-</code></pre></details><details class="nodo"><summary><code>api.js</code> <small>llamadas HTTP</small></summary><p class="ruta">📄 <code>frontend/js/api.js</code></p><pre data-lang="js" data-file="frontend/js/api.js"><code><span class="t-com">// Único archivo que habla con el backend</span>
+</code></pre></details><details class="nodo"><summary><code>api.js</code> <small>llamadas HTTP</small></summary><p class="ruta">📄 <code>05-proyecto-final/frontend/js/api.js</code></p><pre data-lang="js" data-file="05-proyecto-final/frontend/js/api.js"><code><span class="t-com">// Único archivo que habla con el backend</span>
 <span class="t-kw">import</span> {<span class="t-typ">API_URL</span>} <span class="t-kw">from</span> <span class="t-str">'./config.js'</span>;
 
 <span class="t-kw">async</span> <span class="t-kw">function</span> pedir(ruta, datos) {
@@ -1508,7 +1535,7 @@ button {
 <span class="t-kw">export</span> <span class="t-kw">const</span> pedirSolucion = id =&gt; pedir(<span class="t-str">`/incidentes/${id}/asistente`</span>, {});
 <span class="t-kw">export</span> <span class="t-kw">const</span> resolverIncidente = (id, solucion, origen) =&gt; pedir(<span class="t-str">`/incidentes/${id}/resolver`</span>, {solucion, origen});
 <span class="t-kw">export</span> <span class="t-kw">const</span> preguntar = pregunta =&gt; pedir(<span class="t-str">'/asistente'</span>, {pregunta});
-</code></pre></details><details class="nodo"><summary><code>app.js</code> <small>pantalla y botones</small></summary><p class="ruta">📄 <code>frontend/js/app.js</code></p><pre data-lang="js" data-file="frontend/js/app.js"><code><span class="t-com">// Pantalla: pinta los datos y atiende los botones</span>
+</code></pre></details><details class="nodo"><summary><code>app.js</code> <small>pantalla y botones</small></summary><p class="ruta">📄 <code>05-proyecto-final/frontend/js/app.js</code></p><pre data-lang="js" data-file="05-proyecto-final/frontend/js/app.js"><code><span class="t-com">// Pantalla: pinta los datos y atiende los botones</span>
 <span class="t-kw">import</span> {listarIncidentes, crearIncidente, pedirSolucion, resolverIncidente, preguntar} <span class="t-kw">from</span> <span class="t-str">'./api.js'</span>;
 
 <span class="t-kw">const</span> $ = s =&gt; document.querySelector(s);
@@ -1588,13 +1615,13 @@ $(<span class="t-str">'#nuevo'</span>).onsubmit = e =&gt; {
 };
 
 cargar().<span class="t-kw">catch</span>(e =&gt; $(<span class="t-str">'#aviso'</span>).textContent = e.message);
-</code></pre></details><p class="accion">En otra terminal, desde la raíz:</p><pre data-lang="bash"><code>cd frontend
-python3 <span class="t-attr">-m</span> http.server 9192</code></pre><p>Abre <code>http://localhost:9192</code>, registra <i>La impresora no imprime</i>, pulsa <b>Pedir solución a la IA</b> y <b>Sí, se solucionó</b>.</p><div class="ver">✅ <b>Debes ver:</b> el incidente en <b>RESUELTO</b> con origen IA.</div><label class="hecho"><input type="checkbox" data-paso="10"> Paso 10 hecho</label></div></section>
+</code></pre></details><p class="accion">En otra terminal:</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/05-proyecto-final/frontend
+python3 <span class="t-attr">-m</span> http.server 9192</code></pre><p>Abre <code>http://localhost:9192</code>, registra <i>La impresora no imprime</i>, pulsa <b>Pedir solución a la IA</b> y <b>Sí, se solucionó</b>.</p><div class="ver">✅ <b>Debes ver:</b> el incidente en <b>RESUELTO</b> con origen IA.</div><label class="hecho"><input type="checkbox" data-paso="11"> Paso 11 hecho</label></div></section>
 <h2 class="titulo">Extras</h2>
 <details class="extra"><summary>✅ Cuestionario</summary><div class="quiz"><p><b>1. ¿Qué capa decide que un incidente resuelto no se puede volver a resolver?</b></p><button type="button" data-ok="0">Presentación</button><button type="button" data-ok="1">Negocio</button><button type="button" data-ok="0">Persistencia</button><div class="resp" aria-live="polite"></div></div><div class="quiz"><p><b>2. ¿Quién llama a n8n?</b></p><button type="button" data-ok="0">El navegador</button><button type="button" data-ok="0">El controlador directamente</button><button type="button" data-ok="1">ClienteRag, a petición del negocio</button><div class="resp" aria-live="polite"></div></div><div class="quiz"><p><b>3. ¿Por qué el navegador no llama a n8n directamente?</b></p><button type="button" data-ok="1">La clave quedaría a la vista de cualquiera</button><button type="button" data-ok="0">JavaScript no puede hacer POST</button><button type="button" data-ok="0">n8n solo entiende Java</button><div class="resp" aria-live="polite"></div></div><div class="quiz"><p><b>4. ¿Qué artículos aprende el asistente?</b></p><button type="button" data-ok="0">Todos</button><button type="button" data-ok="1">Solo los activos y verificados</button><button type="button" data-ok="0">Solo los de la categoría Red</button><div class="resp" aria-live="polite"></div></div></details>
 </main>
 <script>
-const CLAVE = 'guia-soporte-simple-v4';
+const CLAVE = 'guia-soporte-simple-v5';
 const casillas = [...document.querySelectorAll('[data-paso]')];
 let hechos = [];
 try { hechos = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) {}
@@ -1646,5 +1673,263 @@ document.querySelectorAll('[data-descargar]').forEach(b => b.onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 </script>
+<style id="visor-css">
+#inicio>.pv-inicio{margin:0;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}
+body>nav{display:none}
+.pv-ver{margin-top:1rem}.pv-ver>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer;list-style:none;font-weight:700}
+.pv-ver>summary::-webkit-details-marker{display:none}
+.pv-ver>summary::after{content:"👁 Mostrar";font-weight:400;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937}
+.pv-ver[open]>summary::after{content:"🙈 Ocultar"}
+.pv .paso .ver-btn{display:none}.pv .paso h2{cursor:default}
+.pv-barra button,.pv-avance button{font:inherit;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937;cursor:pointer}
+.pv-barra{display:flex;flex-wrap:wrap;gap:.4rem}
+.pv-barra button[aria-pressed="true"]{background:#1f2937;border-color:#1f2937;color:#fff;font-weight:600}
+.pv-barra button.listo::after{content:" ✔";color:#16a34a}
+.pv-avance{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-top:1rem}
+.pv-avance button.sig{background:#ea580c;border-color:#ea580c;color:#fff;font-weight:600}
+.pv-arbol{background:#111827;color:#e5e7eb;border-radius:10px;padding:.8rem 1rem;overflow:auto;font:.85rem/1.4 ui-monospace,monospace;white-space:pre;margin:.3rem 0 .8rem}
+.pv-arbol .nuevo,.pv-arbol-fijo .nuevo{color:#9ece6a;font-weight:700}
+.pv-ayuda{color:#6b7280;font-size:.92rem;margin:.6rem 0 .2rem}
+.pv-archivo{margin-bottom:1rem}.pv-archivo p{margin:.6rem 0 .2rem}
+.pv-archivo pre{max-height:none}
+@media print{.paso[hidden]{display:block!important}.pv-barra,.pv-avance{display:none}}
+</style>
+<script id="visor">
+/* El proyecto paso a paso: se ve un paso a la vez y la carpeta va creciendo */
+(() => {
+  const pasos = [...document.querySelectorAll('section.paso')];
+  if (!pasos.length) return;
+  document.body.classList.add('pv');
+  const crear = (tag, clase, html = '') => Object.assign(document.createElement(tag), { className: clase, innerHTML: html });
+  const texto = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const CLAVE_VISOR = 'visor:' + location.pathname;
+
+  /* Árbol con los archivos creados hasta un paso; los nuevos van en verde */
+  const raiz = 'lab-conversacional-ia';
+  function arbol(rutas, nuevas) {
+    const base = {};
+    rutas.forEach(r => {
+      const partes = r.split('/'), nombre = partes.pop();
+      partes.reduce((n, c) => n[c + '/'] ??= {}, base)[nombre] = nuevas.has(r);
+    });
+    const lineas = [`📁 ${raiz}/`];
+    const bajar = (nodo, margen) => Object.entries(nodo).forEach(([nombre, hijo], i, todos) => {
+      while (typeof hijo === 'object') {
+        const dentro = Object.entries(hijo);
+        if (dentro.length !== 1 || typeof dentro[0][1] !== 'object') break;
+        nombre += dentro[0][0]; hijo = dentro[0][1];
+      }
+      const ultimo = i === todos.length - 1;
+      lineas.push(margen + (ultimo ? '└── ' : '├── ') + (hijo === true ? `<span class="nuevo">${texto(nombre)}  ← nuevo</span>` : texto(nombre)));
+      if (typeof hijo === 'object') bajar(hijo, margen + (ultimo ? '    ' : '│   '));
+    });
+    bajar(base, '');
+    return crear('div', 'pv-arbol', lineas.join('\n'));
+  }
+
+  const archivos = pasos.map(p => [...p.querySelectorAll('pre[data-file]')].map(pre => ({ ruta: pre.dataset.file, pre })));
+  const todos = archivos.flat();
+  const titulos = pasos.map((p, i) => document.querySelector(`nav a[data-n="${i + 1}"]`)?.textContent.trim() || `${i + 1}. Paso`);
+
+  pasos.forEach((p, i) => {
+    p.querySelector('h2').onclick = null;
+    const cuerpo = p.querySelector('.cuerpo') || p.lastElementChild;
+    cuerpo.hidden = false;
+    archivos[i].forEach(a => { const d = a.pre.closest('details'); if (d && !('cerrado' in d.dataset)) d.open = true; });
+    const hasta = archivos.slice(0, i + 1).flat().map(a => a.ruta);
+    if (hasta.length) {
+      const caja = crear('details', 'pv-ver', `<summary>🌳 Cómo va quedando la carpeta</summary><p class="pv-ayuda">${archivos[i].length ? 'En <b style="color:#2f9e44">verde</b>, lo nuevo de este paso.' : 'La carpeta no cambia en este paso.'}</p>`);
+      caja.append(arbol(hasta, new Set(archivos[i].map(a => a.ruta))));
+      cuerpo.before(caja);
+    }
+  });
+
+  /* Último paso: todos los archivos juntos */
+  const vistas = [...pasos];
+  if (todos.length) {
+    const fin = crear('section', 'pv-final', `<h2>✅ Código completo</h2><p>Los ${todos.length} archivos del proyecto, enteros y listos para copiar.</p>`);
+    fin.id = 'codigo-completo';
+    fin.append(arbol(todos.map(a => a.ruta), new Set()));
+    todos.forEach(({ ruta, pre }) => {
+      const copia = pre.cloneNode(true);
+      copia.removeAttribute('data-file');
+      const boton = crear('button', 'copiar', 'Copiar');
+      boton.type = 'button';
+      boton.onclick = () => navigator.clipboard.writeText(pre.textContent).then(
+        () => boton.textContent = '¡Copiado!', () => boton.textContent = 'Selecciona y copia');
+      const caja = crear('div', 'codigo');
+      caja.append(copia, boton);
+      const bloque = crear('details', 'pv-ver pv-archivo', `<summary>📄 <code>${texto(ruta)}</code></summary>`);
+      bloque.append(caja);
+      fin.append(bloque);
+    });
+    pasos.at(-1).after(fin);
+    vistas.push(fin);
+    titulos.push('✅ Código completo');
+  }
+
+  const barra = crear('section', 'pv-caja', '<h2>🪜 El proyecto paso a paso</h2><p class="pv-ayuda">Se ve un paso a la vez. Inténtalo antes de pasar al siguiente.</p>');
+  const botones = crear('div', 'pv-barra');
+  barra.append(botones);
+  pasos[0].before(barra);
+
+  let actual = 0;
+  function ver(k, subir) {
+    actual = k;
+    vistas.forEach((v, i) => v.hidden = i !== k);
+    [...botones.children].forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+    try { localStorage.setItem(CLAVE_VISOR, k); } catch (e) {}
+    if (subir) barra.scrollIntoView({ block: 'start' });
+  }
+  const marcar = () => pasos.forEach((p, i) => botones.children[i].classList.toggle('listo', !!p.querySelector('[data-paso]')?.checked));
+  titulos.forEach((t, i) => {
+    const b = crear('button', '');
+    b.type = 'button';
+    b.textContent = t;
+    b.onclick = () => ver(i);
+    botones.append(b);
+  });
+  vistas.forEach((v, i) => {
+    const nav = crear('div', 'pv-avance');
+    const ir = (k, etiqueta, clase) => {
+      const b = crear('button', clase);
+      b.type = 'button';
+      b.textContent = etiqueta;
+      b.onclick = () => ver(k, true);
+      return b;
+    };
+    nav.append(i ? ir(i - 1, '← Paso anterior', '') : crear('span', ''),
+               i < vistas.length - 1 ? ir(i + 1, `Siguiente: ${titulos[i + 1].replace(/^\d+\. /, '')} →`, 'sig') : crear('span', ''));
+    v.append(nav);
+  });
+  document.addEventListener('change', e => { if (e.target.matches('[data-paso]')) marcar(); });
+
+  /* Un enlace a un paso, o a algo que está dentro, lo pone a la vista */
+  function porEnlace() {
+    let destino = null;
+    try { destino = location.hash && document.querySelector(location.hash); } catch (e) {}
+    const k = destino ? vistas.findIndex(v => v === destino || v.contains(destino)) : -1;
+    if (k < 0) return false;
+    ver(k);
+    destino.scrollIntoView({ block: 'start' });
+    return true;
+  }
+  addEventListener('hashchange', porEnlace);
+  document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => setTimeout(porEnlace)));
+  marcar();
+  if (!porEnlace()) {
+    let guardado = 0;
+    try { guardado = Number(localStorage.getItem(CLAVE_VISOR)) || 0; } catch (e) {}
+    ver(Math.min(guardado, vistas.length - 1));
+  }
+})();
+</script>
+<script id="plegables">
+/* Todos los pasos como el primero: cada apartado queda plegado con su título */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const raiz = paso.querySelector(':scope > .cuerpo') || [...paso.children].find(c => c.matches('div:not([class])')) || paso;
+  const nodos = raiz.querySelectorAll(':scope > details.nodo');
+  if (nodos.length && /Indexa:|Consulta:|Pregunta:|los dos flujos/.test(paso.querySelector('h2').textContent)) {   // indexar y consultar: el workflow en un solo apartado
+    const hijos = [...raiz.children], fin = hijos.findIndex(e => e.matches('.ver, label'));
+    const caja = document.createElement('details'), titulo = document.createElement('summary');
+    caja.className = 'pv-ver';
+    caja.dataset.cerrado = '';
+    titulo.textContent = /flujos/.test(paso.querySelector('h2').textContent) ? '🧩 Los dos flujos' : `🧩 El workflow, nodo por nodo (${nodos.length} nodos)`;
+    hijos[0].before(caja);
+    caja.append(titulo, ...hijos.slice(0, fin < 0 ? hijos.length : fin));
+    return;
+  }
+  const CONTENIDO = '.codigo, pre, .tabla, table, ol, ul, .pv-arbol';
+  const corta = e => e.matches('h2, details, .ver, label, .hecho, .pv-nav, .pv-avance, .que, .flujo, script') || e.querySelector('[data-paso]');
+  const grupos = [];
+  let grupo = null;
+  const nuevo = titulo => grupos.push(grupo = { titulo, partes: [], util: false });
+  [...raiz.children].forEach(e => {
+    if (corta(e)) { grupo = null; return; }
+    if (e.matches('p.accion, h3, h4')) { nuevo(e.innerHTML.replace(/:\s*$/, '')); grupo.partes.push(e); e.hidden = true; return; }
+    const esBloque = e.matches(CONTENIDO);
+    if (e.matches('.nota')) return;              // los avisos quedan a la vista
+    if (!grupo) nuevo('');
+    grupo.partes.push(e);
+    if (esBloque) grupo.util = true;
+  });
+  grupos.filter(g => g.util).forEach(g => {
+    const caja = document.createElement('details'), titulo = document.createElement('summary');
+    caja.className = 'pv-ver';
+    caja.dataset.cerrado = '';
+    const codigo = g.partes.map(p => (p.matches('pre') ? p : p.querySelector('pre'))).find(Boolean);
+    const cabeceras = g.partes.map(p => [...p.querySelectorAll('tr:first-child th')].map(th => th.textContent)).find(c => c.length);
+    titulo.innerHTML = g.titulo ? `<span>${g.titulo}</span>`
+      : codigo ? (/^\s*(docker|cd )/.test(codigo.textContent) ? '🐳 Comandos de Docker' : /^\s*curl/.test(codigo.textContent) ? '⌨️ Probar desde la terminal' : '📄 Código')
+      : cabeceras ? `📋 ${cabeceras.join(' · ')}` : '🪜 Instrucciones';
+    g.partes[0].before(caja);
+    caja.append(titulo, ...g.partes);
+  });
+});
+</script>
+<style>
+.paso h2 .num{cursor:pointer}.paso h2 .num:hover,.paso h2 .num:focus-visible{box-shadow:0 0 0 4px #2563eb44}
+.paso.sin-cuerpo>*:not(h2):not(.pv-avance){display:none!important}
+.paso.sin-cuerpo h2::after{content:"clic en el número para mostrar";margin-left:auto;font-size:.8rem;font-weight:400;color:#6b7280}
+.nodo>summary .orden{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;margin-right:.4rem;border-radius:50%;background:#2563eb;color:#fff;font-size:.85rem;font-weight:700}
+</style>
+<script id="numeros">
+/* Clic en el número: oculta o muestra el paso. Los nodos llevan número y se abren o cierran igual. */
+document.querySelectorAll('.paso h2 .num').forEach(num => {
+  const paso = num.closest('.paso');
+  num.tabIndex = 0;
+  num.setAttribute('role', 'button');
+  num.title = 'Ocultar o mostrar este paso';
+  num.setAttribute('aria-expanded', 'true');
+  const alternar = e => { e.stopPropagation(); num.setAttribute('aria-expanded', !paso.classList.toggle('sin-cuerpo')); };
+  num.addEventListener('click', alternar);
+  num.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(e); } });
+});
+document.querySelectorAll('details.nodo > summary').forEach(s => {
+  const texto = s.firstChild, m = texto.nodeType === 3 && texto.textContent.match(/^([A-Z])\.\s*/);
+  if (!m) return;
+  texto.textContent = texto.textContent.slice(m[0].length);
+  const n = document.createElement('span');
+  n.className = 'orden';
+  n.textContent = m[1].charCodeAt(0) - 64;
+  s.prepend(n);
+});
+</script>
+<script id="debes-ver">
+/* «Debes ver» queda dentro del apartado que se muestra u oculta */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const raiz = paso.querySelector(':scope > .cuerpo') || [...paso.children].find(c => c.matches('div:not([class])')) || paso;
+  raiz.querySelectorAll(':scope > .ver').forEach(ver => {
+    const cajas = [...raiz.querySelectorAll(':scope > details[data-cerrado]')]
+      .filter(c => c.compareDocumentPosition(ver) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const titulo = c => c.querySelector(':scope > summary').textContent;
+    let caja = cajas.find(c => /verificar los modelos/i.test(titulo(c))) || cajas.filter(c => !/opcional/i.test(titulo(c))).pop();
+    if (!caja) {
+      caja = document.createElement('details');
+      caja.className = 'pv-ver';
+      caja.dataset.cerrado = '';
+      caja.innerHTML = '<summary>✅ Qué debes ver</summary>';
+      ver.before(caja);
+    }
+    caja.append(ver);
+  });
+});
+</script>
+<style>.extras-caja{background:#fff;border:1px solid #e5e1d6;border-radius:14px;padding:.8rem 1.2rem;margin:1rem 0}.extras-caja>summary h2{margin:0}</style>
+<script id="extras">
+/* «Extras (opcionales)» se muestra u oculta completo */
+document.querySelectorAll('h2.titulo').forEach(h => {
+  if (!h.textContent.startsWith('Extras')) return;
+  const caja = document.createElement('details'), resumen = document.createElement('summary');
+  caja.className = 'pv-ver extras-caja';
+  caja.dataset.cerrado = '';
+  const resto = [];
+  for (let e = h.nextElementSibling; e && e.matches('details.extra'); e = e.nextElementSibling) resto.push(e);
+  h.before(caja);
+  resumen.append(h);
+  caja.append(resumen, ...resto);
+});
+</script>
+<style>.pv-avance{display:none!important}</style>
 </body>
 </html>

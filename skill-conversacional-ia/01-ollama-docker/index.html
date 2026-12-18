@@ -64,86 +64,95 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 .t-kw{color:#c792ea}.t-str{color:#a5d6a7}.t-com{color:#8b99ad;font-style:italic}.t-ann{color:#ffcb6b}
 .t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
 </style>
+<style>body>nav{display:none}#inicio>.pv-inicio{margin:0;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}</style>
 </head>
 <body>
 <header>
-  <p><a href="../index.html" style="color:#cbd5e1">← IA conversacional</a></p>
+  <p><a href="../index.html#proyectos" style="color:#cbd5e1">← IA conversacional</a></p>
   <h1>🦙 Ollama con Docker Compose</h1>
   <p>Módulo 01 · Un modelo de IA en tu PC · 30 minutos</p>
 </header>
 <nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Verificar</a><a href="#p2" data-n="2">2. Compose</a><a href="#p3" data-n="3">3. Levantar</a><a href="#p4" data-n="4">4. Modelo</a><a href="#p5" data-n="5">5. Conversar</a><a href="#p6" data-n="6">6. API</a><a href="#p7" data-n="7">7. Ajustar</a><a href="#problemas">🚑 Ayuda</a></nav>
 <main>
 <section id="inicio">
-<h2>👋 Empieza aquí</h2>
-<p><b>Vas a lograr</b> un modelo de lenguaje funcionando en tu PC y consultarlo desde la terminal y por HTTP.</p><p><b>Necesitas</b> Docker y Docker Compose, unos 8 GB de RAM libres y 4 GB de disco.</p><div class="nota">ℹ️ Si ya tienes el entorno del curso encendido (<code>rag-ollama</code>), el puerto 11434 está ocupado por él: salta los pasos 1 a 3 y usa <code>rag-ollama</code> donde diga <code>practica-ollama</code>.</div>
-<p>Haz los pasos <b>en orden</b>: ábrelos con <b>👁 Mostrar</b> y marca cada uno al terminar.</p>
+<details class="pv-ver pv-inicio" open><summary><h2>👋 Empieza aquí</h2></summary>
+<p><b>Vas a lograr</b> un modelo de lenguaje funcionando en tu PC y consultarlo desde la terminal y por HTTP.</p><p><b>Necesitas</b> Docker y Docker Compose, unos 8 GB de RAM libres y 4 GB de disco.</p><div class="nota">ℹ️ Este es el comienzo del entorno <code>incidents</code>: los demás proyectos le agregan servicios. Si ya hiciste otro, <code>lab-ia-ollama</code> está listo: salta los pasos 1 a 3.</div>
+<p>Haz los pasos <b>en orden</b>: elige cada uno en la barra de pasos y márcalo al terminar.</p>
+<details id="arbol" class="pv-ver"><summary>🌳 El árbol del proyecto</summary><p>Una sola carpeta, <code>~/lab-conversacional-ia</code>.</p><div class="pv-arbol pv-arbol-fijo">lab-conversacional-ia/
+├── docker-compose.yml            ← los servicios
+└── 01-ollama/</div></details></details>
 <div class="barra"><div id="avance"></div></div>
 <p id="cuenta"></p>
 </section>
 <section class="paso" id="p1">
 <h2><span class="num">1</span> Verifica tu equipo</h2>
 <p class="que">Docker instalado y el puerto de Ollama libre.</p>
-<pre data-lang="bash"><code>docker --version
-docker compose version</code></pre><p class="accion">Este comando no debe mostrar nada:</p><pre data-lang="bash"><code>ss -ltn | grep 11434</code></pre><div class="nota">Si muestra una línea, ya hay un Ollama en el puerto. Si es un servicio del sistema: <code>sudo systemctl stop ollama</code>.</div>
-<div class="ver">✅ <b>Debes ver:</b> dos versiones de Docker y ninguna línea del puerto 11434.</div>
+<details class="pv-ver" data-cerrado><summary>🐳 Verificar Docker</summary><pre data-lang="bash"><code>docker --version
+docker compose version</code></pre></details>
+<details class="pv-ver" data-cerrado><summary>🔌 Revisar que el puerto esté libre</summary><p class="accion">Este comando no debe mostrar nada:</p><pre data-lang="bash"><code>ss -ltn | grep 11444</code></pre><div class="nota">Si muestra una línea, ya hay un Ollama en el puerto. Si es un servicio del sistema: <code>sudo systemctl stop ollama</code>.</div></details>
+<div class="ver">✅ <b>Debes ver:</b> dos versiones de Docker y ninguna línea del puerto 11444.</div>
 <label class="hecho"><input type="checkbox" data-paso="1"> Paso 1 hecho</label>
 </section>
 <section class="paso" id="p2">
 <h2><span class="num">2</span> Crea el proyecto</h2>
 <p class="que">Una carpeta con un solo archivo.</p>
-<pre data-lang="bash"><code>mkdir -p ~/practica-ollama
-cd ~/practica-ollama</code></pre><p class="accion">Crea <code>docker-compose.yml</code>:</p><pre data-lang="yaml"><code>services:
+<pre data-lang="bash"><code>mkdir -p ~/lab-conversacional-ia
+cd ~/lab-conversacional-ia</code></pre><p class="accion">Tu <code>~/lab-conversacional-ia/docker-compose.yml</code> completo:</p><p>🧱 <b>Un solo entorno para todos los proyectos:</b> 🦙 Ollama 🆕<br>🆕 se agrega aquí · ✅ ya lo tenías. Se conservan los volúmenes: modelos, datos y flujos.</p><pre data-lang="yaml" data-file="docker-compose.yml"><code># El mismo archivo en todos los proyectos: solo se le agregan servicios
+name: lab-ia
+
+services:
   ollama:
+    container_name: lab-ia-ollama
     image: ollama/ollama:latest
-    container_name: practica-ollama
     restart: unless-stopped
     ports:
-      - "127.0.0.1:11434:11434"
+      - "127.0.0.1:11444:11434"
     volumes:
       - ollama_data:/root/.ollama
 
 volumes:
-  ollama_data:</code></pre><div class="tabla"><table><tr><th>Línea</th><th>Para qué</th></tr><tr><td><code>image</code></td><td>Imagen oficial de Ollama</td></tr><tr><td><code>ports</code></td><td>API en <code>localhost:11434</code>, solo desde tu PC</td></tr><tr><td><code>volumes</code></td><td>Guarda los modelos aunque recrees el contenedor</td></tr></table></div>
-<div class="ver">✅ <b>Debes ver:</b> el archivo en <code>~/practica-ollama</code>.</div>
+  ollama_data:</code></pre><div class="tabla"><table><tr><th>Línea</th><th>Para qué</th></tr><tr><td><code>image</code></td><td>Imagen oficial de Ollama</td></tr><tr><td><code>ports</code></td><td>API en <code>localhost:11444</code>, solo desde tu PC</td></tr><tr><td><code>volumes</code></td><td>Guarda los modelos aunque recrees el contenedor</td></tr></table></div>
+<div class="ver">✅ <b>Debes ver:</b> el archivo en <code>~/lab-conversacional-ia</code>.</div>
 <label class="hecho"><input type="checkbox" data-paso="2"> Paso 2 hecho</label>
 </section>
 <section class="paso" id="p3">
 <h2><span class="num">3</span> Levanta el contenedor</h2>
 <p class="que">Arranca Ollama.</p>
 <pre data-lang="bash"><code>docker compose up -d
-docker compose ps</code></pre><p class="accion">Comprueba la API:</p><pre data-lang="bash"><code>curl http://localhost:11434</code></pre>
+docker compose ps</code></pre><p class="accion">Comprueba la API:</p><pre data-lang="bash"><code>curl http://localhost:11444</code></pre>
 <div class="ver">✅ <b>Debes ver:</b> el contenedor <i>running</i> y el texto <code>Ollama is running</code>.</div>
 <label class="hecho"><input type="checkbox" data-paso="3"> Paso 3 hecho</label>
 </section>
 <section class="paso" id="p4">
 <h2><span class="num">4</span> Descarga un modelo</h2>
 <p class="que"><code>qwen2.5:3b</code>: unos 1,9 GB, funciona sin GPU y responde en español.</p>
-<pre data-lang="bash"><code>docker exec -it practica-ollama ollama pull qwen2.5:3b</code></pre><pre data-lang="bash"><code>docker exec practica-ollama ollama list</code></pre>
+<pre data-lang="bash"><code>docker exec -it lab-ia-ollama ollama pull qwen2.5:3b
+docker exec -it lab-ia-ollama ollama list</code></pre>
 <div class="ver">✅ <b>Debes ver:</b> <code>qwen2.5:3b</code> en la lista.</div>
 <label class="hecho"><input type="checkbox" data-paso="4"> Paso 4 hecho</label>
 </section>
 <section class="paso" id="p5">
 <h2><span class="num">5</span> Conversa desde la terminal</h2>
 <p class="que">En modo chat o con una sola pregunta.</p>
-<p class="accion">Modo chat (sales con <code>/bye</code>):</p><pre data-lang="bash"><code>docker exec -it practica-ollama ollama run qwen2.5:3b</code></pre><p class="accion">Una sola pregunta:</p><pre data-lang="bash"><code>docker exec practica-ollama ollama run qwen2.5:3b "¿Cuál es la capital de Colombia? Responde en una frase."</code></pre><p class="accion">Con tiempos:</p><pre data-lang="bash"><code>docker exec practica-ollama ollama run qwen2.5:3b "Cuéntame un chiste corto." --verbose</code></pre>
+<p class="accion">Modo chat (sales con <code>/bye</code>):</p><pre data-lang="bash"><code>docker exec -it lab-ia-ollama ollama run qwen2.5:3b</code></pre><p class="accion">Una sola pregunta:</p><pre data-lang="bash"><code>docker exec lab-ia-ollama ollama run qwen2.5:3b "¿Cuál es la capital de Colombia? Responde en una frase."</code></pre><p class="accion">Con tiempos:</p><pre data-lang="bash"><code>docker exec lab-ia-ollama ollama run qwen2.5:3b "Cuéntame un chiste corto." --verbose</code></pre>
 <div class="ver">✅ <b>Debes ver:</b> respuestas en español.</div>
 <label class="hecho"><input type="checkbox" data-paso="5"> Paso 5 hecho</label>
 </section>
 <section class="paso" id="p6">
 <h2><span class="num">6</span> Usa la API HTTP</h2>
 <p class="que">Así lo usarán n8n y otras aplicaciones.</p>
-<p class="accion">Generar texto:</p><pre data-lang="bash"><code>curl http://localhost:11434/api/generate -d '{
+<p class="accion">Generar texto:</p><pre data-lang="bash"><code>curl http://localhost:11444/api/generate -d '{
   "model": "qwen2.5:3b",
   "prompt": "¿Cuál es la capital de Colombia?",
   "stream": false
-}'</code></pre><p class="accion">Formato chat:</p><pre data-lang="bash"><code>curl http://localhost:11434/api/chat -d '{
+}'</code></pre><p class="accion">Formato chat:</p><pre data-lang="bash"><code>curl http://localhost:11444/api/chat -d '{
   "model": "qwen2.5:3b",
   "messages": [
     {"role": "user", "content": "Dame tres ventajas de usar contenedores."}
   ],
   "stream": false
-}'</code></pre><p class="accion">Modelos descargados y cargados en memoria:</p><pre data-lang="bash"><code>curl http://localhost:11434/api/tags
-curl http://localhost:11434/api/ps</code></pre>
+}'</code></pre><p class="accion">Modelos descargados y cargados en memoria:</p><pre data-lang="bash"><code>curl http://localhost:11444/api/tags
+curl http://localhost:11444/api/ps</code></pre>
 <div class="ver">✅ <b>Debes ver:</b> un JSON con <code>response</code> o <code>message.content</code>.</div>
 <label class="hecho"><input type="checkbox" data-paso="6"> Paso 6 hecho</label>
 </section>
@@ -151,7 +160,7 @@ curl http://localhost:11434/api/ps</code></pre>
 <h2><span class="num">7</span> Controla el modelo</h2>
 <p class="que">Abre cada prueba; todas usan la API.</p>
 <details class="nodo"><summary>Temperatura (creatividad)</summary><p>0 es casi fijo; 1 o más, más variado. Ejecuta cada una 3 veces.</p><pre data-lang="bash"><code># Temperatura 0: repite la misma respuesta
-curl -s http://localhost:11434/api/generate -d '{
+curl -s http://localhost:11444/api/generate -d '{
   "model": "qwen2.5:3b",
   "prompt": "Inventa un nombre para una cafetería.",
   "stream": false,
@@ -159,12 +168,12 @@ curl -s http://localhost:11434/api/generate -d '{
 }' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"
 
 # Temperatura 1.5: cambia en cada ejecución
-curl -s http://localhost:11434/api/generate -d '{
+curl -s http://localhost:11444/api/generate -d '{
   "model": "qwen2.5:3b",
   "prompt": "Inventa un nombre para una cafetería.",
   "stream": false,
   "options": {"temperature": 1.5}
-}' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"</code></pre></details><details class="nodo"><summary>Prompt de sistema (rol y reglas)</summary><pre data-lang="bash"><code>curl -s http://localhost:11434/api/chat -d '{
+}' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"</code></pre></details><details class="nodo"><summary>Prompt de sistema (rol y reglas)</summary><pre data-lang="bash"><code>curl -s http://localhost:11444/api/chat -d '{
   "model": "qwen2.5:3b",
   "stream": false,
   "messages": [
@@ -172,39 +181,38 @@ curl -s http://localhost:11434/api/generate -d '{
     {"role": "user", "content": "¿Qué es una base de datos?"}
   ]
 }' | python3 -c "import sys,json; print(json.load(sys.stdin)['message']['content'])"</code></pre></details><details class="nodo"><summary>El modelo no tiene memoria</summary><pre data-lang="bash"><code># Llamada 1
-curl -s http://localhost:11434/api/chat -d '{
+curl -s http://localhost:11444/api/chat -d '{
   "model": "qwen2.5:3b", "stream": false,
   "messages": [{"role": "user", "content": "Me llamo Carlos y vivo en Cali."}]
 }' | python3 -c "import sys,json; print(json.load(sys.stdin)['message']['content'])"
 
 # Llamada 2: no recuerda nada
-curl -s http://localhost:11434/api/chat -d '{
+curl -s http://localhost:11444/api/chat -d '{
   "model": "qwen2.5:3b", "stream": false,
   "messages": [{"role": "user", "content": "¿Cómo me llamo y dónde vivo?"}]
-}' | python3 -c "import sys,json; print(json.load(sys.stdin)['message']['content'])"</code></pre><p class="accion">Para dar memoria, envía todo el historial:</p><pre data-lang="bash"><code>curl -s http://localhost:11434/api/chat -d '{
+}' | python3 -c "import sys,json; print(json.load(sys.stdin)['message']['content'])"</code></pre><p class="accion">Para dar memoria, envía todo el historial:</p><pre data-lang="bash"><code>curl -s http://localhost:11444/api/chat -d '{
   "model": "qwen2.5:3b", "stream": false,
   "messages": [
     {"role": "user", "content": "Me llamo Carlos y vivo en Cali."},
     {"role": "assistant", "content": "Mucho gusto, Carlos."},
     {"role": "user", "content": "¿Cómo me llamo y dónde vivo?"}
   ]
-}' | python3 -c "import sys,json; print(json.load(sys.stdin)['message']['content'])"</code></pre><div class="nota">💡 Es la idea del RAG: <b>darle al modelo el contexto dentro del prompt</b>.</div></details><details class="nodo"><summary>Contexto propio (mini RAG a mano)</summary><pre data-lang="bash"><code>curl -s http://localhost:11434/api/generate -d '{
+}' | python3 -c "import sys,json; print(json.load(sys.stdin)['message']['content'])"</code></pre><div class="nota">💡 Es la idea del RAG: <b>darle al modelo el contexto dentro del prompt</b>.</div></details><details class="nodo"><summary>Contexto propio (mini RAG a mano)</summary><pre data-lang="bash"><code>curl -s http://localhost:11444/api/generate -d '{
   "model": "qwen2.5:3b", "stream": false,
   "prompt": "Responde SOLO con la información del texto. Si no está, di: no lo sé.\n\nTexto: La biblioteca abre de lunes a viernes de 8am a 6pm y los sábados de 9am a 1pm. Cierra los domingos.\n\nPregunta: ¿A qué hora abre el sábado?"
-}' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"</code></pre></details><details class="nodo"><summary>Limitar la longitud</summary><pre data-lang="bash"><code>curl -s http://localhost:11434/api/generate -d '{
+}' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"</code></pre></details><details class="nodo"><summary>Limitar la longitud</summary><pre data-lang="bash"><code>curl -s http://localhost:11444/api/generate -d '{
   "model": "qwen2.5:3b", "stream": false,
   "prompt": "Explica qué es la inteligencia artificial.",
   "options": {"num_predict": 40}
-}' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"</code></pre></details><details class="nodo"><summary>Respuesta en JSON</summary><pre data-lang="bash"><code>curl -s http://localhost:11434/api/generate -d '{
+}' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"</code></pre></details><details class="nodo"><summary>Respuesta en JSON</summary><pre data-lang="bash"><code>curl -s http://localhost:11444/api/generate -d '{
   "model": "qwen2.5:3b", "stream": false, "format": "json",
   "prompt": "Dame un JSON con nombre, edad y ciudad de una persona ficticia."
-}' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"</code></pre></details><details class="nodo"><summary>Streaming</summary><pre data-lang="bash"><code>curl http://localhost:11434/api/generate -d '{"model":"qwen2.5:3b","prompt":"Cuenta del 1 al 10 en palabras."}'</code></pre></details><div class="tabla"><table><tr><th>Parámetro</th><th>Efecto</th></tr><tr><td><code>temperature</code></td><td>Creatividad</td></tr><tr><td><code>num_predict</code></td><td>Máximo de tokens</td></tr><tr><td><code>num_ctx</code></td><td>Tamaño del contexto</td></tr><tr><td><code>seed</code></td><td>Repetir el resultado</td></tr><tr><td><code>format</code></td><td>Forzar JSON</td></tr><tr><td><code>stream</code></td><td><code>false</code> entrega todo de una vez</td></tr></table></div>
+}' | python3 -c "import sys,json; print(json.load(sys.stdin)['response'])"</code></pre></details><details class="nodo"><summary>Streaming</summary><pre data-lang="bash"><code>curl http://localhost:11444/api/generate -d '{"model":"qwen2.5:3b","prompt":"Cuenta del 1 al 10 en palabras."}'</code></pre></details><div class="tabla"><table><tr><th>Parámetro</th><th>Efecto</th></tr><tr><td><code>temperature</code></td><td>Creatividad</td></tr><tr><td><code>num_predict</code></td><td>Máximo de tokens</td></tr><tr><td><code>num_ctx</code></td><td>Tamaño del contexto</td></tr><tr><td><code>seed</code></td><td>Repetir el resultado</td></tr><tr><td><code>format</code></td><td>Forzar JSON</td></tr><tr><td><code>stream</code></td><td><code>false</code> entrega todo de una vez</td></tr></table></div>
 <div class="ver">✅ <b>Debes ver:</b> que el modelo cambia según lo que le envías.</div>
 <label class="hecho"><input type="checkbox" data-paso="7"> Paso 7 hecho</label>
 </section>
-<section id="fin"><h2>📦 Entrega</h2><ul><li><label><input type="checkbox"> Tu <code>docker-compose.yml</code>.</label></li><li><label><input type="checkbox"> Captura de <code>docker compose ps</code> y <code>ollama list</code>.</label></li><li><label><input type="checkbox"> Salida de las pruebas de la API.</label></li><li><label><input type="checkbox"> Respuestas a los experimentos.</label></li></ul></section>
-<h2 class="titulo">Extras (opcionales)</h2><details class="extra" id="problemas"><summary>🚑 Algo falló</summary><div class="tabla"><table><tr><th>Síntoma</th><th>Causa</th><th>Solución</th></tr><tr><td><code>address already in use</code> en el puerto 11434</td><td>Otro Ollama o contenedor usa el puerto</td><td><code>ss -ltnp &#124; grep 11434</code>; para el servicio o cambia el puerto a <code>"127.0.0.1:11435:11434"</code>.</td></tr><tr><td><code>curl: connection refused</code></td><td>El contenedor no está corriendo</td><td><code>docker compose ps</code> y <code>docker compose logs ollama</code>.</td></tr><tr><td><code>pull</code> muy lento o falla</td><td>Conexión inestable</td><td>Repite el comando, continúa donde quedó.</td></tr><tr><td>Respuestas muy lentas</td><td>Sin GPU y modelo grande</td><td>Usa un modelo más pequeño (<code>qwen2.5:1.5b</code> o <code>qwen2.5:0.5b</code>).</td></tr><tr><td>El proceso se mata por memoria</td><td>RAM insuficiente</td><td>Cierra aplicaciones o usa un modelo más pequeño.</td></tr></table></div></details><details class="extra" id="experimentos"><summary>🎯 Experimentos</summary><ol><li>Repite la misma pregunta tres veces. ¿Responde igual?</li><li>Añade <code>temperature: 0</code> y repite.</li><li>Pregunta en español y en inglés. ¿Cuál responde mejor?</li><li>Mide con <code>time curl</code> la primera llamada y la segunda.</li><li>Pregunta por un documento de tu PC: verás que inventa. Eso lo resuelve el RAG.</li></ol></details><details class="extra" id="limpiar"><summary>🧹 Detener y limpiar</summary><p>Parar sin borrar los modelos:</p><pre data-lang="bash"><code>docker compose down</code></pre><p>⚠️ Parar y <b>borrar también los modelos descargados</b>:</p><pre data-lang="bash"><code>docker compose down -v</code></pre><p>Logs y consumo:</p><pre data-lang="bash"><code>docker compose logs ollama --tail 20
-docker stats practica-ollama --no-stream</code></pre></details>
+<h2 class="titulo">Extras (opcionales)</h2><details class="extra" id="problemas"><summary>🚑 Algo falló</summary><div class="tabla"><table><tr><th>Síntoma</th><th>Causa</th><th>Solución</th></tr><tr><td><code>address already in use</code> en el puerto 11444</td><td>Otro Ollama o contenedor usa el puerto</td><td><code>ss -ltnp &#124; grep 11444</code>; para el servicio o cambia el puerto a <code>"127.0.0.1:11445:11434"</code>.</td></tr><tr><td><code>curl: connection refused</code></td><td>El contenedor no está corriendo</td><td><code>docker compose ps</code> y <code>docker compose logs ollama</code>.</td></tr><tr><td><code>pull</code> muy lento o falla</td><td>Conexión inestable</td><td>Repite el comando, continúa donde quedó.</td></tr><tr><td>Respuestas muy lentas</td><td>Sin GPU y modelo grande</td><td>Usa un modelo más pequeño (<code>qwen2.5:1.5b</code> o <code>qwen2.5:0.5b</code>).</td></tr><tr><td>El proceso se mata por memoria</td><td>RAM insuficiente</td><td>Cierra aplicaciones o usa un modelo más pequeño.</td></tr></table></div></details><details class="extra" id="experimentos"><summary>🎯 Experimentos</summary><ol><li>Repite la misma pregunta tres veces. ¿Responde igual?</li><li>Añade <code>temperature: 0</code> y repite.</li><li>Pregunta en español y en inglés. ¿Cuál responde mejor?</li><li>Mide con <code>time curl</code> la primera llamada y la segunda.</li><li>Pregunta por un documento de tu PC: verás que inventa. Eso lo resuelve el RAG.</li></ol></details><details class="extra" id="limpiar"><summary>🧹 Detener y limpiar</summary><p>Parar sin borrar los modelos:</p><pre data-lang="bash"><code>docker compose down</code></pre><p>⚠️ Parar y <b>borrar también los modelos descargados</b>:</p><pre data-lang="bash"><code>docker compose down -v   # ⚠️ borra los volúmenes de TODOS los proyectos</code></pre><p>Logs y consumo:</p><pre data-lang="bash"><code>docker compose logs ollama --tail 20
+docker stats lab-ia-ollama --no-stream</code></pre></details>
 </main>
 
 <script>
@@ -228,7 +236,7 @@ const LENGUAJES = {
     ['attr', '\\b[A-Za-z_]\\w*(?=\\s*:)'], ['fn', '\\b[A-Za-z_]\\w*(?=\\()'], ['num', '\\b\\d+(?:\\.\\d+)?\\b']]),
   bash: patron([['com', '#.*$'], ['str', CADENA], ['fn', '^(?:docker|curl|echo|openssl)\\b|(?<=\\$\\()openssl'],
     ['attr', '(?<=\\s)--?[A-Za-z][\\w-]*'], ['num', '\\b\\d+\\b']]),
-  yaml: patron([['com', '#.*$'], ['str', CADENA], ['attr', '^\\s*[\\w.-]+(?=:)'],
+  yaml: patron([['com', '#.*$'], ['str', CADENA], ['attr', '^[ \\t]*[\\w.-]+(?=:)'],
     ['ann', '\\$\\{[^}]*\\}'], ['num', '\\b\\d+(?:\\.\\d+)*[a-z]?\\b']]),
   texto: patron([['ann', '[→─└┴┐]+'], ['kw', '\\b(?:true|false)\\b']])
 };
@@ -316,5 +324,261 @@ document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () =
 addEventListener('hashchange', abrir);
 abrir();
 </script>
+<style id="visor-css">
+.pv-ver{margin-top:1rem}.pv-ver>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer;list-style:none;font-weight:700}
+.pv-ver>summary::-webkit-details-marker{display:none}
+.pv-ver>summary::after{content:"👁 Mostrar";font-weight:400;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937}
+.pv-ver[open]>summary::after{content:"🙈 Ocultar"}
+.pv .paso .ver-btn{display:none}.pv .paso h2{cursor:default}
+.pv-barra button,.pv-avance button{font:inherit;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937;cursor:pointer}
+.pv-barra{display:flex;flex-wrap:wrap;gap:.4rem}
+.pv-barra button[aria-pressed="true"]{background:#1f2937;border-color:#1f2937;color:#fff;font-weight:600}
+.pv-barra button.listo::after{content:" ✔";color:#16a34a}
+.pv-avance{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-top:1rem}
+.pv-avance button.sig{background:#ea580c;border-color:#ea580c;color:#fff;font-weight:600}
+.pv-arbol{background:#111827;color:#e5e7eb;border-radius:10px;padding:.8rem 1rem;overflow:auto;font:.85rem/1.4 ui-monospace,monospace;white-space:pre;margin:.3rem 0 .8rem}
+.pv-arbol .nuevo,.pv-arbol-fijo .nuevo{color:#9ece6a;font-weight:700}
+.pv-ayuda{color:#6b7280;font-size:.92rem;margin:.6rem 0 .2rem}
+.pv-archivo{margin-bottom:1rem}.pv-archivo p{margin:.6rem 0 .2rem}
+.pv-archivo pre{max-height:none}
+@media print{.paso[hidden]{display:block!important}.pv-barra,.pv-avance{display:none}}
+</style>
+<script id="visor">
+/* El proyecto paso a paso: se ve un paso a la vez y la carpeta va creciendo */
+(() => {
+  const pasos = [...document.querySelectorAll('section.paso')];
+  if (!pasos.length) return;
+  document.body.classList.add('pv');
+  const crear = (tag, clase, html = '') => Object.assign(document.createElement(tag), { className: clase, innerHTML: html });
+  const texto = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const CLAVE_VISOR = 'visor:' + location.pathname;
+
+  /* Árbol con los archivos creados hasta un paso; los nuevos van en verde */
+  const raiz = 'lab-conversacional-ia';
+  function arbol(rutas, nuevas) {
+    const base = {};
+    rutas.forEach(r => {
+      const partes = r.split('/'), nombre = partes.pop();
+      partes.reduce((n, c) => n[c + '/'] ??= {}, base)[nombre] = nuevas.has(r);
+    });
+    const lineas = [`📁 ${raiz}/`];
+    const bajar = (nodo, margen) => Object.entries(nodo).forEach(([nombre, hijo], i, todos) => {
+      while (typeof hijo === 'object') {
+        const dentro = Object.entries(hijo);
+        if (dentro.length !== 1 || typeof dentro[0][1] !== 'object') break;
+        nombre += dentro[0][0]; hijo = dentro[0][1];
+      }
+      const ultimo = i === todos.length - 1;
+      lineas.push(margen + (ultimo ? '└── ' : '├── ') + (hijo === true ? `<span class="nuevo">${texto(nombre)}  ← nuevo</span>` : texto(nombre)));
+      if (typeof hijo === 'object') bajar(hijo, margen + (ultimo ? '    ' : '│   '));
+    });
+    bajar(base, '');
+    return crear('div', 'pv-arbol', lineas.join('\n'));
+  }
+
+  const archivos = pasos.map(p => [...p.querySelectorAll('pre[data-file]')].map(pre => ({ ruta: pre.dataset.file, pre })));
+  const todos = archivos.flat();
+  const titulos = pasos.map((p, i) => document.querySelector(`nav a[data-n="${i + 1}"]`)?.textContent.trim() || `${i + 1}. Paso`);
+
+  pasos.forEach((p, i) => {
+    p.querySelector('h2').onclick = null;
+    const cuerpo = p.querySelector('.cuerpo') || p.lastElementChild;
+    cuerpo.hidden = false;
+    archivos[i].forEach(a => { const d = a.pre.closest('details'); if (d && !('cerrado' in d.dataset)) d.open = true; });
+    const hasta = archivos.slice(0, i + 1).flat().map(a => a.ruta);
+    if (hasta.length) {
+      const caja = crear('details', 'pv-ver', `<summary>🌳 Cómo va quedando la carpeta</summary><p class="pv-ayuda">${archivos[i].length ? 'En <b style="color:#2f9e44">verde</b>, lo nuevo de este paso.' : 'La carpeta no cambia en este paso.'}</p>`);
+      caja.append(arbol(hasta, new Set(archivos[i].map(a => a.ruta))));
+      cuerpo.before(caja);
+    }
+  });
+
+  /* Último paso: todos los archivos juntos */
+  const vistas = [...pasos];
+  if (todos.length) {
+    const fin = crear('section', 'pv-final', `<h2>✅ Código completo</h2><p>Los ${todos.length} archivos del proyecto, enteros y listos para copiar.</p>`);
+    fin.id = 'codigo-completo';
+    fin.append(arbol(todos.map(a => a.ruta), new Set()));
+    todos.forEach(({ ruta, pre }) => {
+      const copia = pre.cloneNode(true);
+      copia.removeAttribute('data-file');
+      const boton = crear('button', 'copiar', 'Copiar');
+      boton.type = 'button';
+      boton.onclick = () => navigator.clipboard.writeText(pre.textContent).then(
+        () => boton.textContent = '¡Copiado!', () => boton.textContent = 'Selecciona y copia');
+      const caja = crear('div', 'codigo');
+      caja.append(copia, boton);
+      const bloque = crear('details', 'pv-ver pv-archivo', `<summary>📄 <code>${texto(ruta)}</code></summary>`);
+      bloque.append(caja);
+      fin.append(bloque);
+    });
+    pasos.at(-1).after(fin);
+    vistas.push(fin);
+    titulos.push('✅ Código completo');
+  }
+
+  const barra = crear('section', 'pv-caja', '<h2>🪜 El proyecto paso a paso</h2><p class="pv-ayuda">Se ve un paso a la vez. Inténtalo antes de pasar al siguiente.</p>');
+  const botones = crear('div', 'pv-barra');
+  barra.append(botones);
+  pasos[0].before(barra);
+
+  let actual = 0;
+  function ver(k, subir) {
+    actual = k;
+    vistas.forEach((v, i) => v.hidden = i !== k);
+    [...botones.children].forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+    try { localStorage.setItem(CLAVE_VISOR, k); } catch (e) {}
+    if (subir) barra.scrollIntoView({ block: 'start' });
+  }
+  const marcar = () => pasos.forEach((p, i) => botones.children[i].classList.toggle('listo', !!p.querySelector('[data-paso]')?.checked));
+  titulos.forEach((t, i) => {
+    const b = crear('button', '');
+    b.type = 'button';
+    b.textContent = t;
+    b.onclick = () => ver(i);
+    botones.append(b);
+  });
+  vistas.forEach((v, i) => {
+    const nav = crear('div', 'pv-avance');
+    const ir = (k, etiqueta, clase) => {
+      const b = crear('button', clase);
+      b.type = 'button';
+      b.textContent = etiqueta;
+      b.onclick = () => ver(k, true);
+      return b;
+    };
+    nav.append(i ? ir(i - 1, '← Paso anterior', '') : crear('span', ''),
+               i < vistas.length - 1 ? ir(i + 1, `Siguiente: ${titulos[i + 1].replace(/^\d+\. /, '')} →`, 'sig') : crear('span', ''));
+    v.append(nav);
+  });
+  document.addEventListener('change', e => { if (e.target.matches('[data-paso]')) marcar(); });
+
+  /* Un enlace a un paso, o a algo que está dentro, lo pone a la vista */
+  function porEnlace() {
+    let destino = null;
+    try { destino = location.hash && document.querySelector(location.hash); } catch (e) {}
+    const k = destino ? vistas.findIndex(v => v === destino || v.contains(destino)) : -1;
+    if (k < 0) return false;
+    ver(k);
+    destino.scrollIntoView({ block: 'start' });
+    return true;
+  }
+  addEventListener('hashchange', porEnlace);
+  document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => setTimeout(porEnlace)));
+  marcar();
+  if (!porEnlace()) {
+    let guardado = 0;
+    try { guardado = Number(localStorage.getItem(CLAVE_VISOR)) || 0; } catch (e) {}
+    ver(Math.min(guardado, vistas.length - 1));
+  }
+})();
+</script>
+<script id="plegables">
+/* Todos los pasos como el primero: cada apartado queda plegado con su título */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const raiz = paso.querySelector(':scope > .cuerpo') || [...paso.children].find(c => c.matches('div:not([class])')) || paso;
+  const nodos = raiz.querySelectorAll(':scope > details.nodo');
+  if (nodos.length && /Indexa:|Consulta:|Pregunta:|los dos flujos/.test(paso.querySelector('h2').textContent)) {   // indexar y consultar: el workflow en un solo apartado
+    const hijos = [...raiz.children], fin = hijos.findIndex(e => e.matches('.ver, label'));
+    const caja = document.createElement('details'), titulo = document.createElement('summary');
+    caja.className = 'pv-ver';
+    caja.dataset.cerrado = '';
+    titulo.textContent = /flujos/.test(paso.querySelector('h2').textContent) ? '🧩 Los dos flujos' : `🧩 El workflow, nodo por nodo (${nodos.length} nodos)`;
+    hijos[0].before(caja);
+    caja.append(titulo, ...hijos.slice(0, fin < 0 ? hijos.length : fin));
+    return;
+  }
+  const CONTENIDO = '.codigo, pre, .tabla, table, ol, ul, .pv-arbol';
+  const corta = e => e.matches('h2, details, .ver, label, .hecho, .pv-nav, .pv-avance, .que, .flujo, script') || e.querySelector('[data-paso]');
+  const grupos = [];
+  let grupo = null;
+  const nuevo = titulo => grupos.push(grupo = { titulo, partes: [], util: false });
+  [...raiz.children].forEach(e => {
+    if (corta(e)) { grupo = null; return; }
+    if (e.matches('p.accion, h3, h4')) { nuevo(e.innerHTML.replace(/:\s*$/, '')); grupo.partes.push(e); e.hidden = true; return; }
+    const esBloque = e.matches(CONTENIDO);
+    if (e.matches('.nota')) return;              // los avisos quedan a la vista
+    if (!grupo) nuevo('');
+    grupo.partes.push(e);
+    if (esBloque) grupo.util = true;
+  });
+  grupos.filter(g => g.util).forEach(g => {
+    const caja = document.createElement('details'), titulo = document.createElement('summary');
+    caja.className = 'pv-ver';
+    caja.dataset.cerrado = '';
+    const codigo = g.partes.map(p => (p.matches('pre') ? p : p.querySelector('pre'))).find(Boolean);
+    const cabeceras = g.partes.map(p => [...p.querySelectorAll('tr:first-child th')].map(th => th.textContent)).find(c => c.length);
+    titulo.innerHTML = g.titulo ? `<span>${g.titulo}</span>`
+      : codigo ? (/^\s*(docker|cd )/.test(codigo.textContent) ? '🐳 Comandos de Docker' : /^\s*curl/.test(codigo.textContent) ? '⌨️ Probar desde la terminal' : '📄 Código')
+      : cabeceras ? `📋 ${cabeceras.join(' · ')}` : '🪜 Instrucciones';
+    g.partes[0].before(caja);
+    caja.append(titulo, ...g.partes);
+  });
+});
+</script>
+<style>
+.paso h2 .num{cursor:pointer}.paso h2 .num:hover,.paso h2 .num:focus-visible{box-shadow:0 0 0 4px #2563eb44}
+.paso.sin-cuerpo>*:not(h2):not(.pv-avance){display:none!important}
+.paso.sin-cuerpo h2::after{content:"clic en el número para mostrar";margin-left:auto;font-size:.8rem;font-weight:400;color:#6b7280}
+.nodo>summary .orden{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;margin-right:.4rem;border-radius:50%;background:#2563eb;color:#fff;font-size:.85rem;font-weight:700}
+</style>
+<script id="numeros">
+/* Clic en el número: oculta o muestra el paso. Los nodos llevan número y se abren o cierran igual. */
+document.querySelectorAll('.paso h2 .num').forEach(num => {
+  const paso = num.closest('.paso');
+  num.tabIndex = 0;
+  num.setAttribute('role', 'button');
+  num.title = 'Ocultar o mostrar este paso';
+  num.setAttribute('aria-expanded', 'true');
+  const alternar = e => { e.stopPropagation(); num.setAttribute('aria-expanded', !paso.classList.toggle('sin-cuerpo')); };
+  num.addEventListener('click', alternar);
+  num.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(e); } });
+});
+document.querySelectorAll('details.nodo > summary').forEach(s => {
+  const texto = s.firstChild, m = texto.nodeType === 3 && texto.textContent.match(/^([A-Z])\.\s*/);
+  if (!m) return;
+  texto.textContent = texto.textContent.slice(m[0].length);
+  const n = document.createElement('span');
+  n.className = 'orden';
+  n.textContent = m[1].charCodeAt(0) - 64;
+  s.prepend(n);
+});
+</script>
+<script id="debes-ver">
+/* «Debes ver» queda dentro del apartado que se muestra u oculta */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const raiz = paso.querySelector(':scope > .cuerpo') || [...paso.children].find(c => c.matches('div:not([class])')) || paso;
+  raiz.querySelectorAll(':scope > .ver').forEach(ver => {
+    const cajas = [...raiz.querySelectorAll(':scope > details[data-cerrado]')]
+      .filter(c => c.compareDocumentPosition(ver) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const titulo = c => c.querySelector(':scope > summary').textContent;
+    let caja = cajas.find(c => /verificar los modelos/i.test(titulo(c))) || cajas.filter(c => !/opcional/i.test(titulo(c))).pop();
+    if (!caja) {
+      caja = document.createElement('details');
+      caja.className = 'pv-ver';
+      caja.dataset.cerrado = '';
+      caja.innerHTML = '<summary>✅ Qué debes ver</summary>';
+      ver.before(caja);
+    }
+    caja.append(ver);
+  });
+});
+</script>
+<style>.extras-caja{background:#fff;border:1px solid #e5e1d6;border-radius:14px;padding:.8rem 1.2rem;margin:1rem 0}.extras-caja>summary h2{margin:0}</style>
+<script id="extras">
+/* «Extras (opcionales)» se muestra u oculta completo */
+document.querySelectorAll('h2.titulo').forEach(h => {
+  if (!h.textContent.startsWith('Extras')) return;
+  const caja = document.createElement('details'), resumen = document.createElement('summary');
+  caja.className = 'pv-ver extras-caja';
+  caja.dataset.cerrado = '';
+  const resto = [];
+  for (let e = h.nextElementSibling; e && e.matches('details.extra'); e = e.nextElementSibling) resto.push(e);
+  h.before(caja);
+  resumen.append(h);
+  caja.append(resumen, ...resto);
+});
+</script>
+<style>.pv-avance{display:none!important}</style>
 </body>
 </html>

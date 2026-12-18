@@ -9,7 +9,7 @@ Abre `index.html` con doble clic para elegir un tema.
 | 🌐 HTML y CSS | [skill-html-css/](skill-html-css/) | 8 unidades con vista en vivo, retos clásicos, preguntas y dos proyectos |
 | ⚡ JavaScript | [skill-javascript/](skill-javascript/) | 6 resúmenes: módulos 03 y 05 a 09 |
 | 🍃 Spring Boot | [skill-spring-boot/](skill-spring-boot/) | 8 unidades y un apartado sobre DTO |
-| 🤖 IA conversacional | [skill-conversacional-ia/](skill-conversacional-ia/) | Módulos 01 a 03, RAG sobre PostgreSQL y proyecto final básico |
+| 🤖 IA conversacional | [skill-conversacional-ia/](skill-conversacional-ia/) | 6 unidades del curso con ejercicios y preguntas, 5 prácticas y 4 proyectos |
 | 🗄️ Backend y Bases de Datos | [skill-backend-bd/](skill-backend-bd/) | 6 unidades: backend, modelado, normalización, SQL y NoSQL |
 
 ## Añadir un resumen

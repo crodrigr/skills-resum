@@ -1,0 +1,236 @@
+{
+  "name": "07 - Consulta RAG OpenRouter",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "c7000000-0000-4000-8000-000000000001",
+      "name": "whenChatMessageReceived",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c7000000-0000-4000-8000-0000000000ff"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pregunta = $json.chatInput;\n\nif (!pregunta || typeof pregunta !== 'string') {\n  throw new Error('No se recibió una pregunta válida');\n}\n\nreturn {\n  json: {\n    pregunta: pregunta.trim(),\n    texto_embedding: `Instruct: Given a technical support question, retrieve relevant troubleshooting articles.\\nQuery: ${pregunta.trim()}`\n  }\n};"
+      },
+      "id": "c7000000-0000-4000-8000-000000000002",
+      "name": "prepararPregunta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/embeddings",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "baai/bge-m3"
+            },
+            {
+              "name": "input",
+              "value": "={{ $json.texto_embedding }}"
+            }
+          ]
+        },
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openRouterApi"
+      },
+      "id": "c7000000-0000-4000-8000-000000000003",
+      "name": "embeddingPregunta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "OPENROUTER_CRED",
+          "name": "OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://qdrant:6333/collections/base_conocimiento_2/points/search",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "vector",
+              "value": "={{ $json.data[0].embedding }}"
+            },
+            {
+              "name": "limit",
+              "value": "={{ 3 }}"
+            },
+            {
+              "name": "with_payload",
+              "value": "={{ true }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c7000000-0000-4000-8000-000000000004",
+      "name": "searchQdrant",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const pregunta = $('whenChatMessageReceived').first().json.chatInput;\n\nconst resultados = $input.first().json.result || [];\n\nconst contexto = resultados.map((item, index) => {\n  const p = item.payload;\n\n  return `\nARTÍCULO ${index + 1}\nID: ${p.articulo_id}\nTÍTULO: ${p.titulo}\nCATEGORÍA: ${p.categoria}\nRELEVANCIA: ${item.score}\n\nPROBLEMA:\n${p.problema}\n\nSÍNTOMAS:\n${p.sintomas}\n\nCAUSAS:\n${p.causa}\n\nDIAGNÓSTICO:\n${p.diagnostico}\n\nSOLUCIÓN:\n${p.solucion}\n\nVALIDACIÓN:\n${p.validacion}\n\nPREVENCIÓN:\n${p.prevencion}\n`;\n}).join('\\n-------------------------\\n');\n\nreturn [{\n  json: {\n    pregunta,\n    contexto,\n    articulos_encontrados: resultados.length\n  }\n}];"
+      },
+      "id": "c7000000-0000-4000-8000-000000000005",
+      "name": "prepareContext",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "nvidia/nemotron-3-ultra-550b-a55b:free"
+            },
+            {
+              "name": "messages",
+              "value": "={{ [\n  {\n    role: \"system\",\n    content: \"Eres un asistente especializado en soporte técnico de TI. Responde en español. Utiliza exclusivamente la información del contexto proporcionado. No inventes procedimientos ni soluciones. Si el contexto no contiene información suficiente, indícalo claramente. Organiza las respuestas con problema, posibles causas, diagnóstico y solución. Cita los artículos utilizados mediante su ID y título.\"\n  },\n  {\n    role: \"user\",\n    content: \"CONTEXTO DE LA BASE DE CONOCIMIENTO:\\n\\n\" + $json.contexto + \"\\n\\nPREGUNTA DEL USUARIO:\\n\" + $json.pregunta\n  }\n] }}"
+            }
+          ]
+        },
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openRouterApi"
+      },
+      "id": "c7000000-0000-4000-8000-000000000006",
+      "name": "generateAnswer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "OPENROUTER_CRED",
+          "name": "OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const respuesta = $json.choices?.[0]?.message?.content;\n\nif (!respuesta) {\n  throw new Error('El modelo no generó una respuesta');\n}\n\nreturn {\n  json: {\n    output: respuesta\n  }\n};"
+      },
+      "id": "c7000000-0000-4000-8000-000000000007",
+      "name": "formatResponse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "whenChatMessageReceived": {
+      "main": [
+        [
+          {
+            "node": "prepararPregunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepararPregunta": {
+      "main": [
+        [
+          {
+            "node": "embeddingPregunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "embeddingPregunta": {
+      "main": [
+        [
+          {
+            "node": "searchQdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "searchQdrant": {
+      "main": [
+        [
+          {
+            "node": "prepareContext",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepareContext": {
+      "main": [
+        [
+          {
+            "node": "generateAnswer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generateAnswer": {
+      "main": [
+        [
+          {
+            "node": "formatResponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

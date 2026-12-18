@@ -1,0 +1,250 @@
+{
+  "name": "06 - Indexación OpenRouter",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c6000000-0000-4000-8000-000000000001",
+      "name": "manualTrigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/documentos/*",
+        "options": {}
+      },
+      "id": "c6000000-0000-4000-8000-000000000002",
+      "name": "leerArchivo",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "data",
+        "destinationKey": "data",
+        "options": {}
+      },
+      "id": "c6000000-0000-4000-8000-000000000003",
+      "name": "extraerTexto",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Llega un item por cada archivo de /data/documentos\nconst bloques = $input.all().flatMap(item =>\n  String(item.json.data || '')\n    .split(/(?=^##\\s+ART-\\d+\\b)/m)\n    .filter(bloque => /^##\\s+ART-\\d+\\b/m.test(bloque))\n);\n\nif (bloques.length === 0) {\n  throw new Error('No se encontraron artículos');\n}\n\n// Extraer metadatos\nfunction obtenerMeta(texto, nombre) {\n  const prefijo = `**${nombre}:**`;\n  const linea = texto.split('\\n')\n    .find(l => l.trim().startsWith(prefijo));\n\n  return linea\n    ? linea.trim().slice(prefijo.length).trim()\n    : '';\n}\n\n// Extraer contenido de cada sección\nfunction obtenerSeccion(texto, nombre) {\n  const encabezado = nombre.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n\n  const regex = new RegExp(\n    '^###\\\\s+' + encabezado +\n    '\\\\s*\\\\n([\\\\s\\\\S]*?)(?=^###\\\\s+|^##\\\\s+ART-\\\\d+\\\\b|(?![\\\\s\\\\S]))',\n    'mi'\n  );\n\n  const coincidencia = texto.match(regex);\n  return coincidencia ? coincidencia[1].trim() : '';\n}\n\nconst resultado = bloques.map(bloque => {\n  const encabezado = bloque.match(\n    /^##\\s+ART-(\\d+)\\.?\\s*(.+)$/m\n  );\n\n  if (!encabezado) {\n    throw new Error('Encabezado de artículo inválido');\n  }\n\n  const articulo = {\n    id: Number(obtenerMeta(bloque, 'ID') || encabezado[1]),\n    titulo: encabezado[2].trim(),\n    categoria: obtenerMeta(bloque, 'Categoría'),\n    activo: obtenerMeta(bloque, 'Activo').toLowerCase() === 'true',\n    verificado: obtenerMeta(bloque, 'Verificado').toLowerCase() === 'true',\n    problema: obtenerSeccion(bloque, 'Problema'),\n    sintomas: obtenerSeccion(bloque, 'Síntomas'),\n    causa: obtenerSeccion(bloque, 'Posibles causas'),\n    diagnostico: obtenerSeccion(bloque, 'Diagnóstico'),\n    solucion: obtenerSeccion(bloque, 'Solución'),\n    validacion: obtenerSeccion(bloque, 'Validación'),\n    prevencion: obtenerSeccion(bloque, 'Prevención'),\n    contenido: bloque.trim()\n  };\n\n  return { json: articulo };\n});\n\nreturn resultado;"
+      },
+      "id": "c6000000-0000-4000-8000-000000000004",
+      "name": "separarArticulos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "valido",
+              "leftValue": "={{\n  Number.isInteger($json.id) &&\n  $json.id > 0 &&\n  typeof $json.titulo === 'string' &&\n  $json.titulo.trim().length > 0 &&\n  typeof $json.categoria === 'string' &&\n  $json.categoria.trim().length > 0 &&\n  typeof $json.problema === 'string' &&\n  $json.problema.trim().length > 0 &&\n  typeof $json.solucion === 'string' &&\n  $json.solucion.trim().length > 0 &&\n  typeof $json.contenido === 'string' &&\n  $json.contenido.trim().length > 0 &&\n  $json.activo === true &&\n  $json.verificado === true\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c6000000-0000-4000-8000-000000000005",
+      "name": "ifValido",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openRouterApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "baai/bge-m3"
+            },
+            {
+              "name": "input",
+              "value": "={{ $json.contenido }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          }
+        }
+      },
+      "id": "c6000000-0000-4000-8000-000000000006",
+      "name": "dataEmbeddings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "OPENROUTER_CRED",
+          "name": "OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const respuesta = $json;\n\n// Recuperar el artículo original\nconst articulo = $('separarArticulos').item.json;\n\n// Obtener el embedding\nconst embedding = respuesta.data?.[0]?.embedding;\n\nif (!Array.isArray(embedding)) {\n  throw new Error('No se recibió un embedding válido');\n}\n\nif (embedding.length !== 1024) {\n  throw new Error(\n    `Dimensiones incorrectas: ${embedding.length}. Se esperaban 1024`\n  );\n}\n\nreturn {\n  json: {\n    points: [\n      {\n        id: articulo.id,\n        vector: embedding,\n        payload: {\n          articulo_id: articulo.id,\n          titulo: articulo.titulo,\n          categoria: articulo.categoria,\n          problema: articulo.problema,\n          sintomas: articulo.sintomas,\n          causa: articulo.causa,\n          diagnostico: articulo.diagnostico,\n          solucion: articulo.solucion,\n          validacion: articulo.validacion,\n          prevencion: articulo.prevencion,\n          contenido: articulo.contenido,\n          activo: articulo.activo,\n          verificado: articulo.verificado\n        }\n      }\n    ]\n  }\n};"
+      },
+      "id": "c6000000-0000-4000-8000-000000000007",
+      "name": "armarPunto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://qdrant:6333/collections/base_conocimiento_2/points?wait=true",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "c6000000-0000-4000-8000-000000000008",
+      "name": "guardar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "manualTrigger": {
+      "main": [
+        [
+          {
+            "node": "leerArchivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leerArchivo": {
+      "main": [
+        [
+          {
+            "node": "extraerTexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extraerTexto": {
+      "main": [
+        [
+          {
+            "node": "separarArticulos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "separarArticulos": {
+      "main": [
+        [
+          {
+            "node": "ifValido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ifValido": {
+      "main": [
+        [
+          {
+            "node": "dataEmbeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dataEmbeddings": {
+      "main": [
+        [
+          {
+            "node": "armarPunto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "armarPunto": {
+      "main": [
+        [
+          {
+            "node": "guardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

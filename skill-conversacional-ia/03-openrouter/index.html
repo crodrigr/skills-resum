@@ -64,28 +64,230 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 .t-kw{color:#c792ea}.t-str{color:#a5d6a7}.t-com{color:#8b99ad;font-style:italic}.t-ann{color:#ffcb6b}
 .t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
 </style>
+<style>body>nav{display:none}#inicio>.pv-inicio{margin:0;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}</style>
+<style>.descargar{display:inline-block;margin-top:.5rem;padding:.4rem .9rem;border-radius:8px;background:#ea580c;color:#fff;font-weight:600;text-decoration:none}</style>
 </head>
 <body>
 <header>
-  <p><a href="../index.html" style="color:#cbd5e1">← IA conversacional</a></p>
+  <p><a href="../index.html#proyectos" style="color:#cbd5e1">← IA conversacional</a></p>
   <h1>☁️ Modelos en la nube con OpenRouter</h1>
   <p>Módulo 03 · OpenRouter + Qdrant + n8n · conectar, indexar y consultar</p>
 </header>
 <nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Clave</a><a href="#p2" data-n="2">2. Probar</a><a href="#p3" data-n="3">3. Conectar</a><a href="#p4" data-n="4">4. Colección</a><a href="#p5" data-n="5">5. Indexar</a><a href="#p6" data-n="6">6. Revisar</a><a href="#p7" data-n="7">7. Consultar</a><a href="#p8" data-n="8">8. Preguntar</a><a href="#problemas">🚑 Ayuda</a></nav>
 <main>
 <section id="inicio">
-<h2>👋 Empieza aquí</h2>
+<details class="pv-ver pv-inicio" open><summary><h2>👋 Empieza aquí</h2></summary>
 <p><b>Vas a lograr</b> el mismo RAG con modelos en la nube, controlando cada llamada HTTP.</p><p><b>Necesitas</b> el entorno del curso encendido, <code>curl</code>, <code>python3</code> y una cuenta de OpenRouter. El modelo de vectores es de pago (coste muy bajo).</p><div class="nota">🔒 Tus preguntas y artículos <b>salen de tu PC</b> hacia OpenRouter y el proveedor del modelo. No envíes datos personales, claves ni documentos confidenciales.</div>
-<p>Haz los pasos <b>en orden</b>: ábrelos con <b>👁 Mostrar</b> y marca cada uno al terminar.</p>
+<p>Haz los pasos <b>en orden</b>: elige cada uno en la barra de pasos y márcalo al terminar.</p>
+<details id="arbol" class="pv-ver"><summary>🌳 El árbol del proyecto</summary><p>Una sola carpeta, <code>~/lab-conversacional-ia</code>.</p><div class="pv-arbol pv-arbol-fijo">lab-conversacional-ia/
+├── docker-compose.yml            ← los servicios
+├── documentos/                   ← lo que lee n8n
+│   └── documento-soporte.md      ← ya lo creaste en el proyecto 2
+└── 03-openrouter/
+    └── workflows/                ← tus flujos exportados</div></details></details>
 <div class="barra"><div id="avance"></div></div>
 <p id="cuenta"></p>
 </section>
 <section class="paso" id="p1">
 <h2><span class="num">1</span> Crea y verifica tu clave</h2>
-<p class="que">La necesitas para todas las llamadas.</p>
-<ol><li>Regístrate en <code>openrouter.ai</code>.</li><li>En <code>openrouter.ai/settings/keys</code> crea una clave, con límite de crédito.</li><li>Cópiala: no se vuelve a mostrar.</li></ol><p class="accion">Guárdala en la terminal sin que quede en el historial:</p><pre data-lang="bash"><code>read -rsp "Clave de OpenRouter: " OPENROUTER_API_KEY; echo
-export OPENROUTER_API_KEY</code></pre><p class="accion">Verifícala:</p><pre data-lang="bash"><code>curl -s https://openrouter.ai/api/v1/key \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" | python3 -m json.tool</code></pre><div class="nota">No escribas la clave en guías, workflows ni capturas.</div>
+<p class="que">La necesitas para todas las llamadas.</p><details class="pv-ver" data-cerrado><summary><span>📄 <code>documentos/documento-soporte.md</code> (ya creado en el proyecto 2)</span></summary><p class="nota-nuevo">✅ <b>Ya lo creaste</b> en <a href="../02-rag-documentos/index.html#p1">📚 RAG con documentos, paso 1</a>. Si lo tienes, no lo cambies. <b>Si no lo hiciste, créalo ahora</b> en <code>~/lab-conversacional-ia/documentos/</code> con este contenido.</p><p>Este flujo usa solo los artículos <code>ART-…</code>; el horario, el registro y la prioridad los ignora.</p><pre data-lang="texto" data-file="documentos/documento-soporte.md"><code># Base de conocimiento: soporte de la indexación con OpenRouter
+
+## Horario de atención
+La mesa de ayuda atiende de lunes a viernes, de 8:00 a. m. a 5:00 p. m.
+
+## Registro de incidentes
+Para registrar un incidente, el usuario debe indicar nombre completo, servicio afectado, descripción del problema y fecha/hora aproximada.
+
+## Prioridad
+Los incidentes críticos que interrumpen un servicio para todos los usuarios tienen prioridad alta.
+
+## ART-001. La colección de Qdrant tiene otra dimensión
+
+**ID:** 1
+**Categoría:** Qdrant
+**Activo:** true
+**Verificado:** true
+
+### Problema
+Al guardar un punto, Qdrant lo rechaza porque el vector no tiene el tamaño de la colección.
+
+### Síntomas
+- El nodo HTTP Request1 falla con "Vector dimension error".
+- La colección muestra size 768.
+
+### Posibles causas
+- Se está usando la colección base_conocimiento, creada en la Práctica 2 con nomic-embed-text (768 dimensiones).
+- El modelo de embeddings actual genera 1024 dimensiones.
+
+### Diagnóstico
+1. Consultar http://localhost:6343/collections/base_conocimiento_2.
+2. Comparar el campo size con la longitud del embedding.
+
+### Solución
+1. Crear la colección base_conocimiento_2 con size 1024 y distancia Cosine.
+2. Apuntar el nodo HTTP Request1 a esa colección.
+3. Ejecutar de nuevo el workflow de indexación.
+
+### Validación
+La colección muestra size 1024 y points_count mayor que cero.
+
+### Prevención
+Usar el mismo modelo de embeddings al indexar y al consultar.
+
+## ART-002. La colección no existe al guardar los puntos
+
+**ID:** 2
+**Categoría:** Qdrant
+**Activo:** true
+**Verificado:** true
+
+### Problema
+El workflow de indexación no puede guardar porque la colección base_conocimiento_2 no existe.
+
+### Síntomas
+- El nodo HTTP Request1 responde 404.
+
+### Posibles causas
+- No se creó la colección antes de ejecutar el workflow.
+- El nombre de la colección en la URL está mal escrito.
+
+### Diagnóstico
+1. Listar las colecciones en http://localhost:6343/collections.
+2. Revisar la URL del nodo HTTP Request1.
+
+### Solución
+1. Crear la colección base_conocimiento_2 con size 1024 y distancia Cosine.
+2. Ejecutar de nuevo el workflow.
+
+### Validación
+El nodo responde con estado completed.
+
+### Prevención
+Crear la colección antes de la primera indexación.
+
+## ART-003. OpenRouter rechaza la petición de embeddings
+
+**ID:** 3
+**Categoría:** OpenRouter
+**Activo:** true
+**Verificado:** true
+
+### Problema
+El nodo DataEmbeddings no obtiene el vector porque OpenRouter rechaza la petición.
+
+### Síntomas
+- Error 401 o 402 en el nodo DataEmbeddings.
+
+### Posibles causas
+- La clave de la API es incorrecta o se borró.
+- La cuenta no tiene créditos o la clave alcanzó su límite.
+
+### Diagnóstico
+1. Un error 401 indica un problema con la clave.
+2. Un error 402 indica un problema de saldo o de límite.
+
+### Solución
+1. Revisar la credencial de OpenRouter en n8n.
+2. Añadir créditos o ampliar el límite de la clave.
+3. Ejecutar de nuevo el workflow.
+
+### Validación
+El nodo DataEmbeddings devuelve data[0].embedding.
+
+### Prevención
+Vigilar el saldo y no escribir la clave dentro de los workflows.
+
+## ART-004. n8n no puede leer el documento
+
+**ID:** 4
+**Categoría:** n8n
+**Activo:** true
+**Verificado:** true
+
+### Problema
+El nodo de lectura de archivos no entrega el documento de soporte.
+
+### Síntomas
+- Aparece "Access to the file is not allowed".
+- El nodo no devuelve ningún elemento.
+
+### Posibles causas
+- La carpeta no está autorizada en N8N_RESTRICT_FILE_ACCESS_TO.
+- Se usó la ruta del PC en lugar de la ruta del contenedor.
+
+### Diagnóstico
+1. Revisar el volumen y las variables del servicio n8n en docker-compose.yml.
+2. Comprobar la ruta configurada en el nodo.
+
+### Solución
+1. Usar la ruta /data/documentos/documento-soporte.md.
+2. Definir N8N_RESTRICT_FILE_ACCESS_TO como /data/documentos.
+3. Aplicar el cambio con docker compose up -d n8n.
+
+### Validación
+El nodo muestra el archivo en la pestaña Binary.
+
+### Prevención
+Guardar los documentos en la carpeta documentos del repositorio.
+
+## ART-005. El embedding falla por texto demasiado largo
+
+**ID:** 5
+**Categoría:** OpenRouter
+**Activo:** true
+**Verificado:** false
+
+### Problema
+El modelo de embeddings no admite el artículo completo.
+
+### Solución
+Borrador pendiente de revisión: usar un modelo con mayor límite de tokens, como baai/bge-m3.</code></pre></details><details class="pv-ver" data-cerrado><summary><span>🐳 <code>docker-compose.yml</code> (ya creado en el proyecto 2)</span></summary><div class="nota">🧱 <b>Un solo entorno para todos los proyectos:</b> 🦙 Ollama ✅ · 🎯 Qdrant ✅ · 🤖 n8n ✅<br>🆕 se agrega aquí · ✅ ya lo tenías. Se conservan los volúmenes: modelos, datos y flujos.</div><p class="accion">Tu <code>~/lab-conversacional-ia/docker-compose.yml</code> completo:</p><p class="nota-nuevo">✅ <b>Ya lo creaste</b> en <a href="../02-rag-documentos/index.html#p1">📚 RAG con documentos, paso 1</a>. Si lo tienes, no lo cambies. <b>Si no lo hiciste, créalo ahora</b> y sigue allí los apartados para encender el entorno.</p><pre data-lang="yaml" data-file="docker-compose.yml"><code># El mismo archivo en todos los proyectos: solo se le agregan servicios
+name: lab-ia
+
+services:
+  ollama:
+    container_name: lab-ia-ollama
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11444:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  qdrant:
+    container_name: lab-ia-qdrant
+    image: qdrant/qdrant:v1.20.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6343:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  n8n:
+    container_name: lab-ia-n8n
+    image: n8nio/n8n:3.4.4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5688:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: clave123
+      N8N_SECURE_COOKIE: "false"
+      WEBHOOK_URL: http://localhost:5688/
+      N8N_RESTRICT_FILE_ACCESS_TO: /data/documentos
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./documentos:/data/documentos:ro
+
+volumes:
+  ollama_data:
+  qdrant_data:
+  n8n_data:</code></pre><pre data-lang="bash"><code>cd ~/lab-conversacional-ia
+mkdir -p documentos 03-openrouter/workflows
+docker compose up -d
+docker compose ps</code></pre></details>
+<details class="pv-ver" data-cerrado><summary>🔑 Crear la clave</summary><ol><li>Regístrate en <code>openrouter.ai</code>.</li><li>En <code>openrouter.ai/settings/keys</code> crea una clave, con límite de crédito.</li><li>Cópiala: no se vuelve a mostrar.</li></ol></details>
+<details class="pv-ver" data-cerrado><summary>✅ Verificar la clave</summary><p class="accion">Copia tu clave y pégala en el comando, en lugar de <code>PEGA_TU_CLAVE</code>. Haz lo mismo en los demás <code>curl</code>.</p><p class="accion">Verifícala:</p><pre data-lang="bash"><code>curl -s https://openrouter.ai/api/v1/key \
+  -H "Authorization: Bearer PEGA_TU_CLAVE" | python3 -m json.tool</code></pre><div class="nota">No escribas la clave en guías, workflows ni capturas.</div></details>
 <div class="ver">✅ <b>Debes ver:</b> un JSON con <code>limit</code> y <code>usage</code>.</div>
 <label class="hecho"><input type="checkbox" data-paso="1"> Paso 1 hecho</label>
 </section>
@@ -94,7 +296,7 @@ export OPENROUTER_API_KEY</code></pre><p class="accion">Verifícala:</p><pre dat
 <p class="que">Los gratuitos terminan en <code>:free</code>.</p>
 <p class="accion">Lista los gratuitos:</p><pre data-lang="bash"><code>curl -s https://openrouter.ai/api/v1/models \
   | python3 -c "import sys,json; [print(m['id']) for m in json.load(sys.stdin)['data'] if m['id'].endswith(':free')]"</code></pre><p class="accion">Primera petición:</p><pre data-lang="bash"><code>curl -s https://openrouter.ai/api/v1/chat/completions \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Authorization: Bearer PEGA_TU_CLAVE" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "openrouter/free",
@@ -102,14 +304,7 @@ export OPENROUTER_API_KEY</code></pre><p class="accion">Verifícala:</p><pre dat
       {"role": "system", "content": "Responde en español y en máximo dos frases."},
       {"role": "user", "content": "¿Qué es un contenedor?"}
     ]
-  }' | python3 -m json.tool</code></pre><p class="accion">Compara dos (cambia los nombres):</p><pre data-lang="bash"><code>for MODELO in "MODELO_1:free" "MODELO_2:free"; do
-  echo "=== $MODELO"
-  time curl -s https://openrouter.ai/api/v1/chat/completions \
-    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-    -H "Content-Type: application/json" \
-    -d "{\"model\":\"$MODELO\",\"messages\":[{\"role\":\"user\",\"content\":\"Explica qué es RAG en dos frases.\"}]}" \
-    | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['choices'][0]['message']['content'] if 'choices' in d else d)"
-done</code></pre><div class="nota">Gratuitos: 20 peticiones por minuto y 50 al día.</div>
+  }' | python3 -m json.tool</code></pre><div class="nota">Gratuitos: 20 peticiones por minuto y 50 al día.</div>
 <div class="ver">✅ <b>Debes ver:</b> el texto en <code>choices[0].message.content</code>.</div>
 <label class="hecho"><input type="checkbox" data-paso="2"> Paso 2 hecho</label>
 </section>
@@ -123,27 +318,24 @@ done</code></pre><div class="nota">Gratuitos: 20 peticiones por minuto y 50 al d
 <section class="paso" id="p4">
 <h2><span class="num">4</span> Crea la colección</h2>
 <p class="que">Propia, de 1024 dimensiones. Cada artículo de <code>documentos/documento-soporte.md</code> será un punto.</p>
-<pre data-lang="bash"><code>curl -s -X PUT http://localhost:6333/collections/base_conocimiento_2 \
+<p class="accion">🎯 Crear la colección en Qdrant:</p><p>Este comando <b>crea en Qdrant la colección</b> <code>base_conocimiento_2</code> si no existe. Una colección es como una tabla: allí se guardan los puntos (cada artículo con su vector).</p><ul><li><code>-X PUT</code>: pide crearla con el nombre que va al final de la dirección.</li><li><code>"size":1024</code>: cuántos números tiene cada vector; debe coincidir con el modelo de embeddings.</li><li><code>"distance":"Cosine"</code>: cómo mide Qdrant el parecido entre vectores.</li></ul><p>⚠️ Si la colección <b>ya existe</b>, no la cambia ni borra sus datos: responde con el error <code>already exists</code>. Puedes seguir si tiene <code>size</code> 1024.</p>
+<pre data-lang="bash"><code>curl -s -X PUT http://localhost:6343/collections/base_conocimiento_2 \
   -H 'content-type: application/json' \
   -d '{"vectors":{"size":1024,"distance":"Cosine"}}'</code></pre>
-<div class="ver">✅ <b>Debes ver:</b> <code>"status":"ok"</code>, o que ya existe con 1024.</div>
+<div class="ver">✅ <b>Debes ver:</b> <code>"status":"ok"</code>, o el error <code>already exists</code> si ya la habías creado.</div>
 <label class="hecho"><input type="checkbox" data-paso="4"> Paso 4 hecho</label>
 </section>
 <section class="paso" id="p5">
 <h2><span class="num">5</span> Indexa: workflow <code>06 - Indexación OpenRouter</code></h2>
 <p class="que">Un artículo = un punto. Solo entran los completos, activos y verificados.</p>
+
 <pre data-lang="texto"><code>manualTrigger → leerArchivo → extraerTexto → separarArticulos → ifValido
-                                              → dataEmbeddings → armarPunto → guardar</code></pre><p>Abre cada nodo para ver cómo buscarlo y configurarlo.</p><details class="nodo"><summary>A. <code>manualTrigger</code> <small>Trigger</small></summary><p class="ruta"><b>Buscar:</b> <span>Lienzo vacío</span> <b>→</b> <span>Add first step</span> <b>→</b> <span><code>manual</code></span> <b>→</b> <span><b>Trigger manually</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Nombre del nodo</td><td><code>manualTrigger</code></td></tr></table></div><div class="ver">El punto de partida.</div></details><details class="nodo"><summary>B. <code>leerArchivo</code> <small>Read/Write Files</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de manualTrigger</span> <b>→</b> <span><code>files</code></span> <b>→</b> <span><b>Read/Write Files from Disk</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Operation</td><td><b>Read File(s) From Disk</b></td></tr><tr><td>File(s) Selector</td><td><code>/data/documentos/documento-soporte.md</code></td></tr><tr><td>Nombre del nodo</td><td><code>leerArchivo</code></td></tr></table></div><div class="ver">1 item con el binario <code>data</code>.</div></details><details class="nodo"><summary>C. <code>extraerTexto</code> <small>Extract from File</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de leerArchivo</span> <b>→</b> <span><code>extract</code></span> <b>→</b> <span><b>Extract from File</b></span> <b>→</b> <span><b>Extract From Text File</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Input Binary Field</td><td><code>data</code></td></tr><tr><td>Destination Output Field</td><td><code>data</code></td></tr><tr><td>Nombre del nodo</td><td><code>extraerTexto</code></td></tr></table></div><div class="ver">El campo <code>data</code> con todo el Markdown.</div></details><details class="nodo"><summary>D. <code>separarArticulos</code> <small>Code</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de extraerTexto</span> <b>→</b> <span><code>code</code></span> <b>→</b> <span><b>Code in JavaScript</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Mode</td><td><b>Run Once for All Items</b></td></tr><tr><td>Nombre del nodo</td><td><code>separarArticulos</code></td></tr></table></div><pre data-lang="js"><code>const entrada = $input.first().json;
-const markdown = entrada.data;
-
-if (typeof markdown !== 'string' || !markdown.trim()) {
-  throw new Error('No se encontró el texto Markdown');
-}
-
-// Separar el documento en artículos
-const bloques = markdown
-  .split(/(?=^##\s+ART-\d+\b)/m)
-  .filter(bloque =&gt; /^##\s+ART-\d+\b/m.test(bloque));
+                                              → dataEmbeddings → armarPunto → guardar</code></pre><p>Abre cada nodo para ver cómo buscarlo y configurarlo.</p><details class="nodo"><summary>A. <code>manualTrigger</code> <small>Trigger</small></summary><p class="ruta"><b>Buscar:</b> <span>Lienzo vacío</span> <b>→</b> <span>Add first step</span> <b>→</b> <span><code>manual</code></span> <b>→</b> <span><b>Trigger manually</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Nombre del nodo</td><td><code>manualTrigger</code></td></tr></table></div><div class="ver">El punto de partida.</div></details><details class="nodo"><summary>B. <code>leerArchivo</code> <small>Read/Write Files</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de manualTrigger</span> <b>→</b> <span><code>files</code></span> <b>→</b> <span><b>Read/Write Files from Disk</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Operation</td><td><b>Read File(s) From Disk</b></td></tr><tr><td>File(s) Selector</td><td><code>/data/documentos/*</code></td></tr><tr><td>Nombre del nodo</td><td><code>leerArchivo</code></td></tr></table></div><div class="ver">Un item por cada archivo de <code>documentos/</code>, con el binario <code>data</code>. El <code>*</code> lee todos: solo se indexan los artículos <code>ART-…</code>, y no repitas un mismo ID en dos archivos.</div></details><details class="nodo"><summary>C. <code>extraerTexto</code> <small>Extract from File</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de leerArchivo</span> <b>→</b> <span><code>extract</code></span> <b>→</b> <span><b>Extract from File</b></span> <b>→</b> <span><b>Extract From Text File</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Input Binary Field</td><td><code>data</code></td></tr><tr><td>Destination Output Field</td><td><code>data</code></td></tr><tr><td>Nombre del nodo</td><td><code>extraerTexto</code></td></tr></table></div><div class="ver">El campo <code>data</code> con el Markdown de cada archivo.</div></details><details class="nodo"><summary>D. <code>separarArticulos</code> <small>Code</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de extraerTexto</span> <b>→</b> <span><code>code</code></span> <b>→</b> <span><b>Code in JavaScript</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Mode</td><td><b>Run Once for All Items</b></td></tr><tr><td>Nombre del nodo</td><td><code>separarArticulos</code></td></tr></table></div><pre data-lang="js"><code>// Llega un item por cada archivo de /data/documentos
+const bloques = $input.all().flatMap(item =&gt;
+  String(item.json.data || '')
+    .split(/(?=^##\s+ART-\d+\b)/m)
+    .filter(bloque =&gt; /^##\s+ART-\d+\b/m.test(bloque))
+);
 
 if (bloques.length === 0) {
   throw new Error('No se encontraron artículos');
@@ -260,15 +452,18 @@ return {
     ]
   }
 };</code></pre><div class="ver">4 items, cada uno con <code>points</code>.</div></details><details class="nodo"><summary>H. <code>guardar</code> <small>HTTP Request</small></summary><p class="ruta"><b>Buscar:</b> <span><b>+</b> de armarPunto</span> <b>→</b> <span><code>http</code></span> <b>→</b> <span><b>HTTP Request</b></span></p><p class="accion">Configurar:</p><div class="tabla"><table><tr><th>Campo</th><th>Valor</th></tr><tr><td>Method</td><td><code>PUT</code></td></tr><tr><td>URL</td><td><code>http://qdrant:6333/collections/base_conocimiento_2/points?wait=true</code></td></tr><tr><td>Authentication</td><td>None</td></tr><tr><td>Send Body</td><td>activado</td></tr><tr><td>Body Content Type</td><td>JSON</td></tr><tr><td>Specify Body</td><td><b>Using JSON</b></td></tr><tr><td>JSON (modo <i>Expression</i>)</td><td><code>{{ $json }}</code></td></tr><tr><td>Nombre del nodo</td><td><code>guardar</code></td></tr></table></div><div class="ver">4 respuestas con <code>"status": "completed"</code>.</div></details><p class="accion">Pulsa <b>Execute workflow</b>.</p>
+<div class="nota">💡 <b>Arma el flujo nodo por nodo</b> con los apartados de arriba. Si te atascas, descárgalo ya armado y compáralo.</div>
+<p><a class="descargar" download="guia-06-indexacion-openrouter.json" href="data:application/json;charset=utf-8,%7B%0A%20%20%22name%22%3A%20%2206%20-%20Indexaci%C3%B3n%20OpenRouter%22%2C%0A%20%20%22nodes%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c6000000-0000-4000-8000-000000000001%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22manualTrigger%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.manualTrigger%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%201%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%200%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22fileSelector%22%3A%20%22/data/documentos/%2A%22%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%7D%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c6000000-0000-4000-8000-000000000002%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22leerArchivo%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.readWriteFile%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%201%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%20220%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22operation%22%3A%20%22text%22%2C%0A%20%20%20%20%20%20%20%20%22binaryPropertyName%22%3A%20%22data%22%2C%0A%20%20%20%20%20%20%20%20%22destinationKey%22%3A%20%22data%22%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%7D%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c6000000-0000-4000-8000-000000000003%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22extraerTexto%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.extractFromFile%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%201%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%20440%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22jsCode%22%3A%20%22//%20Llega%20un%20item%20por%20cada%20archivo%20de%20/data/documentos%5Cnconst%20bloques%20%3D%20%24input.all%28%29.flatMap%28item%20%3D%3E%5Cn%20%20String%28item.json.data%20%7C%7C%20%27%27%29%5Cn%20%20%20%20.split%28/%28%3F%3D%5E%23%23%5C%5Cs%2BART-%5C%5Cd%2B%5C%5Cb%29/m%29%5Cn%20%20%20%20.filter%28bloque%20%3D%3E%20/%5E%23%23%5C%5Cs%2BART-%5C%5Cd%2B%5C%5Cb/m.test%28bloque%29%29%5Cn%29%3B%5Cn%5Cnif%20%28bloques.length%20%3D%3D%3D%200%29%20%7B%5Cn%20%20throw%20new%20Error%28%27No%20se%20encontraron%20art%C3%ADculos%27%29%3B%5Cn%7D%5Cn%5Cn//%20Extraer%20metadatos%5Cnfunction%20obtenerMeta%28texto%2C%20nombre%29%20%7B%5Cn%20%20const%20prefijo%20%3D%20%60%2A%2A%24%7Bnombre%7D%3A%2A%2A%60%3B%5Cn%20%20const%20linea%20%3D%20texto.split%28%27%5C%5Cn%27%29%5Cn%20%20%20%20.find%28l%20%3D%3E%20l.trim%28%29.startsWith%28prefijo%29%29%3B%5Cn%5Cn%20%20return%20linea%5Cn%20%20%20%20%3F%20linea.trim%28%29.slice%28prefijo.length%29.trim%28%29%5Cn%20%20%20%20%3A%20%27%27%3B%5Cn%7D%5Cn%5Cn//%20Extraer%20contenido%20de%20cada%20secci%C3%B3n%5Cnfunction%20obtenerSeccion%28texto%2C%20nombre%29%20%7B%5Cn%20%20const%20encabezado%20%3D%20nombre.replace%28/%5B.%2A%2B%3F%5E%24%7B%7D%28%29%7C%5B%5C%5C%5D%5C%5C%5C%5C%5D/g%2C%20%27%5C%5C%5C%5C%24%26%27%29%3B%5Cn%5Cn%20%20const%20regex%20%3D%20new%20RegExp%28%5Cn%20%20%20%20%27%5E%23%23%23%5C%5C%5C%5Cs%2B%27%20%2B%20encabezado%20%2B%5Cn%20%20%20%20%27%5C%5C%5C%5Cs%2A%5C%5C%5C%5Cn%28%5B%5C%5C%5C%5Cs%5C%5C%5C%5CS%5D%2A%3F%29%28%3F%3D%5E%23%23%23%5C%5C%5C%5Cs%2B%7C%5E%23%23%5C%5C%5C%5Cs%2BART-%5C%5C%5C%5Cd%2B%5C%5C%5C%5Cb%7C%28%3F%21%5B%5C%5C%5C%5Cs%5C%5C%5C%5CS%5D%29%29%27%2C%5Cn%20%20%20%20%27mi%27%5Cn%20%20%29%3B%5Cn%5Cn%20%20const%20coincidencia%20%3D%20texto.match%28regex%29%3B%5Cn%20%20return%20coincidencia%20%3F%20coincidencia%5B1%5D.trim%28%29%20%3A%20%27%27%3B%5Cn%7D%5Cn%5Cnconst%20resultado%20%3D%20bloques.map%28bloque%20%3D%3E%20%7B%5Cn%20%20const%20encabezado%20%3D%20bloque.match%28%5Cn%20%20%20%20/%5E%23%23%5C%5Cs%2BART-%28%5C%5Cd%2B%29%5C%5C.%3F%5C%5Cs%2A%28.%2B%29%24/m%5Cn%20%20%29%3B%5Cn%5Cn%20%20if%20%28%21encabezado%29%20%7B%5Cn%20%20%20%20throw%20new%20Error%28%27Encabezado%20de%20art%C3%ADculo%20inv%C3%A1lido%27%29%3B%5Cn%20%20%7D%5Cn%5Cn%20%20const%20articulo%20%3D%20%7B%5Cn%20%20%20%20id%3A%20Number%28obtenerMeta%28bloque%2C%20%27ID%27%29%20%7C%7C%20encabezado%5B1%5D%29%2C%5Cn%20%20%20%20titulo%3A%20encabezado%5B2%5D.trim%28%29%2C%5Cn%20%20%20%20categoria%3A%20obtenerMeta%28bloque%2C%20%27Categor%C3%ADa%27%29%2C%5Cn%20%20%20%20activo%3A%20obtenerMeta%28bloque%2C%20%27Activo%27%29.toLowerCase%28%29%20%3D%3D%3D%20%27true%27%2C%5Cn%20%20%20%20verificado%3A%20obtenerMeta%28bloque%2C%20%27Verificado%27%29.toLowerCase%28%29%20%3D%3D%3D%20%27true%27%2C%5Cn%20%20%20%20problema%3A%20obtenerSeccion%28bloque%2C%20%27Problema%27%29%2C%5Cn%20%20%20%20sintomas%3A%20obtenerSeccion%28bloque%2C%20%27S%C3%ADntomas%27%29%2C%5Cn%20%20%20%20causa%3A%20obtenerSeccion%28bloque%2C%20%27Posibles%20causas%27%29%2C%5Cn%20%20%20%20diagnostico%3A%20obtenerSeccion%28bloque%2C%20%27Diagn%C3%B3stico%27%29%2C%5Cn%20%20%20%20solucion%3A%20obtenerSeccion%28bloque%2C%20%27Soluci%C3%B3n%27%29%2C%5Cn%20%20%20%20validacion%3A%20obtenerSeccion%28bloque%2C%20%27Validaci%C3%B3n%27%29%2C%5Cn%20%20%20%20prevencion%3A%20obtenerSeccion%28bloque%2C%20%27Prevenci%C3%B3n%27%29%2C%5Cn%20%20%20%20contenido%3A%20bloque.trim%28%29%5Cn%20%20%7D%3B%5Cn%5Cn%20%20return%20%7B%20json%3A%20articulo%20%7D%3B%5Cn%7D%29%3B%5Cn%5Cnreturn%20resultado%3B%22%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c6000000-0000-4000-8000-000000000004%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22separarArticulos%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.code%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%202%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%20660%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22conditions%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22caseSensitive%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22leftValue%22%3A%20%22%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22typeValidation%22%3A%20%22strict%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22version%22%3A%202%0A%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%22conditions%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22id%22%3A%20%22valido%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22leftValue%22%3A%20%22%3D%7B%7B%5Cn%20%20Number.isInteger%28%24json.id%29%20%26%26%5Cn%20%20%24json.id%20%3E%200%20%26%26%5Cn%20%20typeof%20%24json.titulo%20%3D%3D%3D%20%27string%27%20%26%26%5Cn%20%20%24json.titulo.trim%28%29.length%20%3E%200%20%26%26%5Cn%20%20typeof%20%24json.categoria%20%3D%3D%3D%20%27string%27%20%26%26%5Cn%20%20%24json.categoria.trim%28%29.length%20%3E%200%20%26%26%5Cn%20%20typeof%20%24json.problema%20%3D%3D%3D%20%27string%27%20%26%26%5Cn%20%20%24json.problema.trim%28%29.length%20%3E%200%20%26%26%5Cn%20%20typeof%20%24json.solucion%20%3D%3D%3D%20%27string%27%20%26%26%5Cn%20%20%24json.solucion.trim%28%29.length%20%3E%200%20%26%26%5Cn%20%20typeof%20%24json.contenido%20%3D%3D%3D%20%27string%27%20%26%26%5Cn%20%20%24json.contenido.trim%28%29.length%20%3E%200%20%26%26%5Cn%20%20%24json.activo%20%3D%3D%3D%20true%20%26%26%5Cn%20%20%24json.verificado%20%3D%3D%3D%20true%5Cn%7D%7D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22rightValue%22%3A%20%22%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22operator%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22boolean%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22operation%22%3A%20%22true%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22singleValue%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22combinator%22%3A%20%22and%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%7D%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c6000000-0000-4000-8000-000000000005%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22ifValido%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.if%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%202.2%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%20880%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22method%22%3A%20%22POST%22%2C%0A%20%20%20%20%20%20%20%20%22url%22%3A%20%22https%3A//openrouter.ai/api/v1/embeddings%22%2C%0A%20%20%20%20%20%20%20%20%22authentication%22%3A%20%22predefinedCredentialType%22%2C%0A%20%20%20%20%20%20%20%20%22nodeCredentialType%22%3A%20%22openRouterApi%22%2C%0A%20%20%20%20%20%20%20%20%22sendBody%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%22bodyParameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22parameters%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22model%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22baai/bge-m3%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22input%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22%3D%7B%7B%20%24json.contenido%20%7D%7D%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22batching%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22batch%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22batchSize%22%3A%201%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22batchInterval%22%3A%202000%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c6000000-0000-4000-8000-000000000006%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22dataEmbeddings%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.httpRequest%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%204.2%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%201100%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22credentials%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22openRouterApi%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22id%22%3A%20%22OPENROUTER_CRED%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22OpenRouter%22%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22mode%22%3A%20%22runOnceForEachItem%22%2C%0A%20%20%20%20%20%20%20%20%22jsCode%22%3A%20%22const%20respuesta%20%3D%20%24json%3B%5Cn%5Cn//%20Recuperar%20el%20art%C3%ADculo%20original%5Cnconst%20articulo%20%3D%20%24%28%27separarArticulos%27%29.item.json%3B%5Cn%5Cn//%20Obtener%20el%20embedding%5Cnconst%20embedding%20%3D%20respuesta.data%3F.%5B0%5D%3F.embedding%3B%5Cn%5Cnif%20%28%21Array.isArray%28embedding%29%29%20%7B%5Cn%20%20throw%20new%20Error%28%27No%20se%20recibi%C3%B3%20un%20embedding%20v%C3%A1lido%27%29%3B%5Cn%7D%5Cn%5Cnif%20%28embedding.length%20%21%3D%3D%201024%29%20%7B%5Cn%20%20throw%20new%20Error%28%5Cn%20%20%20%20%60Dimensiones%20incorrectas%3A%20%24%7Bembedding.length%7D.%20Se%20esperaban%201024%60%5Cn%20%20%29%3B%5Cn%7D%5Cn%5Cnreturn%20%7B%5Cn%20%20json%3A%20%7B%5Cn%20%20%20%20points%3A%20%5B%5Cn%20%20%20%20%20%20%7B%5Cn%20%20%20%20%20%20%20%20id%3A%20articulo.id%2C%5Cn%20%20%20%20%20%20%20%20vector%3A%20embedding%2C%5Cn%20%20%20%20%20%20%20%20payload%3A%20%7B%5Cn%20%20%20%20%20%20%20%20%20%20articulo_id%3A%20articulo.id%2C%5Cn%20%20%20%20%20%20%20%20%20%20titulo%3A%20articulo.titulo%2C%5Cn%20%20%20%20%20%20%20%20%20%20categoria%3A%20articulo.categoria%2C%5Cn%20%20%20%20%20%20%20%20%20%20problema%3A%20articulo.problema%2C%5Cn%20%20%20%20%20%20%20%20%20%20sintomas%3A%20articulo.sintomas%2C%5Cn%20%20%20%20%20%20%20%20%20%20causa%3A%20articulo.causa%2C%5Cn%20%20%20%20%20%20%20%20%20%20diagnostico%3A%20articulo.diagnostico%2C%5Cn%20%20%20%20%20%20%20%20%20%20solucion%3A%20articulo.solucion%2C%5Cn%20%20%20%20%20%20%20%20%20%20validacion%3A%20articulo.validacion%2C%5Cn%20%20%20%20%20%20%20%20%20%20prevencion%3A%20articulo.prevencion%2C%5Cn%20%20%20%20%20%20%20%20%20%20contenido%3A%20articulo.contenido%2C%5Cn%20%20%20%20%20%20%20%20%20%20activo%3A%20articulo.activo%2C%5Cn%20%20%20%20%20%20%20%20%20%20verificado%3A%20articulo.verificado%5Cn%20%20%20%20%20%20%20%20%7D%5Cn%20%20%20%20%20%20%7D%5Cn%20%20%20%20%5D%5Cn%20%20%7D%5Cn%7D%3B%22%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c6000000-0000-4000-8000-000000000007%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22armarPunto%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.code%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%202%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%201320%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22method%22%3A%20%22PUT%22%2C%0A%20%20%20%20%20%20%20%20%22url%22%3A%20%22http%3A//qdrant%3A6333/collections/base_conocimiento_2/points%3Fwait%3Dtrue%22%2C%0A%20%20%20%20%20%20%20%20%22sendBody%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%22specifyBody%22%3A%20%22json%22%2C%0A%20%20%20%20%20%20%20%20%22jsonBody%22%3A%20%22%3D%7B%7B%20%24json%20%7D%7D%22%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%7D%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c6000000-0000-4000-8000-000000000008%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22guardar%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.httpRequest%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%204.2%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%201540%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22connections%22%3A%20%7B%0A%20%20%20%20%22manualTrigger%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22leerArchivo%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22leerArchivo%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22extraerTexto%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22extraerTexto%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22separarArticulos%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22separarArticulos%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22ifValido%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22ifValido%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22dataEmbeddings%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22dataEmbeddings%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22armarPunto%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22armarPunto%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22guardar%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%0A%20%20%7D%2C%0A%20%20%22settings%22%3A%20%7B%0A%20%20%20%20%22executionOrder%22%3A%20%22v1%22%0A%20%20%7D%0A%7D">⬇️ Descargar guia-06-indexacion-openrouter.json</a></p>
+<ol><li>En n8n crea un workflow nuevo y, en el menú <b>⋯</b>, elige <b>Import from File</b> con ese archivo.</li><li>Abre <code>dataEmbeddings</code> y selecciona tu credencial <b>OpenRouter</b>.</li><li>Comprueba que la colección del paso 4 existe y pulsa <b>Execute workflow</b>.</li></ol>
 <div class="ver">✅ <b>Debes ver:</b> 5 artículos, 4 por <i>true</i> y 4 guardados.</div>
 <label class="hecho"><input type="checkbox" data-paso="5"> Paso 5 hecho</label>
 </section>
 <section class="paso" id="p6">
 <h2><span class="num">6</span> Verifica Qdrant</h2>
 <p class="que">Comprueba tamaño y contenido.</p>
-<pre data-lang="bash"><code>curl -s http://localhost:6333/collections/base_conocimiento_2 | python3 -m json.tool | head -30
+<pre data-lang="bash"><code>curl -s http://localhost:6343/collections/base_conocimiento_2 | python3 -m json.tool | head -30
 
-curl -s -X POST http://localhost:6333/collections/base_conocimiento_2/points/scroll \
+curl -s -X POST http://localhost:6343/collections/base_conocimiento_2/points/scroll \
   -H 'content-type: application/json' \
   -d '{"limit":5,"with_payload":true}' | python3 -m json.tool</code></pre>
 <div class="ver">✅ <b>Debes ver:</b> <code>points_count</code> 4, <code>size</code> 1024 y las soluciones completas.</div>
@@ -351,17 +546,19 @@ return {
     output: respuesta
   }
 };</code></pre><div class="ver">El chat muestra <code>output</code>.</div></details>
+<div class="nota">💡 <b>Arma el flujo nodo por nodo</b> con los apartados de arriba. Si te atascas, descárgalo ya armado y compáralo.</div>
+<p><a class="descargar" download="guia-07-consulta-rag-openrouter.json" href="data:application/json;charset=utf-8,%7B%0A%20%20%22name%22%3A%20%2207%20-%20Consulta%20RAG%20OpenRouter%22%2C%0A%20%20%22nodes%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22public%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22responseMode%22%3A%20%22lastNode%22%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c7000000-0000-4000-8000-000000000001%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22whenChatMessageReceived%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22%40n8n/n8n-nodes-langchain.chatTrigger%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%201.4%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%200%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22webhookId%22%3A%20%22c7000000-0000-4000-8000-0000000000ff%22%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22jsCode%22%3A%20%22const%20pregunta%20%3D%20%24json.chatInput%3B%5Cn%5Cnif%20%28%21pregunta%20%7C%7C%20typeof%20pregunta%20%21%3D%3D%20%27string%27%29%20%7B%5Cn%20%20throw%20new%20Error%28%27No%20se%20recibi%C3%B3%20una%20pregunta%20v%C3%A1lida%27%29%3B%5Cn%7D%5Cn%5Cnreturn%20%7B%5Cn%20%20json%3A%20%7B%5Cn%20%20%20%20pregunta%3A%20pregunta.trim%28%29%2C%5Cn%20%20%20%20texto_embedding%3A%20%60Instruct%3A%20Given%20a%20technical%20support%20question%2C%20retrieve%20relevant%20troubleshooting%20articles.%5C%5CnQuery%3A%20%24%7Bpregunta.trim%28%29%7D%60%5Cn%20%20%7D%5Cn%7D%3B%22%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c7000000-0000-4000-8000-000000000002%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22prepararPregunta%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.code%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%202%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%20220%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22method%22%3A%20%22POST%22%2C%0A%20%20%20%20%20%20%20%20%22url%22%3A%20%22https%3A//openrouter.ai/api/v1/embeddings%22%2C%0A%20%20%20%20%20%20%20%20%22sendBody%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%22bodyParameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22parameters%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22model%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22baai/bge-m3%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22input%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22%3D%7B%7B%20%24json.texto_embedding%20%7D%7D%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%7D%2C%0A%20%20%20%20%20%20%20%20%22authentication%22%3A%20%22predefinedCredentialType%22%2C%0A%20%20%20%20%20%20%20%20%22nodeCredentialType%22%3A%20%22openRouterApi%22%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c7000000-0000-4000-8000-000000000003%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22embeddingPregunta%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.httpRequest%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%204.2%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%20440%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22credentials%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22openRouterApi%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22id%22%3A%20%22OPENROUTER_CRED%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22OpenRouter%22%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22method%22%3A%20%22POST%22%2C%0A%20%20%20%20%20%20%20%20%22url%22%3A%20%22http%3A//qdrant%3A6333/collections/base_conocimiento_2/points/search%22%2C%0A%20%20%20%20%20%20%20%20%22sendBody%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%22bodyParameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22parameters%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22vector%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22%3D%7B%7B%20%24json.data%5B0%5D.embedding%20%7D%7D%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22limit%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22%3D%7B%7B%203%20%7D%7D%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22with_payload%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22%3D%7B%7B%20true%20%7D%7D%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%7D%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c7000000-0000-4000-8000-000000000004%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22searchQdrant%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.httpRequest%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%204.2%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%20660%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22jsCode%22%3A%20%22const%20pregunta%20%3D%20%24%28%27whenChatMessageReceived%27%29.first%28%29.json.chatInput%3B%5Cn%5Cnconst%20resultados%20%3D%20%24input.first%28%29.json.result%20%7C%7C%20%5B%5D%3B%5Cn%5Cnconst%20contexto%20%3D%20resultados.map%28%28item%2C%20index%29%20%3D%3E%20%7B%5Cn%20%20const%20p%20%3D%20item.payload%3B%5Cn%5Cn%20%20return%20%60%5CnART%C3%8DCULO%20%24%7Bindex%20%2B%201%7D%5CnID%3A%20%24%7Bp.articulo_id%7D%5CnT%C3%8DTULO%3A%20%24%7Bp.titulo%7D%5CnCATEGOR%C3%8DA%3A%20%24%7Bp.categoria%7D%5CnRELEVANCIA%3A%20%24%7Bitem.score%7D%5Cn%5CnPROBLEMA%3A%5Cn%24%7Bp.problema%7D%5Cn%5CnS%C3%8DNTOMAS%3A%5Cn%24%7Bp.sintomas%7D%5Cn%5CnCAUSAS%3A%5Cn%24%7Bp.causa%7D%5Cn%5CnDIAGN%C3%93STICO%3A%5Cn%24%7Bp.diagnostico%7D%5Cn%5CnSOLUCI%C3%93N%3A%5Cn%24%7Bp.solucion%7D%5Cn%5CnVALIDACI%C3%93N%3A%5Cn%24%7Bp.validacion%7D%5Cn%5CnPREVENCI%C3%93N%3A%5Cn%24%7Bp.prevencion%7D%5Cn%60%3B%5Cn%7D%29.join%28%27%5C%5Cn-------------------------%5C%5Cn%27%29%3B%5Cn%5Cnreturn%20%5B%7B%5Cn%20%20json%3A%20%7B%5Cn%20%20%20%20pregunta%2C%5Cn%20%20%20%20contexto%2C%5Cn%20%20%20%20articulos_encontrados%3A%20resultados.length%5Cn%20%20%7D%5Cn%7D%5D%3B%22%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c7000000-0000-4000-8000-000000000005%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22prepareContext%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.code%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%202%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%20880%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22method%22%3A%20%22POST%22%2C%0A%20%20%20%20%20%20%20%20%22url%22%3A%20%22https%3A//openrouter.ai/api/v1/chat/completions%22%2C%0A%20%20%20%20%20%20%20%20%22sendBody%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%22bodyParameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22parameters%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22model%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22nvidia/nemotron-3-ultra-550b-a55b%3Afree%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22messages%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22%3D%7B%7B%20%5B%5Cn%20%20%7B%5Cn%20%20%20%20role%3A%20%5C%22system%5C%22%2C%5Cn%20%20%20%20content%3A%20%5C%22Eres%20un%20asistente%20especializado%20en%20soporte%20t%C3%A9cnico%20de%20TI.%20Responde%20en%20espa%C3%B1ol.%20Utiliza%20exclusivamente%20la%20informaci%C3%B3n%20del%20contexto%20proporcionado.%20No%20inventes%20procedimientos%20ni%20soluciones.%20Si%20el%20contexto%20no%20contiene%20informaci%C3%B3n%20suficiente%2C%20ind%C3%ADcalo%20claramente.%20Organiza%20las%20respuestas%20con%20problema%2C%20posibles%20causas%2C%20diagn%C3%B3stico%20y%20soluci%C3%B3n.%20Cita%20los%20art%C3%ADculos%20utilizados%20mediante%20su%20ID%20y%20t%C3%ADtulo.%5C%22%5Cn%20%20%7D%2C%5Cn%20%20%7B%5Cn%20%20%20%20role%3A%20%5C%22user%5C%22%2C%5Cn%20%20%20%20content%3A%20%5C%22CONTEXTO%20DE%20LA%20BASE%20DE%20CONOCIMIENTO%3A%5C%5Cn%5C%5Cn%5C%22%20%2B%20%24json.contexto%20%2B%20%5C%22%5C%5Cn%5C%5CnPREGUNTA%20DEL%20USUARIO%3A%5C%5Cn%5C%22%20%2B%20%24json.pregunta%5Cn%20%20%7D%5Cn%5D%20%7D%7D%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%22options%22%3A%20%7B%7D%2C%0A%20%20%20%20%20%20%20%20%22authentication%22%3A%20%22predefinedCredentialType%22%2C%0A%20%20%20%20%20%20%20%20%22nodeCredentialType%22%3A%20%22openRouterApi%22%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c7000000-0000-4000-8000-000000000006%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22generateAnswer%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.httpRequest%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%204.2%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%201100%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22credentials%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22openRouterApi%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22id%22%3A%20%22OPENROUTER_CRED%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22OpenRouter%22%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22parameters%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22jsCode%22%3A%20%22const%20respuesta%20%3D%20%24json.choices%3F.%5B0%5D%3F.message%3F.content%3B%5Cn%5Cnif%20%28%21respuesta%29%20%7B%5Cn%20%20throw%20new%20Error%28%27El%20modelo%20no%20gener%C3%B3%20una%20respuesta%27%29%3B%5Cn%7D%5Cn%5Cnreturn%20%7B%5Cn%20%20json%3A%20%7B%5Cn%20%20%20%20output%3A%20respuesta%5Cn%20%20%7D%5Cn%7D%3B%22%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22id%22%3A%20%22c7000000-0000-4000-8000-000000000007%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22formatResponse%22%2C%0A%20%20%20%20%20%20%22type%22%3A%20%22n8n-nodes-base.code%22%2C%0A%20%20%20%20%20%20%22typeVersion%22%3A%202%2C%0A%20%20%20%20%20%20%22position%22%3A%20%5B%0A%20%20%20%20%20%20%20%201320%2C%0A%20%20%20%20%20%20%20%200%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22connections%22%3A%20%7B%0A%20%20%20%20%22whenChatMessageReceived%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22prepararPregunta%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22prepararPregunta%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22embeddingPregunta%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22embeddingPregunta%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22searchQdrant%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22searchQdrant%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22prepareContext%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22prepareContext%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22generateAnswer%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%22generateAnswer%22%3A%20%7B%0A%20%20%20%20%20%20%22main%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22node%22%3A%20%22formatResponse%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22index%22%3A%200%0A%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%0A%20%20%7D%2C%0A%20%20%22settings%22%3A%20%7B%0A%20%20%20%20%22executionOrder%22%3A%20%22v1%22%0A%20%20%7D%0A%7D">⬇️ Descargar guia-07-consulta-rag-openrouter.json</a></p>
+<ol><li>En n8n crea un workflow nuevo y, en el menú <b>⋯</b>, elige <b>Import from File</b> con ese archivo.</li><li>En <code>embeddingPregunta</code> y en <code>generateAnswer</code> selecciona tu credencial <b>OpenRouter</b>.</li><li>Indexa antes con el flujo del paso 5 y pulsa <b>Open chat</b>.</li></ol>
 <div class="ver">✅ <b>Debes ver:</b> el chat responde citando artículos.</div>
 <label class="hecho"><input type="checkbox" data-paso="7"> Paso 7 hecho</label>
 </section>
 <section class="paso" id="p8">
 <h2><span class="num">8</span> Prueba el chat</h2>
-<p class="que">Incluye una pregunta que no esté en el documento.</p>
-<div class="tabla"><table><tr><th>Pregunta</th><th>Qué esperar</th></tr><tr><td><code>Qdrant rechaza mis puntos por la dimensión del vector</code></td><td>Cita el artículo 1</td></tr><tr><td><code>OpenRouter me responde 402</code></td><td>Cita el artículo 3</td></tr><tr><td><code>n8n dice que no tiene acceso al archivo</code></td><td>Cita el artículo 4</td></tr><tr><td><code>¿Cómo configuro una impresora?</code></td><td>No hay información suficiente</td></tr></table></div>
+<p class="que">Las primeras tienen respuesta en los artículos; las últimas no.</p>
+<div class="tabla"><table><tr><th>Pregunta</th><th>Qué esperar</th></tr><tr><td><code>Qdrant rechaza mis puntos por la dimensión del vector</code></td><td>Cita el artículo 1</td></tr><tr><td><code>OpenRouter me responde 402</code></td><td>Cita el artículo 3</td></tr><tr><td><code>n8n dice que no tiene acceso al archivo</code></td><td>Cita el artículo 4</td></tr><tr><td>Me sale "Vector dimension error" en HTTP Request1</td><td>Cita el artículo 1: crear <code>base_conocimiento_2</code> con size 1024 y Cosine, y reindexar</td></tr><tr><td>¿Cómo compruebo que la colección quedó bien?</td><td>Cita el artículo 1: size 1024 y points_count mayor que cero</td></tr><tr><td>HTTP Request1 responde 404</td><td>Cita el artículo 2: la colección no existe o su nombre está mal escrito</td></tr><tr><td>¿Qué significa un error 401 en DataEmbeddings?</td><td>Cita el artículo 3: problema con la clave</td></tr><tr><td>¿Cómo evito quedarme sin saldo o exponer mi clave?</td><td>Cita el artículo 3: vigilar el saldo y no escribir la clave en los workflows</td></tr><tr><td>Aparece "Access to the file is not allowed"</td><td>Cita el artículo 4: revisar <code>N8N_RESTRICT_FILE_ACCESS_TO</code> y usar la ruta del contenedor</td></tr><tr><td><code>¿Cómo configuro una impresora?</code></td><td>No hay información suficiente</td></tr><tr><td>El embedding falla porque el texto es demasiado largo</td><td>El artículo 5 no se indexó (sin verificar): no debe citarlo</td></tr><tr><td>¿Cuál es el horario de atención?</td><td>No hay información suficiente: este flujo solo indexa los artículos <code>ART-…</code></td></tr><tr><td>¿Cuánto cuesta una licencia de Windows?</td><td>No hay información suficiente</td></tr></table></div>
 <div class="ver">✅ <b>Debes ver:</b> artículos correctos según los <code>score</code> de <code>searchQdrant</code>.</div>
 <label class="hecho"><input type="checkbox" data-paso="8"> Paso 8 hecho</label>
 </section>
-<section id="fin"><h2>📦 Entrega</h2><ul><li><label><input type="checkbox"> Salida de la verificación de la clave, <b>sin mostrar la clave</b>.</label></li><li><label><input type="checkbox"> Captura de los workflows ejecutados.</label></li><li><label><input type="checkbox"> <code>points_count</code>, <code>size</code> y un punto con su <code>payload</code>.</label></li><li><label><input type="checkbox"> Respuesta a una pregunta fuera de la base.</label></li></ul></section>
 <h2 class="titulo">Extras (opcionales)</h2><details class="extra" id="problemas"><summary>🚑 Algo falló</summary><div class="tabla"><table><tr><th>Síntoma</th><th>Causa</th><th>Solución</th></tr><tr><td><code>401</code></td><td>Clave incorrecta, borrada o variable vacía</td><td>Repite el Paso 1 y revisa la credencial en n8n.</td></tr><tr><td><code>402</code></td><td>Sin saldo o límite de la clave agotado</td><td>Revisa el Paso 2 y tus créditos.</td></tr><tr><td><code>403</code></td><td>Presupuesto o restricción de la cuenta</td><td>Revisa los límites de la clave.</td></tr><tr><td><code>429</code></td><td>Demasiadas peticiones, tuyas o del proveedor</td><td>Espera o usa otro modelo.</td></tr><tr><td>Ningún proveedor disponible para el modelo</td><td>Tu configuración de privacidad lo excluye</td><td>Revisa https://openrouter.ai/settings/privacy. Algunos proveedores pueden usar tus datos para entrenar.</td></tr><tr><td><code>The file ... doesn't exist</code> o el nodo no devuelve datos</td><td>Falta el documento o la ruta es otra</td><td>Revisa <code>documentos/documento-soporte.md</code>.</td></tr><tr><td><code>No se encontraron artículos</code></td><td>Encabezados con otro formato</td><td>Usa <code>## ART-001. Título</code>.</td></tr><tr><td><code>401</code> / <code>402</code></td><td>Clave incorrecta o sin créditos</td><td>Ver Práctica 5.</td></tr><tr><td><code>Dimensiones incorrectas</code></td><td>Modelo que no genera 1024</td><td>Usa <code>baai/bge-m3</code>.</td></tr><tr><td><code>404</code> al guardar</td><td>La colección no existe</td><td>Paso 2.</td></tr><tr><td><code>Vector dimension error</code></td><td>La URL apunta a una colección de 768</td><td>Usa <code>base_conocimiento_2</code> en el nodo 3.8.</td></tr><tr><td>Error de longitud o de tokens en el embedding</td><td>Modelo con límite bajo</td><td>Nodo 3.6: usa <code>baai/bge-m3</code>.</td></tr><tr><td><code>404</code> en <code>SearchQdrant</code></td><td>La colección no existe</td><td>Práctica 6, Paso 2.</td></tr><tr><td>Artículos que no tienen relación</td><td>Modelo distinto al indexar y consultar</td><td>Paso 1: unifica el modelo y reindexa.</td></tr><tr><td><code>El modelo no generó una respuesta</code></td><td>El proveedor devolvió un error</td><td>Revisa la salida de <code>GenerateAnswer</code>.</td></tr></table></div></details><details class="extra" id="experimentos"><summary>🎯 Experimentos</summary><ol><li>Ejecuta la indexación dos veces: ¿cambia <code>points_count</code>?</li><li>Marca ART-005 como verificado y reindexa.</li><li>Pon ART-002 como inactivo: ¿desaparece de Qdrant?</li><li>Cambia <code>limit</code> a 1 y a 5.</li><li>Quita la instrucción de <code>texto_embedding</code> y compara los <code>score</code>.</li></ol></details>
 </main>
 
@@ -386,7 +583,7 @@ const LENGUAJES = {
     ['attr', '\\b[A-Za-z_]\\w*(?=\\s*:)'], ['fn', '\\b[A-Za-z_]\\w*(?=\\()'], ['num', '\\b\\d+(?:\\.\\d+)?\\b']]),
   bash: patron([['com', '#.*$'], ['str', CADENA], ['fn', '^(?:docker|curl|echo|openssl)\\b|(?<=\\$\\()openssl'],
     ['attr', '(?<=\\s)--?[A-Za-z][\\w-]*'], ['num', '\\b\\d+\\b']]),
-  yaml: patron([['com', '#.*$'], ['str', CADENA], ['attr', '^\\s*[\\w.-]+(?=:)'],
+  yaml: patron([['com', '#.*$'], ['str', CADENA], ['attr', '^[ \\t]*[\\w.-]+(?=:)'],
     ['ann', '\\$\\{[^}]*\\}'], ['num', '\\b\\d+(?:\\.\\d+)*[a-z]?\\b']]),
   texto: patron([['ann', '[→─└┴┐]+'], ['kw', '\\b(?:true|false)\\b']])
 };
@@ -474,5 +671,261 @@ document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () =
 addEventListener('hashchange', abrir);
 abrir();
 </script>
+<style id="visor-css">
+.pv-ver{margin-top:1rem}.pv-ver>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer;list-style:none;font-weight:700}
+.pv-ver>summary::-webkit-details-marker{display:none}
+.pv-ver>summary::after{content:"👁 Mostrar";font-weight:400;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937}
+.pv-ver[open]>summary::after{content:"🙈 Ocultar"}
+.pv .paso .ver-btn{display:none}.pv .paso h2{cursor:default}
+.pv-barra button,.pv-avance button{font:inherit;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937;cursor:pointer}
+.pv-barra{display:flex;flex-wrap:wrap;gap:.4rem}
+.pv-barra button[aria-pressed="true"]{background:#1f2937;border-color:#1f2937;color:#fff;font-weight:600}
+.pv-barra button.listo::after{content:" ✔";color:#16a34a}
+.pv-avance{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-top:1rem}
+.pv-avance button.sig{background:#ea580c;border-color:#ea580c;color:#fff;font-weight:600}
+.pv-arbol{background:#111827;color:#e5e7eb;border-radius:10px;padding:.8rem 1rem;overflow:auto;font:.85rem/1.4 ui-monospace,monospace;white-space:pre;margin:.3rem 0 .8rem}
+.pv-arbol .nuevo,.pv-arbol-fijo .nuevo{color:#9ece6a;font-weight:700}
+.pv-ayuda{color:#6b7280;font-size:.92rem;margin:.6rem 0 .2rem}
+.pv-archivo{margin-bottom:1rem}.pv-archivo p{margin:.6rem 0 .2rem}
+.pv-archivo pre{max-height:none}
+@media print{.paso[hidden]{display:block!important}.pv-barra,.pv-avance{display:none}}
+</style>
+<script id="visor">
+/* El proyecto paso a paso: se ve un paso a la vez y la carpeta va creciendo */
+(() => {
+  const pasos = [...document.querySelectorAll('section.paso')];
+  if (!pasos.length) return;
+  document.body.classList.add('pv');
+  const crear = (tag, clase, html = '') => Object.assign(document.createElement(tag), { className: clase, innerHTML: html });
+  const texto = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const CLAVE_VISOR = 'visor:' + location.pathname;
+
+  /* Árbol con los archivos creados hasta un paso; los nuevos van en verde */
+  const raiz = 'lab-conversacional-ia';
+  function arbol(rutas, nuevas) {
+    const base = {};
+    rutas.forEach(r => {
+      const partes = r.split('/'), nombre = partes.pop();
+      partes.reduce((n, c) => n[c + '/'] ??= {}, base)[nombre] = nuevas.has(r);
+    });
+    const lineas = [`📁 ${raiz}/`];
+    const bajar = (nodo, margen) => Object.entries(nodo).forEach(([nombre, hijo], i, todos) => {
+      while (typeof hijo === 'object') {
+        const dentro = Object.entries(hijo);
+        if (dentro.length !== 1 || typeof dentro[0][1] !== 'object') break;
+        nombre += dentro[0][0]; hijo = dentro[0][1];
+      }
+      const ultimo = i === todos.length - 1;
+      lineas.push(margen + (ultimo ? '└── ' : '├── ') + (hijo === true ? `<span class="nuevo">${texto(nombre)}  ← nuevo</span>` : texto(nombre)));
+      if (typeof hijo === 'object') bajar(hijo, margen + (ultimo ? '    ' : '│   '));
+    });
+    bajar(base, '');
+    return crear('div', 'pv-arbol', lineas.join('\n'));
+  }
+
+  const archivos = pasos.map(p => [...p.querySelectorAll('pre[data-file]')].map(pre => ({ ruta: pre.dataset.file, pre })));
+  const todos = archivos.flat();
+  const titulos = pasos.map((p, i) => document.querySelector(`nav a[data-n="${i + 1}"]`)?.textContent.trim() || `${i + 1}. Paso`);
+
+  pasos.forEach((p, i) => {
+    p.querySelector('h2').onclick = null;
+    const cuerpo = p.querySelector('.cuerpo') || p.lastElementChild;
+    cuerpo.hidden = false;
+    archivos[i].forEach(a => { const d = a.pre.closest('details'); if (d && !('cerrado' in d.dataset)) d.open = true; });
+    const hasta = archivos.slice(0, i + 1).flat().map(a => a.ruta);
+    if (hasta.length) {
+      const caja = crear('details', 'pv-ver', `<summary>🌳 Cómo va quedando la carpeta</summary><p class="pv-ayuda">${archivos[i].length ? 'En <b style="color:#2f9e44">verde</b>, lo nuevo de este paso.' : 'La carpeta no cambia en este paso.'}</p>`);
+      caja.append(arbol(hasta, new Set(archivos[i].map(a => a.ruta))));
+      cuerpo.before(caja);
+    }
+  });
+
+  /* Último paso: todos los archivos juntos */
+  const vistas = [...pasos];
+  if (todos.length) {
+    const fin = crear('section', 'pv-final', `<h2>✅ Código completo</h2><p>Los ${todos.length} archivos del proyecto, enteros y listos para copiar.</p>`);
+    fin.id = 'codigo-completo';
+    fin.append(arbol(todos.map(a => a.ruta), new Set()));
+    todos.forEach(({ ruta, pre }) => {
+      const copia = pre.cloneNode(true);
+      copia.removeAttribute('data-file');
+      const boton = crear('button', 'copiar', 'Copiar');
+      boton.type = 'button';
+      boton.onclick = () => navigator.clipboard.writeText(pre.textContent).then(
+        () => boton.textContent = '¡Copiado!', () => boton.textContent = 'Selecciona y copia');
+      const caja = crear('div', 'codigo');
+      caja.append(copia, boton);
+      const bloque = crear('details', 'pv-ver pv-archivo', `<summary>📄 <code>${texto(ruta)}</code></summary>`);
+      bloque.append(caja);
+      fin.append(bloque);
+    });
+    pasos.at(-1).after(fin);
+    vistas.push(fin);
+    titulos.push('✅ Código completo');
+  }
+
+  const barra = crear('section', 'pv-caja', '<h2>🪜 El proyecto paso a paso</h2><p class="pv-ayuda">Se ve un paso a la vez. Inténtalo antes de pasar al siguiente.</p>');
+  const botones = crear('div', 'pv-barra');
+  barra.append(botones);
+  pasos[0].before(barra);
+
+  let actual = 0;
+  function ver(k, subir) {
+    actual = k;
+    vistas.forEach((v, i) => v.hidden = i !== k);
+    [...botones.children].forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+    try { localStorage.setItem(CLAVE_VISOR, k); } catch (e) {}
+    if (subir) barra.scrollIntoView({ block: 'start' });
+  }
+  const marcar = () => pasos.forEach((p, i) => botones.children[i].classList.toggle('listo', !!p.querySelector('[data-paso]')?.checked));
+  titulos.forEach((t, i) => {
+    const b = crear('button', '');
+    b.type = 'button';
+    b.textContent = t;
+    b.onclick = () => ver(i);
+    botones.append(b);
+  });
+  vistas.forEach((v, i) => {
+    const nav = crear('div', 'pv-avance');
+    const ir = (k, etiqueta, clase) => {
+      const b = crear('button', clase);
+      b.type = 'button';
+      b.textContent = etiqueta;
+      b.onclick = () => ver(k, true);
+      return b;
+    };
+    nav.append(i ? ir(i - 1, '← Paso anterior', '') : crear('span', ''),
+               i < vistas.length - 1 ? ir(i + 1, `Siguiente: ${titulos[i + 1].replace(/^\d+\. /, '')} →`, 'sig') : crear('span', ''));
+    v.append(nav);
+  });
+  document.addEventListener('change', e => { if (e.target.matches('[data-paso]')) marcar(); });
+
+  /* Un enlace a un paso, o a algo que está dentro, lo pone a la vista */
+  function porEnlace() {
+    let destino = null;
+    try { destino = location.hash && document.querySelector(location.hash); } catch (e) {}
+    const k = destino ? vistas.findIndex(v => v === destino || v.contains(destino)) : -1;
+    if (k < 0) return false;
+    ver(k);
+    destino.scrollIntoView({ block: 'start' });
+    return true;
+  }
+  addEventListener('hashchange', porEnlace);
+  document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => setTimeout(porEnlace)));
+  marcar();
+  if (!porEnlace()) {
+    let guardado = 0;
+    try { guardado = Number(localStorage.getItem(CLAVE_VISOR)) || 0; } catch (e) {}
+    ver(Math.min(guardado, vistas.length - 1));
+  }
+})();
+</script>
+<script id="plegables">
+/* Todos los pasos como el primero: cada apartado queda plegado con su título */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const raiz = paso.querySelector(':scope > .cuerpo') || [...paso.children].find(c => c.matches('div:not([class])')) || paso;
+  const nodos = raiz.querySelectorAll(':scope > details.nodo');
+  if (nodos.length && /Indexa:|Consulta:|Pregunta:|los dos flujos/.test(paso.querySelector('h2').textContent)) {   // indexar y consultar: el workflow en un solo apartado
+    const hijos = [...raiz.children], fin = hijos.findIndex(e => e.matches('.ver, label'));
+    const caja = document.createElement('details'), titulo = document.createElement('summary');
+    caja.className = 'pv-ver';
+    caja.dataset.cerrado = '';
+    titulo.textContent = /flujos/.test(paso.querySelector('h2').textContent) ? '🧩 Los dos flujos' : `🧩 El workflow, nodo por nodo (${nodos.length} nodos)`;
+    hijos[0].before(caja);
+    caja.append(titulo, ...hijos.slice(0, fin < 0 ? hijos.length : fin));
+    return;
+  }
+  const CONTENIDO = '.codigo, pre, .tabla, table, ol, ul, .pv-arbol';
+  const corta = e => e.matches('h2, details, .ver, label, .hecho, .pv-nav, .pv-avance, .que, .flujo, script') || e.querySelector('[data-paso]');
+  const grupos = [];
+  let grupo = null;
+  const nuevo = titulo => grupos.push(grupo = { titulo, partes: [], util: false });
+  [...raiz.children].forEach(e => {
+    if (corta(e)) { grupo = null; return; }
+    if (e.matches('p.accion, h3, h4')) { nuevo(e.innerHTML.replace(/:\s*$/, '')); grupo.partes.push(e); e.hidden = true; return; }
+    const esBloque = e.matches(CONTENIDO);
+    if (e.matches('.nota')) return;              // los avisos quedan a la vista
+    if (!grupo) nuevo('');
+    grupo.partes.push(e);
+    if (esBloque) grupo.util = true;
+  });
+  grupos.filter(g => g.util).forEach(g => {
+    const caja = document.createElement('details'), titulo = document.createElement('summary');
+    caja.className = 'pv-ver';
+    caja.dataset.cerrado = '';
+    const codigo = g.partes.map(p => (p.matches('pre') ? p : p.querySelector('pre'))).find(Boolean);
+    const cabeceras = g.partes.map(p => [...p.querySelectorAll('tr:first-child th')].map(th => th.textContent)).find(c => c.length);
+    titulo.innerHTML = g.titulo ? `<span>${g.titulo}</span>`
+      : codigo ? (/^\s*(docker|cd )/.test(codigo.textContent) ? '🐳 Comandos de Docker' : /^\s*curl/.test(codigo.textContent) ? '⌨️ Probar desde la terminal' : '📄 Código')
+      : cabeceras ? `📋 ${cabeceras.join(' · ')}` : '🪜 Instrucciones';
+    g.partes[0].before(caja);
+    caja.append(titulo, ...g.partes);
+  });
+});
+</script>
+<style>
+.paso h2 .num{cursor:pointer}.paso h2 .num:hover,.paso h2 .num:focus-visible{box-shadow:0 0 0 4px #2563eb44}
+.paso.sin-cuerpo>*:not(h2):not(.pv-avance){display:none!important}
+.paso.sin-cuerpo h2::after{content:"clic en el número para mostrar";margin-left:auto;font-size:.8rem;font-weight:400;color:#6b7280}
+.nodo>summary .orden{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;margin-right:.4rem;border-radius:50%;background:#2563eb;color:#fff;font-size:.85rem;font-weight:700}
+</style>
+<script id="numeros">
+/* Clic en el número: oculta o muestra el paso. Los nodos llevan número y se abren o cierran igual. */
+document.querySelectorAll('.paso h2 .num').forEach(num => {
+  const paso = num.closest('.paso');
+  num.tabIndex = 0;
+  num.setAttribute('role', 'button');
+  num.title = 'Ocultar o mostrar este paso';
+  num.setAttribute('aria-expanded', 'true');
+  const alternar = e => { e.stopPropagation(); num.setAttribute('aria-expanded', !paso.classList.toggle('sin-cuerpo')); };
+  num.addEventListener('click', alternar);
+  num.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(e); } });
+});
+document.querySelectorAll('details.nodo > summary').forEach(s => {
+  const texto = s.firstChild, m = texto.nodeType === 3 && texto.textContent.match(/^([A-Z])\.\s*/);
+  if (!m) return;
+  texto.textContent = texto.textContent.slice(m[0].length);
+  const n = document.createElement('span');
+  n.className = 'orden';
+  n.textContent = m[1].charCodeAt(0) - 64;
+  s.prepend(n);
+});
+</script>
+<script id="debes-ver">
+/* «Debes ver» queda dentro del apartado que se muestra u oculta */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const raiz = paso.querySelector(':scope > .cuerpo') || [...paso.children].find(c => c.matches('div:not([class])')) || paso;
+  raiz.querySelectorAll(':scope > .ver').forEach(ver => {
+    const cajas = [...raiz.querySelectorAll(':scope > details[data-cerrado]')]
+      .filter(c => c.compareDocumentPosition(ver) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const titulo = c => c.querySelector(':scope > summary').textContent;
+    let caja = cajas.find(c => /verificar los modelos/i.test(titulo(c))) || cajas.filter(c => !/opcional/i.test(titulo(c))).pop();
+    if (!caja) {
+      caja = document.createElement('details');
+      caja.className = 'pv-ver';
+      caja.dataset.cerrado = '';
+      caja.innerHTML = '<summary>✅ Qué debes ver</summary>';
+      ver.before(caja);
+    }
+    caja.append(ver);
+  });
+});
+</script>
+<style>.extras-caja{background:#fff;border:1px solid #e5e1d6;border-radius:14px;padding:.8rem 1.2rem;margin:1rem 0}.extras-caja>summary h2{margin:0}</style>
+<script id="extras">
+/* «Extras (opcionales)» se muestra u oculta completo */
+document.querySelectorAll('h2.titulo').forEach(h => {
+  if (!h.textContent.startsWith('Extras')) return;
+  const caja = document.createElement('details'), resumen = document.createElement('summary');
+  caja.className = 'pv-ver extras-caja';
+  caja.dataset.cerrado = '';
+  const resto = [];
+  for (let e = h.nextElementSibling; e && e.matches('details.extra'); e = e.nextElementSibling) resto.push(e);
+  h.before(caja);
+  resumen.append(h);
+  caja.append(resumen, ...resto);
+});
+</script>
+<style>.pv-avance{display:none!important}</style>
 </body>
 </html>

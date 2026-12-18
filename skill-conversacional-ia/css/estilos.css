@@ -322,6 +322,7 @@ body.clase .temas .tema { white-space: normal; }
 .empieza > summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; cursor: pointer; list-style: none; }
 .empieza > summary::-webkit-details-marker { display: none; }
 .empieza > summary h2 { margin: 0; }
+.empieza { margin-bottom: 1.1rem; }
 .empieza > summary::after, .ver-caja > summary::after { content: "👁 Mostrar"; font-size: .9rem; padding: .4rem .8rem; border: 1px solid var(--linea); border-radius: 8px; }
 .empieza[open] > summary::after, .ver-caja[open] > summary::after { content: "🙈 Ocultar"; }
 .ver-caja { border: 1px solid var(--linea); border-radius: 10px; padding: .6rem .9rem; margin-top: .8rem; }

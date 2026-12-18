@@ -400,7 +400,7 @@
     contenido.innerHTML = `
       <section class="bloque">
         <h1>${g.emoji} ${escapar(g.titulo)}</h1>
-        <details class="empieza" open>
+        <details class="empieza">
           <summary><h2>👋 Empieza aquí</h2></summary>
           ${md(g.entrada)}
           <h3>🧰 Necesitas</h3>

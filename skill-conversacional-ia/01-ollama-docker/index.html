@@ -64,7 +64,8 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 .t-kw{color:#c792ea}.t-str{color:#a5d6a7}.t-com{color:#8b99ad;font-style:italic}.t-ann{color:#ffcb6b}
 .t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
 </style>
-<style>body>nav{display:none}#inicio>.pv-inicio{margin:0;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}</style>
+<style>body>nav{display:none}#inicio>.pv-inicio{margin:0 0 1.1rem;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}</style>
+<style id="necesitas-css">.necesitas{margin:1rem 0;padding:.9rem 1.2rem 1rem;border:1px solid #e5e1d6;border-radius:12px;background:#f8f7f2}.necesitas p{margin:0 0 .6rem}.necesitas ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;list-style:none;margin:0;padding:0}.necesitas li{margin:0;padding:.45rem .7rem .45rem 1.9rem;position:relative;background:#fff;border:1px solid #e5e1d6;border-radius:8px;font-size:.92rem;line-height:1.35}.necesitas li::before{content:"✓";position:absolute;left:.7rem;color:#2563eb;font-weight:700}@media(max-width:760px){.necesitas ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.necesitas ul{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <header>
@@ -75,8 +76,8 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 <nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Verificar</a><a href="#p2" data-n="2">2. Compose</a><a href="#p3" data-n="3">3. Levantar</a><a href="#p4" data-n="4">4. Modelo</a><a href="#p5" data-n="5">5. Conversar</a><a href="#p6" data-n="6">6. API</a><a href="#p7" data-n="7">7. Ajustar</a><a href="#problemas">🚑 Ayuda</a></nav>
 <main>
 <section id="inicio">
-<details class="pv-ver pv-inicio" open><summary><h2>👋 Empieza aquí</h2></summary>
-<p><b>Vas a lograr</b> un modelo de lenguaje funcionando en tu PC y consultarlo desde la terminal y por HTTP.</p><p><b>Necesitas</b> Docker y Docker Compose, unos 8 GB de RAM libres y 4 GB de disco.</p><div class="nota">ℹ️ Este es el comienzo del entorno <code>incidents</code>: los demás proyectos le agregan servicios. Si ya hiciste otro, <code>lab-ia-ollama</code> está listo: salta los pasos 1 a 3.</div>
+<details class="pv-ver pv-inicio"><summary><h2>👋 Empieza aquí</h2></summary>
+<p><b>Vas a lograr</b> un modelo de lenguaje funcionando en tu PC y consultarlo desde la terminal y por HTTP.</p><div class="necesitas"><p><b>🧰 Necesitas</b></p><ul><li>Docker y Docker Compose</li><li>Unos 8 GB de RAM libres</li><li>4 GB de disco</li></ul></div><div class="nota">ℹ️ Este es el comienzo del entorno <code>incidents</code>: los demás proyectos le agregan servicios. Si ya hiciste otro, <code>lab-ia-ollama</code> está listo: salta los pasos 1 a 3.</div>
 <p>Haz los pasos <b>en orden</b>: elige cada uno en la barra de pasos y márcalo al terminar.</p>
 <details id="arbol" class="pv-ver"><summary>🌳 El árbol del proyecto</summary><p>Una sola carpeta, <code>~/lab-conversacional-ia</code>.</p><div class="pv-arbol pv-arbol-fijo">lab-conversacional-ia/
 ├── docker-compose.yml            ← los servicios
@@ -542,6 +543,16 @@ document.querySelectorAll('details.nodo > summary').forEach(s => {
   n.className = 'orden';
   n.textContent = m[1].charCodeAt(0) - 64;
   s.prepend(n);
+});
+</script>
+<style id="pasos-ocultos">.paso h2{display:flex;align-items:center;flex-wrap:wrap;cursor:pointer!important}.paso h2::after,.paso.sin-cuerpo h2::after{content:"🙈 Ocultar";margin-left:auto;font-size:.9rem;font-weight:400;color:#1f2937;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff}.paso.sin-cuerpo h2::after{content:"👁 Mostrar"}</style>
+<script id="pasos-cerrados">
+/* Cada paso empieza oculto: se abre con su título o su número */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const h = paso.querySelector(':scope > h2'), num = h.querySelector('.num');
+  paso.classList.add('sin-cuerpo');
+  num.setAttribute('aria-expanded', 'false');
+  h.onclick = () => num.click();
 });
 </script>
 <script id="debes-ver">

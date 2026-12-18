@@ -64,8 +64,9 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 .t-kw{color:#c792ea}.t-str{color:#a5d6a7}.t-com{color:#8b99ad;font-style:italic}.t-ann{color:#ffcb6b}
 .t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
 </style>
-<style>body>nav{display:none}#inicio>.pv-inicio{margin:0;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}</style>
+<style>body>nav{display:none}#inicio>.pv-inicio{margin:0 0 1.1rem;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}</style>
 <style>.descargar{display:inline-block;margin-top:.5rem;padding:.4rem .9rem;border-radius:8px;background:#ea580c;color:#fff;font-weight:600;text-decoration:none}</style>
+<style id="necesitas-css">.necesitas{margin:1rem 0;padding:.9rem 1.2rem 1rem;border:1px solid #e5e1d6;border-radius:12px;background:#f8f7f2}.necesitas p{margin:0 0 .6rem}.necesitas ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;list-style:none;margin:0;padding:0}.necesitas li{margin:0;padding:.45rem .7rem .45rem 1.9rem;position:relative;background:#fff;border:1px solid #e5e1d6;border-radius:8px;font-size:.92rem;line-height:1.35}.necesitas li::before{content:"✓";position:absolute;left:.7rem;color:#2563eb;font-weight:700}@media(max-width:760px){.necesitas ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.necesitas ul{grid-template-columns:1fr}}</style>
 </head>
 <body data-motor="ollama">
 <header>
@@ -76,14 +77,14 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 <nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Postgres</a><a href="#p2" data-n="2">2. Tablas</a><a href="#p3" data-n="3">3. Conexión</a><a href="#p4" data-n="4">4. Indexar</a><a href="#p5" data-n="5">5. Consultar</a><a href="#p6" data-n="6">6. Probar</a><a href="#problemas">🚑 Ayuda</a></nav>
 <main>
 <section id="inicio">
-<details class="pv-ver pv-inicio" open><summary><h2>👋 Empieza aquí</h2></summary>
+<details class="pv-ver pv-inicio"><summary><h2>👋 Empieza aquí</h2></summary>
 <div class="motor" role="group" aria-label="Con qué modelo trabajar">
 <b>Trabajar con:</b>
 <button type="button" data-motor="ollama">🦙 Ollama (en tu PC)</button>
 <button type="button" data-motor="openrouter">☁️ OpenRouter (en la nube)</button>
 </div>
 <p><b>Vas a lograr</b> que el chat responda usando los artículos guardados en tablas SQL.</p>
-<p class="solo-ollama"><b>Necesitas</b> las Prácticas 1 a 3 (Ollama en marcha con <code>qwen2.5:3b</code> y <code>nomic-embed-text</code>). No hace falta clave ni saldo.</p><p class="solo-openrouter"><b>Necesitas</b> la Práctica 7 terminada (credencial de OpenRouter en n8n y chat funcionando).</p>
+<div class="necesitas solo-ollama"><p><b>🧰 Necesitas</b></p><ul><li>Las Prácticas 1 a 3</li><li>Ollama en marcha con <code>qwen2.5:3b</code> y <code>nomic-embed-text</code></li><li>No hace falta clave ni saldo</li></ul></div><div class="necesitas solo-openrouter"><p><b>🧰 Necesitas</b></p><ul><li>La Práctica 7 terminada</li><li>La credencial de OpenRouter en n8n</li><li>El chat funcionando</li></ul></div>
 <div class="flujo"><span>🐘 Postgres guarda los artículos</span><b>→</b><span>🎯 Qdrant encuentra cuál se parece</span><b>→</b><span>💬 El modelo redacta</span></div>
 <div class="nota solo-ollama">🏠 <b>Privado:</b> con Ollama, el texto de tus artículos y tus preguntas <b>no salen de tu PC</b>. En CPU las respuestas tardan más.</div><div class="nota solo-openrouter">🔒 El texto que indexas <b>sale de tu PC</b> hacia OpenRouter. No uses datos personales ni confidenciales.</div>
 <p>Haz los pasos <b>en orden</b>: elige cada uno en la barra de pasos y márcalo al terminar.</p>
@@ -966,6 +967,16 @@ document.querySelectorAll('details.nodo > summary').forEach(s => {
   n.className = 'orden';
   n.textContent = m[1].charCodeAt(0) - 64;
   s.prepend(n);
+});
+</script>
+<style id="pasos-ocultos">.paso h2{display:flex;align-items:center;flex-wrap:wrap;cursor:pointer!important}.paso h2::after,.paso.sin-cuerpo h2::after{content:"🙈 Ocultar";margin-left:auto;font-size:.9rem;font-weight:400;color:#1f2937;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff}.paso.sin-cuerpo h2::after{content:"👁 Mostrar"}</style>
+<script id="pasos-cerrados">
+/* Cada paso empieza oculto: se abre con su título o su número */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const h = paso.querySelector(':scope > h2'), num = h.querySelector('.num');
+  paso.classList.add('sin-cuerpo');
+  num.setAttribute('aria-expanded', 'false');
+  h.onclick = () => num.click();
 });
 </script>
 <script id="debes-ver">

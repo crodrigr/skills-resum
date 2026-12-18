@@ -64,8 +64,9 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 .t-kw{color:#c792ea}.t-str{color:#a5d6a7}.t-com{color:#8b99ad;font-style:italic}.t-ann{color:#ffcb6b}
 .t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
 </style>
-<style>body>nav{display:none}#inicio>.pv-inicio{margin:0;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}</style>
+<style>body>nav{display:none}#inicio>.pv-inicio{margin:0 0 1.1rem;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}</style>
 <style>.descargar{display:inline-block;margin-top:.5rem;padding:.4rem .9rem;border-radius:8px;background:#ea580c;color:#fff;font-weight:600;text-decoration:none}</style>
+<style id="necesitas-css">.necesitas{margin:1rem 0;padding:.9rem 1.2rem 1rem;border:1px solid #e5e1d6;border-radius:12px;background:#f8f7f2}.necesitas p{margin:0 0 .6rem}.necesitas ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;list-style:none;margin:0;padding:0}.necesitas li{margin:0;padding:.45rem .7rem .45rem 1.9rem;position:relative;background:#fff;border:1px solid #e5e1d6;border-radius:8px;font-size:.92rem;line-height:1.35}.necesitas li::before{content:"✓";position:absolute;left:.7rem;color:#2563eb;font-weight:700}@media(max-width:760px){.necesitas ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.necesitas ul{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <header>
@@ -76,8 +77,8 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 <nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Clave</a><a href="#p2" data-n="2">2. Probar</a><a href="#p3" data-n="3">3. Conectar</a><a href="#p4" data-n="4">4. Colección</a><a href="#p5" data-n="5">5. Indexar</a><a href="#p6" data-n="6">6. Revisar</a><a href="#p7" data-n="7">7. Consultar</a><a href="#p8" data-n="8">8. Preguntar</a><a href="#problemas">🚑 Ayuda</a></nav>
 <main>
 <section id="inicio">
-<details class="pv-ver pv-inicio" open><summary><h2>👋 Empieza aquí</h2></summary>
-<p><b>Vas a lograr</b> el mismo RAG con modelos en la nube, controlando cada llamada HTTP.</p><p><b>Necesitas</b> el entorno del curso encendido, <code>curl</code>, <code>python3</code> y una cuenta de OpenRouter. El modelo de vectores es de pago (coste muy bajo).</p><div class="nota">🔒 Tus preguntas y artículos <b>salen de tu PC</b> hacia OpenRouter y el proveedor del modelo. No envíes datos personales, claves ni documentos confidenciales.</div>
+<details class="pv-ver pv-inicio"><summary><h2>👋 Empieza aquí</h2></summary>
+<p><b>Vas a lograr</b> el mismo RAG con modelos en la nube, controlando cada llamada HTTP.</p><div class="necesitas"><p><b>🧰 Necesitas</b></p><ul><li>El entorno del curso encendido</li><li><code>curl</code> y <code>python3</code></li><li>Una cuenta de OpenRouter (el modelo de vectores es de pago, de coste muy bajo)</li></ul></div><div class="nota">🔒 Tus preguntas y artículos <b>salen de tu PC</b> hacia OpenRouter y el proveedor del modelo. No envíes datos personales, claves ni documentos confidenciales.</div>
 <p>Haz los pasos <b>en orden</b>: elige cada uno en la barra de pasos y márcalo al terminar.</p>
 <details id="arbol" class="pv-ver"><summary>🌳 El árbol del proyecto</summary><p>Una sola carpeta, <code>~/lab-conversacional-ia</code>.</p><div class="pv-arbol pv-arbol-fijo">lab-conversacional-ia/
 ├── docker-compose.yml            ← los servicios
@@ -889,6 +890,16 @@ document.querySelectorAll('details.nodo > summary').forEach(s => {
   n.className = 'orden';
   n.textContent = m[1].charCodeAt(0) - 64;
   s.prepend(n);
+});
+</script>
+<style id="pasos-ocultos">.paso h2{display:flex;align-items:center;flex-wrap:wrap;cursor:pointer!important}.paso h2::after,.paso.sin-cuerpo h2::after{content:"🙈 Ocultar";margin-left:auto;font-size:.9rem;font-weight:400;color:#1f2937;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff}.paso.sin-cuerpo h2::after{content:"👁 Mostrar"}</style>
+<script id="pasos-cerrados">
+/* Cada paso empieza oculto: se abre con su título o su número */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const h = paso.querySelector(':scope > h2'), num = h.querySelector('.num');
+  paso.classList.add('sin-cuerpo');
+  num.setAttribute('aria-expanded', 'false');
+  h.onclick = () => num.click();
 });
 </script>
 <script id="debes-ver">

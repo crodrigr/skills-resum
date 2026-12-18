@@ -173,6 +173,22 @@
   const modal = document.getElementById("modal");
   const APARTADOS = ["📘 ¿Qué es?", "🎯 ¿Para qué sirve?", "✅ ¿Por qué usarlo?", "⚠️ Ojo con esto"];
 
+  // Unidad 1: origen, fechas y evolución de Spring Boot.
+  function verHistoria() {
+    modal.className = "ancho";
+    modal.style.setProperty("--c", "#2f9e44");
+    modal.innerHTML = `
+      <div class="modal-titulo">
+        <h2 id="modal-titulo">🕰️ Spring Boot: origen y evolución</h2>
+        <button type="button" data-cerrar-modal aria-label="Cerrar">✖</button>
+      </div>
+      <div class="md">${window.mdAHtml(window.HISTORIA, c => `<pre>${escapar(c)}</pre>`)}</div>
+      <p>🔗 <b>Fuentes:</b> ${window.HISTORIA_FUENTES.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>
+      <div class="botones"><button type="button" class="principal" data-cerrar-modal>Entendido</button></div>`;
+    modal.showModal();
+    modal.scrollTop = 0;
+  }
+
   // Ventana ancha con todos los verbos y los códigos de estado (rama «Principios REST»).
   function verHttp() {
     const H = window.HTTP;
@@ -467,7 +483,7 @@
       <section class="bloque">
         <h1>${escapar(u.extra ? `${u.emoji} ${u.titulo}` : rotulo(u))}</h1>
         <p class="frase">${texto(u.frase)}</p>
-        <div class="analogia">💡 <b>Para explicarlo:</b> ${texto(u.analogia)}<br><button type="button" class="mas" data-mas="" aria-haspopup="dialog">📖 Ver más</button></div>
+        <div class="analogia">💡 <b>Para explicarlo:</b> ${texto(u.analogia)}<br><button type="button" class="mas" data-mas="" aria-haspopup="dialog">📖 Ver más</button>${u.n === 1 ? ` <button type="button" class="mas" data-historia aria-haspopup="dialog">🕰️ Historia y evolución</button>` : ""}</div>
       </section>
       ${u.secuencia ? `<section class="bloque" id="secuencia">
         <h2>🔄 Cómo funciona: autenticación y autorización</h2>
@@ -933,6 +949,7 @@
       contenido.querySelectorAll("#paso-ejercicios .propuesto").forEach(d => { d.hidden = k !== "todos" && d.dataset.nivel !== k; });
     }
     if (e.target.closest("[data-http]")) verHttp();
+    if (e.target.closest("[data-historia]")) verHistoria();
     const mas = e.target.closest("[data-mas]");
     if (mas) verMas(unidades.find(x => `#u${x.n}` === location.hash), mas.dataset.mas === "" ? null : Number(mas.dataset.mas));
   });

@@ -18,7 +18,6 @@ html body .pe-cabecera h1 { margin-left: auto; margin-right: auto; }
 .pe-barra > div { height: 100%; width: 0; background: #2f9e44; transition: width .3s; }
 .pe-avance p { margin: .6rem 0 0; }
 .pasos-botones button.pe-listo { border-color: #2f9e44; }
-.pasos-botones button.pe-listo::after { content: " ✔"; color: #2f9e44; }
 details.pe-nodo { border: 1px solid var(--linea); border-radius: 10px; padding: 0 1rem; margin-bottom: .8rem; }
 details.pe-nodo > summary { cursor: pointer; font-weight: 600; padding: .75rem 0; }
 details.pe-nodo[open] > summary { border-bottom: 1px solid var(--linea); margin-bottom: 1rem; }

@@ -280,10 +280,20 @@
     visor.prepend(avanceDe(claveDe(visor, botones.length), botones, visor));
   }
 
+  /* Los botones de paso llevan número y nombre, sin emojis. */
+  function soloNumero(b) {
+    const texto = b.textContent.replace(/\d\uFE0F?\u20E3|[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim()
+      .replace(/^(\d+\.)(\s*\d+\.)+/, "$1");
+    const k = [...b.parentElement.children].indexOf(b);
+    const nuevoTexto = /^\d+\. /.test(texto) || /^código completo/i.test(texto) ? texto : `${k + 1}. ${texto}`;
+    if (b.textContent !== nuevoTexto) b.textContent = nuevoTexto;
+  }
+
   function estandarizar() {
     transformar();
     contenido.querySelectorAll(".sol:not([data-pe])").forEach(s => { s.dataset.pe = "1"; convertirSolucion(s); });
     contenido.querySelectorAll(".visor:not([data-pe]):not(.visor-proy)").forEach(decorar);
+    contenido.querySelectorAll(".pasos-botones button").forEach(soloNumero);
   }
 
   new MutationObserver(estandarizar).observe(contenido, { childList: true, subtree: true });

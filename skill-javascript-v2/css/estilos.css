@@ -366,7 +366,6 @@ pre .v { color: #bb9af7; }
 /* Proyectos: un paso a la vez, todo plegado y con aire */
 .avance-proy p { margin: .6rem 0 0; }
 .visor-proy .pasos-botones [data-paso].listo { border-color: #2f9e44; }
-.visor-proy .pasos-botones [data-paso].listo::after { content: " ✔"; color: #8bee9e; }
 .paso-proy { border: 1px solid var(--linea); border-radius: 14px; background: #121429; padding: 1.1rem 1.4rem; margin-bottom: 1rem; }
 .paso-proy > h2 { display: flex; align-items: center; gap: .9rem; margin: 0; font-size: 1.2rem; }
 .paso-proy > h2[role=button] { cursor: pointer; }

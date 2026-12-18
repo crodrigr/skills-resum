@@ -137,7 +137,7 @@
   let mermaidListo = false;
   function dibujarDiagramas() {      // solo los que están a la vista: oculto, Mermaid no puede medirlos
     if (!window.mermaid) return;
-    if (!mermaidListo) { window.mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" }); mermaidListo = true; }
+    if (!mermaidListo) { window.mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict" }); mermaidListo = true; }
     const nodos = [...contenido.querySelectorAll("pre.mermaid:not([data-processed])")].filter(n => n.offsetParent !== null);
     if (nodos.length) window.mermaid.run({ nodes: nodos }).catch(() => {});
   }

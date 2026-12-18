@@ -6,58 +6,58 @@
 <title>Asistente con API: frontend, Spring Boot y n8n</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f6f4ee;color:#1f2937;font:16px/1.55 "Segoe UI",Ubuntu,system-ui,sans-serif}
-header{background:#1f2937;color:#fff;padding:1.8rem 1rem;text-align:center}
+body{margin:0;background:#161933;color:#e2e5f8;font:16px/1.55 "Segoe UI",Ubuntu,system-ui,sans-serif}
+header{background:#12142a;color:#fff;padding:1.8rem 1rem;text-align:center}
 header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0;color:#cbd5e1}
-nav{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e5e1d6;padding:.5rem;display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center}
-nav a{color:#1f2937;text-decoration:none;font-size:.9rem;padding:.2rem .6rem;border-radius:20px;background:#f1efe8}
+nav{position:sticky;top:0;z-index:2;background:#121429;border-bottom:1px solid #292c60;padding:.5rem;display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center}
+nav a{color:#e2e5f8;text-decoration:none;font-size:.9rem;padding:.2rem .6rem;border-radius:20px;background:#181b37}
 main{max-width:980px;margin:0 auto;padding:1rem}
-section{background:#fff;border:1px solid #e5e1d6;border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1rem;scroll-margin-top:6rem}
+section{background:#121429;border:1px solid #292c60;border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1rem;scroll-margin-top:6rem}
 h2{margin:.1rem 0 .6rem;font-size:1.3rem}h3{margin:1.1rem 0 .4rem;font-size:1.05rem}
 .tabla{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{border:1px solid #e5e1d6;padding:.35rem .6rem;text-align:left;vertical-align:top}th{background:#f1efe8}
-code{background:#f1efe8;border-radius:4px;padding:0 .25rem;font-size:.9em}
+th,td{border:1px solid #292c60;padding:.35rem .6rem;text-align:left;vertical-align:top}th{background:#181b37}
+code{background:#181b37;border-radius:4px;padding:0 .25rem;font-size:.9em}
 .codigo{position:relative;margin:.5rem 0}
-pre{background:#111827;color:#e5e7eb;border-radius:10px;padding:.9rem;overflow-x:auto;font-size:.83rem;line-height:1.45;margin:0}
+pre{background:#0c0d1b;color:#e5e7eb;border-radius:10px;padding:.9rem;overflow-x:auto;font-size:.83rem;line-height:1.45;margin:0}
 pre code{background:none;padding:0}
 .copiar{position:absolute;top:.4rem;right:.4rem;font-size:.75rem}
-button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:.3rem .7rem;font:inherit}
+button{cursor:pointer;border:1px solid #292c60;background:#121429;border-radius:8px;padding:.3rem .7rem;font:inherit}
 button.principal{background:#2563eb;border-color:#2563eb;color:#fff}
-.nota{border-left:6px solid #f59e0b;background:#fffbeb;padding:.6rem .9rem;border-radius:8px;margin:.6rem 0}
+.nota{border-left:6px solid #f59e0b;background:#151831;padding:.6rem .9rem;border-radius:8px;margin:.6rem 0}
 .flujo{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.4rem 0}
-.flujo span{border:2px solid var(--c,#2563eb);border-radius:8px;padding:.2rem .6rem;font-size:.88rem;background:#fff}
+.flujo span{border:2px solid var(--c,#2563eb);border-radius:8px;padding:.2rem .6rem;font-size:.88rem;background:#121429}
 .flujo b{color:#9ca3af}
-details{border:1px solid #e5e1d6;border-radius:10px;padding:.5rem .8rem;margin:.5rem 0}
+details{border:1px solid #292c60;border-radius:10px;padding:.5rem .8rem;margin:.5rem 0}
 summary{cursor:pointer;font-weight:600}
-.lab{background:#eff6ff;border-color:#bfdbfe}
+.lab{background:#12253e;border-color:#255693}
 .acciones{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
-.lab table{background:#fff}
+.lab table{background:#121429}
 .lab td button{font-size:.8rem;padding:.1rem .45rem}
-.chip{display:inline-block;border-radius:20px;padding:0 .55rem;font-size:.8rem;background:#e5e7eb;white-space:nowrap}
-.ok{background:#dcfce7;color:#166534}.pend{background:#fef3c7;color:#92400e}.mal{background:#fee2e2;color:#991b1b}
+.chip{display:inline-block;border-radius:20px;padding:0 .55rem;font-size:.8rem;background:#191d3b;white-space:nowrap}
+.ok{background:#134324;color:#8beeb1}.pend{background:#1b1f3f;color:#f3af86}.mal{background:#411313;color:#ee8b8b}
 #registro{min-height:3.5rem;white-space:pre-wrap}
 .quiz button{margin:.2rem .3rem .2rem 0}
 .resp{font-weight:600;min-height:1.5rem}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .num{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#2563eb;color:#fff;font-size:1.05rem;margin-right:.3rem}
-.que{color:#4b5563;margin-top:0}
+.que{color:#9da4e7;margin-top:0}
 .accion{margin:1rem 0 .3rem;font-weight:600}
-.nodo{border-left:4px solid #bfdbfe;padding-left:.8rem;margin:1.1rem 0}.nodo h3{margin:.2rem 0}.nodo small{color:#6b7280;font-weight:400}
-.ver{background:#f0fdf4;border-left:6px solid #22c55e;border-radius:8px;padding:.6rem .9rem;margin:1rem 0 .6rem}
-.hecho{display:inline-block;border:1px solid #cbd5e1;border-radius:8px;padding:.35rem .8rem;cursor:pointer}
+.nodo{border-left:4px solid #255693;padding-left:.8rem;margin:1.1rem 0}.nodo h3{margin:.2rem 0}.nodo small{color:#9da4e7;font-weight:400}
+.ver{background:#123f20;border-left:6px solid #22c55e;border-radius:8px;padding:.6rem .9rem;margin:1rem 0 .6rem}
+.hecho{display:inline-block;border:1px solid #292c60;border-radius:8px;padding:.35rem .8rem;cursor:pointer}
 .paso.listo{border-color:#22c55e}.paso.listo .num,nav a.listo{background:#16a34a;color:#fff}
-.barra{height:10px;background:#e5e7eb;border-radius:9px;overflow:hidden}#avance{height:100%;width:0;background:#22c55e}
+.barra{height:10px;background:#191d3b;border-radius:9px;overflow:hidden}#avance{height:100%;width:0;background:#22c55e}
 .titulo{margin:1.5rem 0 .5rem}
-.extra{background:#fff;padding:.8rem 1.1rem;scroll-margin-top:6rem}.extra.lab{background:#eff6ff}
+.extra{background:#121429;padding:.8rem 1.1rem;scroll-margin-top:6rem}.extra.lab{background:#12253e}
 .paso h2{display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.1rem 0}
 .paso h2 .ver-btn{margin-left:auto;font-size:.85rem;font-weight:400;white-space:nowrap}
 .paso .que{margin-bottom:0}
-details.nodo{border:0;border-left:4px solid #bfdbfe;border-radius:0;margin:.5rem 0;padding:.3rem .8rem}
+details.nodo{border:0;border-left:4px solid #255693;border-radius:0;margin:.5rem 0;padding:.3rem .8rem}
 details.nodo summary{font-size:1.05rem}details.nodo[open]{border-left-color:#2563eb}
-.ruta span{display:inline-block;border:1px solid #cbd5e1;border-radius:8px;padding:0 .5rem;margin:.15rem 0;background:#f8fafc}
+.ruta span{display:inline-block;border:1px solid #292c60;border-radius:8px;padding:0 .5rem;margin:.15rem 0;background:#13162d}
 body[data-motor="ollama"] .solo-openrouter,body[data-motor="openrouter"] .solo-ollama{display:none}
-.motor{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:#f1efe8;border-radius:10px;padding:.6rem .8rem}
+.motor{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:#181b37;border-radius:10px;padding:.6rem .8rem}
 .motor button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
 td pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2.4rem}td .codigo{margin:.3rem 0 0}
 .columnas{table-layout:fixed;min-width:560px}
@@ -69,8 +69,9 @@ pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:
 .t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
 </style>
 <style>:not(pre)>code{overflow-wrap:anywhere}</style>
-<style>.flujo.cuadro{justify-content:center;margin:.8rem 0;padding:1rem 1.2rem;border:1px solid #e5e1d6;border-radius:12px;background:#f8f7f2}</style>
-<style id="necesitas-css">.necesitas{margin:1rem 0;padding:.9rem 1.2rem 1rem;border:1px solid #e5e1d6;border-radius:12px;background:#f8f7f2}.necesitas p{margin:0 0 .6rem}.necesitas ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;list-style:none;margin:0;padding:0}.necesitas li{margin:0;padding:.45rem .7rem .45rem 1.9rem;position:relative;background:#fff;border:1px solid #e5e1d6;border-radius:8px;font-size:.92rem;line-height:1.35}.necesitas li::before{content:"✓";position:absolute;left:.7rem;color:#2563eb;font-weight:700}@media(max-width:760px){.necesitas ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.necesitas ul{grid-template-columns:1fr}}</style>
+<style>.flujo.cuadro{justify-content:center;margin:.8rem 0;padding:1rem 1.2rem;border:1px solid #292c60;border-radius:12px;background:#151831}</style>
+<style id="necesitas-css">.necesitas{margin:1rem 0;padding:.9rem 1.2rem 1rem;border:1px solid #292c60;border-radius:12px;background:#151831}.necesitas p{margin:0 0 .6rem}.necesitas ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;list-style:none;margin:0;padding:0}.necesitas li{margin:0;padding:.45rem .7rem .45rem 1.9rem;position:relative;background:#121429;border:1px solid #292c60;border-radius:8px;font-size:.92rem;line-height:1.35}.necesitas li::before{content:"✓";position:absolute;left:.7rem;color:#86a8f4;font-weight:700}@media(max-width:760px){.necesitas ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.necesitas ul{grid-template-columns:1fr}}</style>
+<link rel="stylesheet" href="../../tema-neon.css">
 </head>
 <body>
 <header><p><a href="../index.html#proyectos" style="color:#cbd5e1">← IA conversacional</a></p><h1>🤖 Asistente con API: frontend, Spring Boot y n8n</h1><p>Spring Boot · n8n · HTML y JavaScript</p></header><nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Servicios</a><a href="#p2" data-n="2">2. Ollama</a><a href="#p3" data-n="3">3. Qdrant</a><a href="#p4" data-n="4">4. Datos</a><a href="#p5" data-n="5">5. n8n</a><a href="#p6" data-n="6">6. Backend</a><a href="#p7" data-n="7">7. Integración</a><a href="#p8" data-n="8">8. Presentación</a><a href="#p9" data-n="9">9. Frontend</a></nav>
@@ -1118,18 +1119,18 @@ document.querySelectorAll('[data-descargar]').forEach(b => b.onclick = () => {
 body>nav{display:none}
 .pv-ver{margin-top:1rem}.pv-ver>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer;list-style:none;font-weight:700}
 .pv-ver>summary::-webkit-details-marker{display:none}
-.pv-ver>summary::after{content:"👁 Mostrar";font-weight:400;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937}
+.pv-ver>summary::after{content:"👁 Mostrar";font-weight:400;font-size:.9rem;padding:.45rem .8rem;border:1px solid #292c60;border-radius:8px;background:#121429;color:#e2e5f8}
 .pv-ver[open]>summary::after{content:"🙈 Ocultar"}
 .pv .paso .ver-btn{display:none}.pv .paso h2{cursor:default}
-.pv-barra button,.pv-avance button{font:inherit;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937;cursor:pointer}
+.pv-barra button,.pv-avance button{font:inherit;font-size:.9rem;padding:.45rem .8rem;border:1px solid #292c60;border-radius:8px;background:#121429;color:#e2e5f8;cursor:pointer}
 .pv-barra{display:flex;flex-wrap:wrap;gap:.4rem}
-.pv-barra button[aria-pressed="true"]{background:#1f2937;border-color:#1f2937;color:#fff;font-weight:600}
-.pv-barra button.listo::after{content:" ✔";color:#16a34a}
+.pv-barra button[aria-pressed="true"]{background:#12142a;border-color:#595dc0;color:#fff;font-weight:600}
+.pv-barra button.listo::after{content:" ✔";color:#8aefaf}
 .pv-avance{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-top:1rem}
 .pv-avance button.sig{background:#ea580c;border-color:#ea580c;color:#fff;font-weight:600}
-.pv-arbol{background:#111827;color:#e5e7eb;border-radius:10px;padding:.8rem 1rem;overflow:auto;font:.85rem/1.4 ui-monospace,monospace;white-space:pre;margin:.3rem 0 .8rem}
+.pv-arbol{background:#0c0d1b;color:#e5e7eb;border-radius:10px;padding:.8rem 1rem;overflow:auto;font:.85rem/1.4 ui-monospace,monospace;white-space:pre;margin:.3rem 0 .8rem}
 .pv-arbol .nuevo,.pv-arbol-fijo .nuevo{color:#9ece6a;font-weight:700}
-.pv-ayuda{color:#6b7280;font-size:.92rem;margin:.6rem 0 .2rem}
+.pv-ayuda{color:#9da4e7;font-size:.92rem;margin:.6rem 0 .2rem}
 .pv-archivo{margin-bottom:1rem}.pv-archivo p{margin:.6rem 0 .2rem}
 .pv-archivo pre{max-height:none}
 @media print{.paso[hidden]{display:block!important}.pv-barra,.pv-avance{display:none}}
@@ -1178,7 +1179,7 @@ body>nav{display:none}
     archivos[i].forEach(a => { const d = a.pre.closest('details'); if (d && !('cerrado' in d.dataset)) d.open = true; });
     const hasta = archivos.slice(0, i + 1).flat().map(a => a.ruta);
     if (hasta.length) {
-      const caja = crear('details', 'pv-ver', `<summary>🌳 Cómo va quedando la carpeta</summary><p class="pv-ayuda">${archivos[i].length ? 'En <b style="color:#2f9e44">verde</b>, lo nuevo de este paso.' : 'La carpeta no cambia en este paso.'}</p>`);
+      const caja = crear('details', 'pv-ver', `<summary>🌳 Cómo va quedando la carpeta</summary><p class="pv-ayuda">${archivos[i].length ? 'En <b style="color:#8bee9e">verde</b>, lo nuevo de este paso.' : 'La carpeta no cambia en este paso.'}</p>`);
       caja.append(arbol(hasta, new Set(archivos[i].map(a => a.ruta))));
       cuerpo.before(caja);
     }
@@ -1310,7 +1311,7 @@ document.querySelectorAll('section.paso').forEach(paso => {
 <style>
 .paso h2 .num{cursor:pointer}.paso h2 .num:hover,.paso h2 .num:focus-visible{box-shadow:0 0 0 4px #2563eb44}
 .paso.sin-cuerpo>*:not(h2):not(.pv-avance){display:none!important}
-.paso.sin-cuerpo h2::after{content:"clic en el número para mostrar";margin-left:auto;font-size:.8rem;font-weight:400;color:#6b7280}
+.paso.sin-cuerpo h2::after{content:"clic en el número para mostrar";margin-left:auto;font-size:.8rem;font-weight:400;color:#9da4e7}
 .nodo>summary .orden{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;margin-right:.4rem;border-radius:50%;background:#2563eb;color:#fff;font-size:.85rem;font-weight:700}
 </style>
 <script id="numeros">
@@ -1335,7 +1336,7 @@ document.querySelectorAll('details.nodo > summary').forEach(s => {
   s.prepend(n);
 });
 </script>
-<style id="pasos-ocultos">.paso h2{display:flex;align-items:center;flex-wrap:wrap;cursor:pointer!important}.paso h2::after,.paso.sin-cuerpo h2::after{content:"🙈 Ocultar";margin-left:auto;font-size:.9rem;font-weight:400;color:#1f2937;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff}.paso.sin-cuerpo h2::after{content:"👁 Mostrar"}</style>
+<style id="pasos-ocultos">.paso h2{display:flex;align-items:center;flex-wrap:wrap;cursor:pointer!important}.paso h2::after,.paso.sin-cuerpo h2::after{content:"🙈 Ocultar";margin-left:auto;font-size:.9rem;font-weight:400;color:#e2e5f8;padding:.45rem .8rem;border:1px solid #292c60;border-radius:8px;background:#121429}.paso.sin-cuerpo h2::after{content:"👁 Mostrar"}</style>
 <script id="pasos-cerrados">
 /* Cada paso empieza oculto: se abre con su título o su número */
 document.querySelectorAll('section.paso').forEach(paso => {
@@ -1365,7 +1366,7 @@ document.querySelectorAll('section.paso').forEach(paso => {
   });
 });
 </script>
-<style>.extras-caja{background:#fff;border:1px solid #e5e1d6;border-radius:14px;padding:.8rem 1.2rem;margin:1rem 0}.extras-caja>summary h2{margin:0}</style>
+<style>.extras-caja{background:#121429;border:1px solid #292c60;border-radius:14px;padding:.8rem 1.2rem;margin:1rem 0}.extras-caja>summary h2{margin:0}</style>
 <script id="extras">
 /* «Extras (opcionales)» se muestra u oculta completo */
 document.querySelectorAll('h2.titulo').forEach(h => {

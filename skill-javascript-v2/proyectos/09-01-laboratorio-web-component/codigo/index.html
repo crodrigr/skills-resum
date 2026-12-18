@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Component Lab</title><link rel="stylesheet" href="styles.css"><script src="components.js" defer></script></head><body><h1>Component Lab</h1><main>
+<section><h2>1. Primer componente</h2><mi-saludo></mi-saludo><mi-saludo></mi-saludo></section>
+<section><h2>2. Ciclo de vida</h2><button id="btnCrear">Crear componente</button> <button id="btnEliminar">Eliminar componente</button><div id="contenedor"></div></section>
+<section><h2>3. Atributos reactivos</h2><mi-usuario id="usuario" nombre="Carlos"></mi-usuario><button id="btnCambiarNombre">Cambiar nombre</button></section>
+<section><h2>4. Atributos y propiedades</h2><mi-producto id="producto" precio="1000"></mi-producto><button id="btnPrecio">Aumentar precio</button></section>
+<section><h2>5. Shadow DOM</h2><mi-tarjeta></mi-tarjeta><button>Botón externo</button></section>
+<section><h2>6. Selectores</h2><mi-contador></mi-contador></section>
+<section><h2>7. Open vs. Closed</h2><sombra-abierta></sombra-abierta><sombra-cerrada></sombra-cerrada></section>
+<section><h2>8. Eventos en la sombra</h2><mi-boton></mi-boton></section>
+<section><h2>9. Comunicación mediante eventos</h2><selector-producto></selector-producto><p id="resultadoProducto"></p></section>
+<section><h2>10. HTML Templates</h2><template id="templateTarjeta"><style>article{background:#dbeafe;padding:15px;margin:10px;border-radius:8px}</style><article><h3>Tarjeta reutilizable</h3><p>Contenido del componente</p></article></template><tarjeta-template></tarjeta-template><tarjeta-template></tarjeta-template></section>
+<section><h2>11. Slots</h2><tarjeta-slot><h3 slot="titulo">Curso JavaScript</h3><p>Aprende programación web.</p><button slot="acciones">Inscribirse</button></tarjeta-slot><tarjeta-slot><h3 slot="titulo">Curso Java</h3><p>Aprende programación backend.</p></tarjeta-slot></section>
+<section><h2>12. Renderizar datos</h2><lista-productos id="catalogo"></lista-productos><button id="btnAgregarProducto">Agregar producto</button></section>
+</main></body></html>

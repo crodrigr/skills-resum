@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registro de estudiantes | Academia Aroma</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <header>
+      <h1>🎓 Registro de estudiantes</h1>
+      <span class="subtitulo">Academia Aroma</span>
+      <div class="acciones">
+        <button type="button" onclick="verJson()">{ } Ver JSON</button>
+        <button type="button" onclick="restablecer()">↺ Restablecer</button>
+      </div>
+    </header>
+
+    <!-- Izquierda: crear y modificar -->
+    <aside>
+      <h2 id="titulo-formulario">➕ Nuevo estudiante</h2>
+
+      <!-- return false: la tecla Enter no recarga la página -->
+      <form id="formulario" novalidate onsubmit="guardar(); return false">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" name="nombre" placeholder="Ej.: Ana Torres" autocomplete="off">
+
+        <div class="fila">
+          <div>
+            <label for="edad">Edad</label>
+            <input id="edad" name="edad" type="number" min="5" max="100" placeholder="18">
+          </div>
+          <div>
+            <label for="curso">Curso</label>
+            <input id="curso" name="curso" list="lista-cursos" placeholder="JavaScript" autocomplete="off">
+            <datalist id="lista-cursos"></datalist>
+          </div>
+        </div>
+
+        <label for="notas">Calificaciones (de 0 a 5, separadas por comas)</label>
+        <input id="notas" name="notas" placeholder="4.5, 3.8, 4" autocomplete="off">
+
+        <p id="mensaje" class="mensaje"></p>
+
+        <div class="botones">
+          <button id="boton-guardar" class="principal">Crear estudiante</button>
+          <button id="boton-cancelar" type="button" class="oculto" onclick="cancelarEdicion()">Cancelar</button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Derecha: resumen, filtros y tabla -->
+    <main>
+      <section id="tarjetas" class="tarjetas"></section>
+
+      <form id="filtros" class="filtros" oninput="actualizar()" onsubmit="return false">
+        <div class="campo ancho">
+          <label for="buscar">🔎 Buscar por nombre</label>
+          <input id="buscar" name="buscar" type="search" placeholder="Escribí un nombre">
+        </div>
+        <div class="campo">
+          <label for="filtro-curso">Curso</label>
+          <select id="filtro-curso" name="curso">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="campo corto">
+          <label for="edad-min">Edad desde</label>
+          <input id="edad-min" name="edadMin" type="number" min="0" placeholder="—">
+        </div>
+        <div class="campo corto">
+          <label for="edad-max">Edad hasta</label>
+          <input id="edad-max" name="edadMax" type="number" min="0" placeholder="—">
+        </div>
+        <div class="campo corto">
+          <label for="nota-min">Promedio desde</label>
+          <input id="nota-min" name="notaMin" type="number" min="0" max="5" step="0.1" placeholder="—">
+        </div>
+        <div class="campo">
+          <label for="estado">Estado</label>
+          <select id="estado" name="estado">
+            <option value="todos">Todos</option>
+            <option value="aprobados">Aprobados</option>
+            <option value="reprobados">Reprobados</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="orden">Ordenar por</label>
+          <select id="orden" name="orden">
+            <option value="nombre-asc">Nombre (A → Z)</option>
+            <option value="nombre-desc">Nombre (Z → A)</option>
+            <option value="edad-asc">Edad (menor primero)</option>
+            <option value="edad-desc">Edad (mayor primero)</option>
+            <option value="promedio-desc">Promedio (mayor primero)</option>
+            <option value="promedio-asc">Promedio (menor primero)</option>
+          </select>
+        </div>
+        <button type="reset" onclick="setTimeout(actualizar)">Limpiar filtros</button>
+      </form>
+
+      <section id="por-curso" class="por-curso"></section>
+
+      <p id="contador" class="contador"></p>
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Edad</th>
+              <th>Curso</th>
+              <th>Calificaciones</th>
+              <th>Promedio</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Ventana con el JSON de la lista que se ve -->
+    <dialog id="ventana-json">
+      <h2>{ } JSON de la lista</h2>
+      <pre id="json"></pre>
+      <form method="dialog">
+        <button class="principal">Cerrar</button>
+      </form>
+    </dialog>
+
+    <script src="js/estudiantes.js"></script>
+  </body>
+</html>

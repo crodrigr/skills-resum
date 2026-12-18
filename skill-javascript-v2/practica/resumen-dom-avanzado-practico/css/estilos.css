@@ -1,0 +1,68 @@
+:root { --azul: #2563eb; --verde: #16a34a; --naranja: #ea580c; --morado: #7c3aed; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f5f7; color: #222; font-family: system-ui, sans-serif; line-height: 1.6; }
+.contenedor { max-width: 1100px; margin: 0 auto; padding: 24px; }
+h1 { margin: 0 0 6px; font-size: 30px; }
+.subtitulo { margin-top: 0; color: #555; font-size: 17px; }
+
+/* Barra fija */
+.barra { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 24px; background: #222; color: #fff; }
+.barra strong { margin-right: 6px; }
+.barra button { background: #4b5563; }
+
+button { padding: 8px 14px; border: none; border-radius: 8px; background: var(--azul); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+button:hover { filter: brightness(1.12); }
+
+nav#indice { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 16px 0; padding: 12px 18px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+nav#indice a { color: var(--azul); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+section.intro { margin-bottom: 20px; padding: 22px 26px; background: #fff; border-top: 6px solid #444; border-radius: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
+section.intro h2 { margin-top: 0; }
+
+/* Tarjetas de ejemplo (se abren y se cierran) */
+details.ejemplo { margin-bottom: 18px; background: #fff; border-top: 6px solid var(--azul); border-radius: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
+details.ejemplo summary { padding: 16px 24px; font-size: 19px; font-weight: 700; cursor: pointer; }
+details.ejemplo summary small { margin-left: 12px; color: #6b7280; font-size: 13px; font-weight: 400; }
+.numero { display: inline-block; width: 32px; height: 32px; margin-right: 10px; border-radius: 50%; background: var(--azul); color: #fff; font-size: 16px; line-height: 32px; text-align: center; }
+.cuerpo { padding: 0 24px 22px; }
+.observar { margin-bottom: 0; }
+
+.analogia { margin: 12px 0; padding: 10px 14px; border-left: 5px solid #f59e0b; border-radius: 6px; background: #fffbeb; }
+code { padding: 1px 6px; border-radius: 4px; background: #eef0f3; font-size: 14px; }
+
+/* Código y laboratorio en paralelo */
+.par { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; margin-top: 14px; }
+.par.sin-codigo { grid-template-columns: 1fr; }
+.par.sin-codigo .codigo pre { display: none; }
+.col h4 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 6px; padding: 6px 12px; border-radius: 6px; color: #fff; font-size: 14px; }
+.codigo h4 { background: #0f766e; }
+.vivo h4 { background: #9333ea; }
+.codigo h4.css { margin-top: 12px; background: #be185d; }
+.codigo h4.js { margin-top: 12px; background: #b45309; }
+.codigo h4 button { padding: 3px 10px; background: rgb(255 255 255 / 0.2); font-size: 12px; }
+pre { margin: 0; padding: 14px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 8px; background: #1e1e1e; color: #e6e6e6; font-size: 12.5px; line-height: 1.5; }
+pre code { padding: 0; background: none; font-size: inherit; }
+pre .c { color: #8b949e; font-style: italic; }
+pre .k { color: #ff7b72; }
+pre .s { color: #a5d6ff; }
+pre .a { color: #d2a8ff; }
+
+.lab { display: block; width: 100%; height: 100px; border: 2px dashed #bbb; border-radius: 8px; background: #fafafa; }
+.controles { display: flex; gap: 8px; margin: 10px 0 14px; }
+.controles .btn-reiniciar { background: #6b7280; }
+.consola { min-height: 70px; padding: 10px 12px; border-radius: 8px; background: #111; color: #ddd; font-family: monospace; font-size: 12.5px; }
+.consola:empty::before { content: 'Tocá ▶ Ejecutar para ver el resultado…'; color: #666; }
+.linea { padding: 1px 0; overflow-wrap: anywhere; }
+.linea.ok { color: #7ee787; }
+.linea.error { color: #ff7b72; }
+.linea.aviso { color: #e3b341; }
+.linea.fin { color: #79c0ff; font-weight: bold; }
+
+/* Tablas */
+table { width: 100%; margin: 10px 0; border-collapse: collapse; font-size: 14.5px; }
+th, td { padding: 9px 10px; border: 1px solid #ddd; text-align: left; vertical-align: top; }
+th { background: #f3f4f6; }
+
+@media (max-width: 820px) {
+  .par { grid-template-columns: 1fr; }
+}

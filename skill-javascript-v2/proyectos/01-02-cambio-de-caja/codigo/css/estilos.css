@@ -1,0 +1,204 @@
+* {
+  box-sizing: border-box;
+}
+
+/* Toda la pantalla: encabezado arriba, productos a la izquierda y cuenta a la derecha */
+body {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #111;
+  font-family: Ubuntu, system-ui, sans-serif;
+  color: #fff;
+}
+
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #117a1e;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+button {
+  border: 1px solid #1c1c1c;
+  border-radius: 8px;
+  background: #373737;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.25);
+}
+
+/* Los 10 productos: 5 columnas y 2 filas */
+#productos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.producto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 130px;
+  text-align: center;
+}
+
+.icono {
+  font-size: 48px;
+}
+
+.producto strong {
+  color: #6fe07f;
+  font-size: 20px;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  background: #242424;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La lista de la cuenta crece y tiene su propio desplazamiento */
+#cuenta {
+  flex: 1;
+  min-height: 110px;
+  overflow-y: auto;
+}
+
+#cuenta li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #373737;
+}
+
+#cuenta .nombre {
+  flex: 1;
+}
+
+#cuenta button {
+  width: 30px;
+  height: 30px;
+}
+
+#cuenta .subtotal {
+  min-width: 52px;
+  text-align: right;
+}
+
+.vacia {
+  color: #999;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 0;
+  border-top: 2px solid #117a1e;
+  font-size: 20px;
+}
+
+.total strong {
+  font-size: 34px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #555;
+  border-radius: 8px;
+  background: #1c1c1c;
+  color: #fff;
+  font: inherit;
+  font-size: 24px;
+  text-align: right;
+}
+
+.rapidos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.rapidos button {
+  padding: 10px 0;
+}
+
+#vuelto {
+  margin: 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+#billetes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+#billetes li {
+  padding: 8px;
+  border-left: 8px solid #777;
+  border-radius: 6px;
+  background: #373737;
+}
+
+#billetes .b100 { border-left-color: #e05f9a; }
+#billetes .b50 { border-left-color: #b56ad6; }
+#billetes .b20 { border-left-color: #3fa7e0; }
+#billetes .b10 { border-left-color: #e0704f; }
+#billetes .b5 { border-left-color: #4fbf67; }
+#billetes .b1 { border-left-color: #e0c04f; }
+
+.nueva {
+  flex-shrink: 0;
+  padding: 12px;
+  background: #a51124;
+  font-weight: bold;
+}
+
+/* Pantallas medianas: menos columnas de productos */
+@media (max-width: 1100px) {
+  #productos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Teléfonos: todo en una columna */
+@media (max-width: 700px) {
+  body {
+    display: block;
+    height: auto;
+  }
+}

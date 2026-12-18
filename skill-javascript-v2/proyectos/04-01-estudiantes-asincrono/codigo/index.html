@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estudiantes asíncronos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <h1>⏳ Estudiantes desde el servidor</h1>
+
+    <!-- Si este reloj se detiene, la página está congelada -->
+    <p id="reloj" class="reloj">⏱️ 0 s</p>
+
+    <div class="botones">
+      <button type="button" class="lento" onclick="cargarBloqueando()">🐢 Cargar bloqueando</button>
+      <button type="button" onclick="cargarSinBloquear()">⚡ Cargar sin bloquear</button>
+    </div>
+
+    <!-- return false: el formulario no recarga la página -->
+    <form class="botones" onsubmit="buscar(); return false">
+      <input id="id-buscado" name="id" type="number" min="1" placeholder="id" value="2">
+      <button>🔎 Buscar por id</button>
+    </form>
+
+    <p id="estado" class="estado">Tocá un botón para cargar los estudiantes.</p>
+    <ul id="lista"></ul>
+
+    <script src="js/estudiantes.js"></script>
+  </body>
+</html>

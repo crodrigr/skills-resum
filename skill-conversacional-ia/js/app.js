@@ -61,8 +61,6 @@
       unidades.map(u => `<a href="#u${u.n}" class="${u.n === actual ? "activa" : ""} ${hechas.has(u.n) ? "hecha" : ""}">${icono("tema")} ${u.n}. ${escapar(u.titulo)}</a>`).join("") +
       `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">${icono("pregunta")} Preguntas (${window.PREGUNTAS.length})</a>` +
       `<a href="#proyectos" class="${actual === "proyectos" ? "activa" : ""}">${icono("proyecto")} Prácticas y proyectos</a>`;
-    document.getElementById("relleno").style.width = `${hechas.size / unidades.length * 100}%`;
-    document.getElementById("conteo").textContent = `${hechas.size}/${unidades.length}`;
   }
 
   const tarjeta = (href, emoji, titulo, frase, color) =>

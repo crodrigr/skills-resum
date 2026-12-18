@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Los Web Components en 14 ejemplos prácticos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <div class="barra">
+      <strong>🧰 Herramientas:</strong>
+      <button type="button" id="btn-todos">▶ Ejecutar todos</button>
+      <button type="button" id="btn-reiniciar-todos">↺ Reiniciar todos</button>
+      <button type="button" id="btn-abrir">📂 Mostrar todos los ejemplos</button>
+      <button type="button" id="btn-cerrar">📁 Ocultar todos los ejemplos</button>
+    </div>
+
+    <div class="contenedor">
+      <h1>🧩 Los Web Components en 14 ejemplos prácticos</h1>
+      <p class="subtitulo">Resumen rápido del módulo 09: tus <b>propias etiquetas HTML</b> con <b>Custom Elements</b>, su <b>ciclo de vida</b>, <b>atributos y propiedades</b>, el <b>Shadow DOM</b> (estilos y eventos aislados), los <b>Templates</b> y los <b>slots</b>. En cada ejemplo ves <b>el HTML, el CSS, el JavaScript y el resultado en vivo</b>, uno al lado del otro.</p>
+
+      <nav id="indice"></nav>
+
+      <section class="intro">
+        <h2>0. Antes de empezar</h2>
+
+        <h3>¿Qué es un Web Component?</h3>
+        <p>Un <b>Web Component</b> es <b>una etiqueta HTML inventada por vos</b> (<code>&lt;tarjeta-producto&gt;</code>) con su propio <b>comportamiento</b> (una clase de JavaScript), su propio <b>HTML</b> y sus propios <b>estilos</b> que no se mezclan con los del resto de la página. Funciona en el navegador, <b>sin librerías</b>.</p>
+
+        <div class="analogia">
+          🧱 <b>Analogía:</b> son <b>piezas de Lego propias</b>. Cada pieza (componente) se arma una vez, tiene su forma y su color protegidos, y la usás tantas veces como quieras en cualquier construcción (página).
+        </div>
+
+        <h3>Las tres tecnologías del módulo</h3>
+        <table>
+          <tr><th>Tecnología</th><th>Para qué sirve</th><th>Ejemplos de esta página</th></tr>
+          <tr><td>🏷️ <b>Custom Elements</b></td><td>Una clase que hereda de <code>HTMLElement</code>, registrada con <code>customElements.define</code>; ciclo de vida, atributos y propiedades</td><td>1 a 5</td></tr>
+          <tr><td>🌑 <b>Shadow DOM</b></td><td>Un árbol privado con <b>estilos y eventos aislados</b>: <code>attachShadow</code>, <code>:host</code>, variables CSS, <code>composed</code></td><td>6 a 10</td></tr>
+          <tr><td>📄 <b>Templates y slots</b></td><td><code>&lt;template&gt;</code> como molde, <code>cloneNode(true)</code>, <code>&lt;slot&gt;</code> y dibujar listas de datos</td><td>11 a 13</td></tr>
+          <tr><td>🔗 <b>Juntar</b></td><td>Menú de la cafetería: dos componentes que se hablan con eventos</td><td>14</td></tr>
+        </table>
+
+        <h3>Cómo usar esta página</h3>
+        <ol>
+          <li>Leé el resumen y la analogía de cada ejemplo. Después seguí <b>el orden de los bloques</b>: <b>el HTML</b> de la mini-página, <b>el CSS</b> (en los ejemplos que lo usan), <b>el JavaScript</b> con la clase del componente, <b>el resultado en vivo</b> y <b>la consola</b>.</li>
+          <li>Tocá <b>▶ Ejecutar</b>: el código corre como un <b>&lt;script&gt; real</b> dentro del laboratorio, una <b>mini-página</b> con solo el HTML de ese ejemplo. Por eso <code>customElements</code> y <code>document</code> funcionan <b>igual que en tu proyecto</b>.</li>
+          <li>Cada ▶ Ejecutar y cada ↺ Reiniciar crean una mini-página <b>nueva</b>: una etiqueta solo se puede registrar <b>una vez por página</b>, así que se puede ejecutar tantas veces como quieras.</li>
+          <li>Después de ejecutar, <b>interactuá vos</b> con el laboratorio (por ejemplo, los botones del ejemplo 14): vas a ver los mismos mensajes en la consola.</li>
+          <li><b>🙈 Ocultar código</b> agranda el laboratorio; el título del ejemplo lo <b>oculta o muestra</b> entero.</li>
+          <li>Abrí la consola del navegador (<b>F12</b> → <i>Console</i>): cada <code>console.log</code> también se imprime ahí. <code>console.warn</code> sale en amarillo y <code>console.error</code> en rojo.</li>
+        </ol>
+
+        <div class="analogia">
+          💡 <b>Dato:</b> el código que ves <b>es</b> el que se ejecuta (la página lo toma de la misma función). Podés abrir <code>js/ejemplos.js</code>, cambiarlo y recargar para experimentar.
+        </div>
+      </section>
+
+      <main id="ejemplos"></main>
+
+      <section class="intro" id="chuleta">
+        <h2>🧾 Chuleta final: todo el módulo en seis tablas</h2>
+
+        <h3>Los métodos del ciclo de vida</h3>
+        <table>
+          <tr><th>Método</th><th>Cuándo lo llama el navegador</th><th>Para qué se usa</th></tr>
+          <tr><td><code>constructor()</code></td><td>Al <b>nacer</b> el elemento</td><td><code>super()</code> primero; <code>attachShadow</code>; <b>no</b> leer atributos ni agregar hijos</td></tr>
+          <tr><td><code>connectedCallback()</code></td><td>Cada vez que <b>entra</b> en la página</td><td>Dibujar, leer atributos, suscribirse a eventos globales</td></tr>
+          <tr><td><code>disconnectedCallback()</code></td><td>Cada vez que <b>sale</b> de la página</td><td>Quitar los oyentes que se pusieron fuera del componente</td></tr>
+          <tr><td><code>attributeChangedCallback(n, antes, ahora)</code></td><td>Cuando cambia un atributo de <code>observedAttributes</code> (y al arrancar)</td><td>Actualizar la vista</td></tr>
+        </table>
+
+        <h3>Atributo frente a propiedad</h3>
+        <table>
+          <tr><th></th><th>Atributo</th><th>Propiedad</th></tr>
+          <tr><td>Dónde vive</td><td>En el HTML</td><td>En el objeto JavaScript</td></tr>
+          <tr><td>Tipo</td><td>Siempre <b>texto</b></td><td>Cualquiera (número, arreglo, objeto…)</td></tr>
+          <tr><td>Cómo se usa</td><td><code>getAttribute</code> / <code>setAttribute</code></td><td><code>tarjeta.precio</code> con <code>get</code> / <code>set</code></td></tr>
+          <tr><td>Booleano</td><td>Por <b>presencia</b>: <code>hasAttribute</code>, <code>toggleAttribute</code></td><td><code>true</code> / <code>false</code></td></tr>
+        </table>
+
+        <h3>¿Cómo funciona el CSS con Shadow DOM?</h3>
+        <table>
+          <tr><th>Quiero…</th><th>Cómo</th></tr>
+          <tr><td>Estilizar el interior del componente</td><td>Un <code>&lt;style&gt;</code> <b>dentro</b> de la sombra: no se sale</td></tr>
+          <tr><td>Estilizar el componente en sí (la caja externa)</td><td><code>:host</code> y <code>:host([atributo])</code> dentro de la sombra</td></tr>
+          <tr><td>Que el CSS de la página llegue adentro</td><td>No llega. Se usan <b>variables CSS</b>: <code>var(--color-marca, valor)</code></td></tr>
+          <tr><td>Buscar un nodo de la sombra desde la página</td><td><code>elemento.shadowRoot.querySelector(…)</code> (solo en modo <code>open</code>)</td></tr>
+        </table>
+
+        <h3>Eventos y Shadow DOM</h3>
+        <table>
+          <tr><th>Situación</th><th>Qué pasa</th></tr>
+          <tr><td>Un <code>click</code> dentro de la sombra</td><td>Sale, pero desde afuera <code>target</code> es <b>el componente</b> (<i>retargeting</i>)</td></tr>
+          <tr><td>Saber quién lo originó de verdad</td><td><code>evento.composedPath()[0]</code></td></tr>
+          <tr><td>Evento propio desde el componente</td><td><code>this.dispatchEvent(new CustomEvent('x', { detail, bubbles: true }))</code></td></tr>
+          <tr><td>Evento propio desde un nodo <b>dentro</b> de la sombra</td><td>Hace falta además <code>composed: true</code></td></tr>
+        </table>
+
+        <h3>Templates y slots</h3>
+        <table>
+          <tr><th>Pieza</th><th>Qué hace</th></tr>
+          <tr><td><code>&lt;template&gt;</code></td><td>Molde inerte: no se muestra. Su contenido está en <code>.content</code></td></tr>
+          <tr><td><code>content.cloneNode(true)</code></td><td>Una copia lista para usar (sin clonar, el molde se vacía)</td></tr>
+          <tr><td><code>&lt;slot&gt;</code> / <code>&lt;slot name="x"&gt;</code></td><td>Hueco que llena la página; el texto interno es la reserva</td></tr>
+          <tr><td><code>textContent</code></td><td>Escribe el dato como <b>texto seguro</b> (no interpreta HTML)</td></tr>
+          <tr><td><code>replaceChildren(...copias)</code></td><td>Reemplaza todo: al dibujar de nuevo no se duplica</td></tr>
+        </table>
+
+        <h3>Los errores más comunes</h3>
+        <table>
+          <tr><th>Síntoma</th><th>Causa probable</th></tr>
+          <tr><td><code>"…" is not a valid custom element name</code></td><td>El nombre no lleva guion: <code>tarjeta</code> → <code>tarjeta-producto</code></td></tr>
+          <tr><td><code>Must call super constructor…</code></td><td>Falta <code>super()</code> como primera línea del constructor</td></tr>
+          <tr><td><code>the name … has already been used with this registry</code></td><td>Se hizo <code>define</code> dos veces con el mismo nombre</td></tr>
+          <tr><td><code>NotSupportedError</code> al hacer <code>createElement</code></td><td>El constructor agrega hijos o atributos: se hace en <code>connectedCallback</code></td></tr>
+          <tr><td>El atributo cambia y la vista no</td><td>No está en <code>observedAttributes</code></td></tr>
+          <tr><td>El estilo de la página no afecta al componente</td><td>Es el Shadow DOM: usá variables CSS</td></tr>
+          <tr><td>El evento interno no llega a <code>document</code></td><td>Falta <code>composed: true</code> (y <code>bubbles: true</code>)</td></tr>
+          <tr><td>El <code>&lt;template&gt;</code> se vacía al usarlo</td><td>Se agregó <code>content</code> sin <code>cloneNode(true)</code></td></tr>
+          <tr><td>El componente sigue reaccionando después de quitarlo</td><td>No se hizo <code>removeEventListener</code> en <code>disconnectedCallback</code></td></tr>
+        </table>
+      </section>
+    </div>
+
+    <script src="js/ejemplos.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

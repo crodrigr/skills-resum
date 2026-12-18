@@ -257,8 +257,6 @@
       `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">${icono("pregunta")} Preguntas (${(window.PREGUNTAS || []).length})</a>` +
       (window.MINI ? `<a href="#mini" class="${actual === "mini" ? "activa" : ""}">${icono("proyecto")} Mini proyecto (1 hora)</a>` : "") +
       (window.PROYECTO ? `<a href="#proyecto" class="${actual === "proyecto" ? "activa" : ""}">${icono("proyecto")} Proyecto final</a>` : "");
-    document.getElementById("relleno").style.width = `${hechas.size / unidades.length * 100}%`;
-    document.getElementById("conteo").textContent = `${hechas.size}/${unidades.length}`;
   }
 
   function inicio() {

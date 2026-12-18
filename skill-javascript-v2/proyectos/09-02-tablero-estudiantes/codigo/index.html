@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tablero de estudiantes con componentes</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <h1>🎓 Tablero de estudiantes</h1>
+    <p>Cada ficha es un <strong>componente</strong>: tiene su propio HTML, su propio CSS y sus propios botones.</p>
+
+    <!-- ─── Plantilla de la ficha (no se muestra: es un molde) ─── -->
+    <template id="tpl-ficha">
+      <style>
+        :host {
+          display: block;
+          padding: 0.8rem 1rem;
+          border-left: 6px solid rgb(185, 28, 28);
+          border-radius: 10px;
+          background: white;
+          box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+        }
+
+        :host([aprobado]) {
+          border-left-color: rgb(21, 128, 61);
+        }
+
+        .cabecera {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+        }
+
+        h3 {
+          margin: 0;
+          color: var(--color-curso, rgb(30, 64, 175));
+        }
+
+        .nota {
+          font-size: 1.6rem;
+          font-weight: bold;
+        }
+
+        p {
+          margin: 0.3rem 0;
+        }
+
+        .curso {
+          color: rgb(100, 116, 139);
+          font-size: 0.9rem;
+        }
+
+        .comentario {
+          font-style: italic;
+        }
+
+        button {
+          padding: 0.3rem 0.7rem;
+          border: 1px solid rgb(203, 213, 225);
+          border-radius: 6px;
+          background: rgb(241, 245, 249);
+          cursor: pointer;
+        }
+      </style>
+      <div class="cabecera">
+        <h3 class="nombre"></h3>
+        <span class="nota"></span>
+      </div>
+      <p class="curso"><slot name="curso">Sin curso</slot></p>
+      <p class="comentario"><slot>Sin comentarios</slot></p>
+      <p class="estado"></p>
+      <button class="bajar" type="button">− 0.5</button>
+      <button class="subir" type="button">+ 0.5</button>
+    </template>
+
+    <!-- ─── Plantilla del resumen ─── -->
+    <template id="tpl-resumen">
+      <style>
+        :host {
+          display: block;
+          padding: 0.8rem 1rem;
+          border-radius: 10px;
+          background: var(--color-curso, rgb(30, 64, 175));
+          color: white;
+        }
+
+        :host([alerta]) {
+          background: rgb(185, 28, 28);
+        }
+
+        h2 {
+          margin: 0 0 0.5rem;
+          font-size: 1.1rem;
+        }
+
+        p {
+          margin: 0.2rem 0;
+        }
+      </style>
+      <h2><slot>Resumen</slot></h2>
+      <p>Estudiantes: <strong class="total">0</strong></p>
+      <p>Aprobados: <strong class="aprobados">0</strong></p>
+      <p>Promedio: <strong class="promedio">0.00</strong></p>
+    </template>
+
+    <main class="tablero">
+      <section>
+        <h2>Ficha suelta (escrita a mano en el HTML)</h2>
+        <ficha-estudiante id="ficha-prueba" nombre="Valentina" nota="3">
+          <span slot="curso">Laboratorio</span>
+          Esta ficha no está dentro de la lista
+        </ficha-estudiante>
+
+        <h2>Estudiantes del curso</h2>
+        <lista-estudiantes id="lista"></lista-estudiantes>
+      </section>
+
+      <aside id="lateral">
+        <resumen-curso id="resumen">Resumen del curso</resumen-curso>
+
+        <div class="botones">
+          <button id="alternar-resumen" type="button">Quitar / poner resumen</button>
+          <button id="cambiar-color" type="button">Cambiar color</button>
+        </div>
+
+        <h2>Agregar estudiante</h2>
+        <form id="form-nuevo">
+          <input name="nombre" placeholder="Nombre" required>
+          <input name="nota" type="number" min="0" max="5" step="0.5" value="3" required>
+          <input name="curso" placeholder="Curso (opcional)">
+          <button type="submit">Agregar</button>
+        </form>
+
+        <h2>Registro de cambios</h2>
+        <ul id="registro"></ul>
+      </aside>
+    </main>
+
+    <!-- El orden importa: primero los componentes, al final la página -->
+    <script src="js/ficha-estudiante.js"></script>
+    <script src="js/lista-estudiantes.js"></script>
+    <script src="js/resumen-curso.js"></script>
+    <script src="js/pagina.js"></script>
+  </body>
+</html>

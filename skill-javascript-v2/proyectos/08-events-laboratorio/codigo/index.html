@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Lab</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+    <h1>Event Lab</h1>
+
+    <main>
+        <section>
+            <h2>1. Eventos básicos</h2>
+
+            <button id="btnSaludar">Saludar</button>
+
+            <p id="resultado"></p>
+        </section>
+
+        <section>
+            <h2>2. Parámetros, this y event</h2>
+
+            <button id="btnParametro">Parámetros</button>
+            <button id="btnThis">Probar this</button>
+            <button id="btnEvent">Probar event</button>
+        </section>
+
+        <section>
+            <h2>3. Registro de eventos</h2>
+
+            <button id="btnRegistro">Probar registro</button>
+        </section>
+
+        <section>
+            <h2>4. Control de eventos</h2>
+
+            <button id="btnOnce">Una sola vez</button>
+            <button id="btnAccion">Ejecutar</button>
+            <button id="btnActivar">Activar</button>
+            <button id="btnDesactivar">Desactivar</button>
+        </section>
+
+        <section>
+            <h2>5. Eventos del ratón</h2>
+
+            <div id="zona" class="zona">
+                Mueve el ratón aquí
+            </div>
+
+            <p id="resultadoRaton"></p>
+        </section>
+
+        <section>
+            <h2>6. Eventos del teclado</h2>
+
+            <input id="campoTexto" placeholder="Escribe algo">
+
+            <p id="resultadoTeclado"></p>
+        </section>
+
+        <section>
+            <h2>7. Eventos de formulario</h2>
+
+            <form id="formulario">
+                <input id="actividad" placeholder="Actividad" required>
+                <button type="submit">Agregar</button>
+            </form>
+
+            <ul id="lista"></ul>
+        </section>
+
+        <section>
+            <h2>8. Eventos del navegador</h2>
+
+            <p id="estadoConexion"></p>
+            <p id="tamanoVentana"></p>
+        </section>
+
+        <section>
+            <h2>9. Eventos personalizados</h2>
+
+            <button id="btnCustom">Emitir evento</button>
+        </section>
+
+        <section>
+            <h2>10. Emisor propio</h2>
+
+            <input id="nombreEmisor" placeholder="Nombre">
+
+            <button id="btnEmisor">Crear</button>
+
+            <p id="resultadoEmisor"></p>
+        </section>
+
+        <section>
+            <h2>11. Propagación</h2>
+
+            <label>
+                <input type="checkbox" id="detener">
+                Detener propagación
+            </label>
+
+            <div id="padre" class="zona">
+                Padre
+                <button id="hijo">Hijo</button>
+            </div>
+        </section>
+
+        <section>
+            <h2>12. Delegación de eventos</h2>
+
+            <input id="nuevaActividad" placeholder="Actividad">
+
+            <button id="btnAgregar">Agregar</button>
+
+            <ul id="listaDelegada">
+                <li>JavaScript</li>
+                <li>HTML</li>
+                <li>CSS</li>
+            </ul>
+        </section>
+    </main>
+
+</body>
+</html>

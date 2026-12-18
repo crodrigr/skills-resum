@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Proyecto didáctico para practicar DOM avanzado con JavaScript.">
+  <title>DOM Lab | Laboratorio de DOM avanzado</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-content">
+      <div>
+        <p class="eyebrow">MÓDULO 07 · JAVASCRIPT</p>
+        <h1>🎓 DOM Lab</h1>
+        <p>Laboratorio práctico de manipulación del DOM</p>
+      </div>
+      <span class="header-tag">17 ejercicios integrados</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">GESTIÓN</p><h2>Registrar estudiante</h2></div>
+        <span class="section-number">01</span>
+      </div>
+      <form id="formEstudiante" class="student-form">
+        <label>Nombre
+          <input id="nombre" name="nombre" type="text" placeholder="Ej. Ana Pérez" required maxlength="60">
+        </label>
+        <label>Edad
+          <input id="edad" name="edad" type="number" min="1" max="100" placeholder="20" required>
+        </label>
+        <label>Nota
+          <input id="nota" name="nota" type="number" min="0" max="5" step="0.1" placeholder="4.2" required>
+        </label>
+        <button class="button button-primary" type="submit">＋ Agregar estudiante</button>
+      </form>
+      <p id="mensaje" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="stats-grid" aria-label="Estadísticas">
+      <article class="stat-card"><span>Total estudiantes</span><strong id="total">0</strong></article>
+      <article class="stat-card"><span>Promedio del grupo</span><strong id="promedio">0.00</strong></article>
+      <article class="stat-card"><span>Aprobados</span><strong id="aprobados">0</strong></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">NODOS DINÁMICOS</p><h2>Lista de estudiantes</h2></div>
+        <div class="toolbar">
+          <button id="btnClonarPrimero" class="button button-secondary" type="button">Clonar primera tarjeta</button>
+          <button id="btnLimpiar" class="button button-danger-outline" type="button">Eliminar todos</button>
+        </div>
+      </div>
+      <div id="listaEstudiantes" class="student-list" aria-live="polite"></div>
+      <p id="listaVacia" class="empty-state" hidden>No hay estudiantes. Registra el primero usando el formulario.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">EXPERIMENTACIÓN</p><h2>Laboratorio DOM</h2></div>
+        <span class="section-number">02</span>
+      </div>
+      <p class="help-text">Selecciona una tarjeta y prueba las operaciones. También puedes usar los botones de cada tarjeta.</p>
+      <div class="lab-controls">
+        <label>Estudiante seleccionado
+          <select id="selectorEstudiante"><option value="">Selecciona un estudiante</option></select>
+        </label>
+        <div class="button-wrap">
+          <button id="btnSubir" class="button button-secondary" type="button">↑ Mover arriba</button>
+          <button id="btnBajar" class="button button-secondary" type="button">↓ Mover abajo</button>
+          <button id="btnResaltar" class="button button-secondary" type="button">Cambiar estilo</button>
+          <button id="btnAnimar" class="button button-primary" type="button">Animar tarjeta</button>
+        </div>
+      </div>
+
+      <div class="demo-grid">
+        <article class="demo-card">
+          <h3>Inserción exacta y adyacente</h3>
+          <p>Inserta un aviso antes o después de la tarjeta seleccionada.</p>
+          <div class="button-wrap">
+            <button id="btnBefore" class="button button-secondary" type="button">before()</button>
+            <button id="btnAfter" class="button button-secondary" type="button">after()</button>
+            <button id="btnAdjacent" class="button button-secondary" type="button">insertAdjacentHTML()</button>
+          </div>
+        </article>
+        <article class="demo-card">
+          <h3>Propiedades, href, src y dataset</h3>
+          <p id="detallePropiedades">Selecciona una tarjeta para inspeccionar sus propiedades.</p>
+          <a id="enlacePerfil" href="#estudiantes" target="_self">Ir a la lista</a>
+          <div class="property-preview">
+            <img id="fotoPerfil" src="https://placehold.co/72x72/e2e8f0/334155?text=DOM" alt="Vista previa del perfil">
+            <span id="datoDataset">data-id: —</span>
+          </div>
+        </article>
+        <article class="demo-card">
+          <h3>Navegación del árbol DOM</h3>
+          <p>Inspecciona padre, hijos y hermanos del elemento seleccionado.</p>
+          <button id="btnNavegar" class="button button-secondary" type="button">Inspeccionar relaciones</button>
+          <pre id="salidaNavegacion" class="output">Resultado de navegación...</pre>
+        </article>
+        <article class="demo-card">
+          <h3>Recorrer y eliminar por condición</h3>
+          <p>Elimina del DOM las tarjetas de estudiantes con nota inferior a 3.</p>
+          <button id="btnEliminarReprobados" class="button button-danger" type="button">Eliminar reprobados</button>
+        </article>
+        <article class="demo-card">
+          <h3>style y estilos calculados</h3>
+          <p>Modifica un estilo en línea y consulta el valor calculado por el navegador.</p>
+          <button id="btnConsultarEstilo" class="button button-secondary" type="button">Consultar estilo</button>
+          <pre id="salidaEstilo" class="output">Estilo calculado...</pre>
+        </article>
+        <article class="demo-card">
+          <h3>requestAnimationFrame()</h3>
+          <p>Ejecuta y detén una animación de progreso basada en los fotogramas del navegador.</p>
+          <div class="progress-track"><div id="barraProgreso" class="progress-fill"></div></div>
+          <div class="button-wrap">
+            <button id="btnIniciarProgreso" class="button button-secondary" type="button">Iniciar</button>
+            <button id="btnDetenerProgreso" class="button button-danger-outline" type="button">Detener</button>
+          </div>
+        </article>
+        <article class="demo-card">
+          <h3>Clases CSS y @keyframes</h3>
+          <p>La tarjeta de demostración usa transición por clase y animación declarada en CSS.</p>
+          <div id="cajaKeyframes" class="keyframe-box">DOM</div>
+          <button id="btnKeyframes" class="button button-secondary" type="button">Ejecutar @keyframes</button>
+        </article>
+        <article class="demo-card">
+          <h3>Crear nodos o usar innerHTML</h3>
+          <p>Compara un nodo creado con createElement() frente a una plantilla HTML.</p>
+          <div class="button-wrap">
+            <button id="btnCrearNodo" class="button button-secondary" type="button">Crear con DOM</button>
+            <button id="btnCrearHTML" class="button button-secondary" type="button">Insertar con innerHTML</button>
+          </div>
+          <div id="zonaComparacion" class="comparison-zone"></div>
+        </article>
+      </div>
+      <p id="mensajeLaboratorio" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">REFERENCIA</p><h2>Los 17 temas del módulo</h2></div>
+      </div>
+      <ol class="topic-list">
+        <li>Crear un elemento y agregarlo a la página.</li>
+        <li>Insertar en un lugar exacto y mover nodos.</li>
+        <li>Clonar nodos con <code>cloneNode()</code>.</li>
+        <li>Reemplazar y eliminar nodos.</li>
+        <li>Crear nodos o escribir con <code>innerHTML</code>.</li>
+        <li>Propiedades de los elementos.</li>
+        <li><code>href</code>, <code>src</code> y <code>dataset</code>.</li>
+        <li><code>style</code> y <code>getComputedStyle()</code>.</li>
+        <li>Inserción adyacente.</li>
+        <li>Navegar por el árbol DOM.</li>
+        <li><code>closest()</code>.</li>
+        <li>Recorrer y eliminar sin romper la lista.</li>
+        <li>Transición con una clase CSS.</li>
+        <li><code>element.animate()</code> y control de animación.</li>
+        <li><code>requestAnimationFrame()</code>.</li>
+        <li><code>@keyframes</code> y <code>prefers-reduced-motion</code>.</li>
+        <li>Ejercicio integrador: combinar las técnicas en la gestión de estudiantes.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer><p>DOM Lab · Proyecto educativo de JavaScript</p></footer>
+
+  <script src="js/estudiantes.js"></script>
+  <script src="js/manipulacion-dom.js"></script>
+  <script src="js/navegacion-dom.js"></script>
+  <script src="js/animaciones.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

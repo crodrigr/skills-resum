@@ -5,8 +5,7 @@ body { margin: 0; font-family: "Segoe UI", Ubuntu, sans-serif; color: var(--tint
 body.clase { font-size: 1.25rem; }
 .barra { position: sticky; top: 0; z-index: 5; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--tinta); color: #fff; }
 .logo { color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.progreso { flex: 1; height: 10px; background: #4b5563; border-radius: 9px; overflow: hidden; }
-.progreso span { display: block; height: 100%; width: 0; background: #40c057; transition: width .4s; }
+.volver { margin-left: auto; flex: none; color: var(--tinta); background: #fff; text-decoration: none; padding: .45rem .8rem; border-radius: 8px; font-size: .95rem; }
 button { font: inherit; cursor: pointer; border: 1px solid var(--linea); background: var(--panel); color: var(--tinta); border-radius: 8px; padding: .4rem .8rem; }
 button:hover { border-color: var(--acento); }
 button.principal { background: var(--acento); border-color: var(--acento); color: #fff; font-weight: 600; }

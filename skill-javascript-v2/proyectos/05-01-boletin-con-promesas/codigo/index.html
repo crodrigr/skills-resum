@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boletín con promesas</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <h1>📒 Boletín de estudiantes</h1>
+    <p>Cada viaje al «servidor» tarda <strong>1 segundo</strong>. Para un boletín hacen falta dos: buscar al estudiante y pedir sus notas.</p>
+
+    <h2>Un estudiante (ids del 1 al 4)</h2>
+    <!-- return false: Enter no recarga la página -->
+    <form class="botones" onsubmit="verConAwait(); return false">
+      <input id="id-buscado" name="id" type="number" min="1" value="1">
+      <button type="button" class="callbacks" onclick="verConCallbacks()">🌀 Callbacks</button>
+      <button type="button" class="then" onclick="verConThen()">🔗 .then()</button>
+      <button type="button" onclick="verConAwait()">✨ async/await</button>
+    </form>
+
+    <h2>Todos los estudiantes</h2>
+    <div class="botones">
+      <button type="button" class="callbacks" onclick="verUnoPorUno()">🐢 Uno por uno</button>
+      <button type="button" onclick="verTodos()">🚀 Todos a la vez</button>
+    </div>
+
+    <p id="estado" class="estado">Elegí un id y una forma de pedir el boletín.</p>
+    <ul id="lista"></ul>
+
+    <script src="js/boletin.js"></script>
+  </body>
+</html>

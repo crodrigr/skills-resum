@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Punto de venta | Café Aroma</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <header>
+      <h1>☕ Café Aroma</h1>
+      <span>Punto de venta</span>
+    </header>
+
+    <!-- Izquierda: los productos (los escribe JavaScript) -->
+    <main id="productos"></main>
+
+    <!-- Derecha: la cuenta y el cobro -->
+    <aside>
+      <h2>Cuenta</h2>
+      <ul id="cuenta"></ul>
+
+      <div class="total">
+        <span>Total</span>
+        <strong id="total">$0</strong>
+      </div>
+
+      <!-- return false: la tecla Enter no recarga la página -->
+      <form onsubmit="return false">
+        <label for="pago">¿Con cuánto paga?</label>
+        <input id="pago" name="pago" type="number" min="0" step="1" placeholder="0" oninput="pintarVuelto()">
+      </form>
+
+      <div class="rapidos">
+        <button onclick="pagarExacto()">Exacto</button>
+        <button onclick="pagarCon(20)">$20</button>
+        <button onclick="pagarCon(50)">$50</button>
+        <button onclick="pagarCon(100)">$100</button>
+      </div>
+
+      <p id="vuelto"></p>
+      <ul id="billetes"></ul>
+
+      <button class="nueva" onclick="nuevaVenta()">Nueva venta</button>
+    </aside>
+
+    <script src="js/caja.js"></script>
+  </body>
+</html>

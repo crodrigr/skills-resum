@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Los eventos en 16 ejemplos prácticos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <div class="barra">
+      <strong>🧰 Herramientas:</strong>
+      <button type="button" id="btn-todos">▶ Ejecutar todos</button>
+      <button type="button" id="btn-reiniciar-todos">↺ Reiniciar todos</button>
+      <button type="button" id="btn-abrir">📂 Mostrar todos los ejemplos</button>
+      <button type="button" id="btn-cerrar">📁 Ocultar todos los ejemplos</button>
+    </div>
+
+    <div class="contenedor">
+      <h1>⚡ Los eventos en 16 ejemplos prácticos</h1>
+      <p class="subtitulo">Resumen rápido del módulo 08: <b>qué es un evento</b>, las distintas formas de <b>escucharlo</b>, los eventos del <b>ratón, teclado y formularios</b>, cómo <b>cancelar</b> lo que hace el navegador, los eventos <b>personalizados</b> y cómo <b>viajan</b> por la página. En cada ejemplo ves <b>el HTML, el CSS, el JavaScript y el resultado en vivo</b>, uno al lado del otro.</p>
+
+      <nav id="indice"></nav>
+
+      <section class="intro">
+        <h2>0. Antes de empezar</h2>
+
+        <h3>¿Qué es un evento?</h3>
+        <p>Un <b>evento</b> es <b>algo que ocurre</b> en la página: un clic, una tecla, el envío de un formulario, el cambio de tamaño de la ventana… El navegador lo <b>avisa</b> y tu código decide <b>qué hacer</b> cuando pasa. Esa función se llama <b>manejador</b> (<i>handler</i>) u <b>oyente</b> (<i>listener</i>).</p>
+
+        <div class="analogia">
+          🔔 <b>Analogía:</b> la página es una casa con muchos timbres. El <b>evento</b> es que alguien toca el timbre; el <b>oyente</b> es la persona que está atenta a ese timbre; y el <b>manejador</b> es lo que hace cuando suena (abrir la puerta, mirar por la mirilla…).
+        </div>
+
+        <h3>Los cinco bloques del módulo</h3>
+        <table>
+          <tr><th>Bloque</th><th>Qué se hace</th><th>Ejemplos de esta página</th></tr>
+          <tr><td>👂 <b>Registrar</b></td><td><code>onclick</code> en el HTML, la propiedad <code>onclick</code>, <code>addEventListener</code>, <code>once</code> y <code>removeEventListener</code></td><td>1 a 4</td></tr>
+          <tr><td>🖱️ <b>Eventos nativos</b></td><td>Ratón, teclado, formularios, <code>preventDefault</code>, carga, scroll y conexión</td><td>5 a 10</td></tr>
+          <tr><td>🧩 <b>Personalizados</b></td><td><code>CustomEvent</code>, <code>detail</code>, <code>EventTarget</code> y eventos cancelables</td><td>11 a 12</td></tr>
+          <tr><td>🫧 <b>Propagación</b></td><td>Captura y burbujeo, <code>stopPropagation</code>, delegación</td><td>13 a 15</td></tr>
+          <tr><td>🔗 <b>Juntar</b></td><td>Un panel de pedidos con evento propio y delegación</td><td>16</td></tr>
+        </table>
+
+        <h3>Cómo usar esta página</h3>
+        <ol>
+          <li>Leé el resumen y la analogía de cada ejemplo. Después seguí <b>el orden de los bloques</b>: <b>el HTML</b> que ya está en la página, <b>el CSS</b> (en los ejemplos que lo usan), <b>el JavaScript</b> que escucha y responde, <b>el resultado en vivo</b> y <b>la consola</b>.</li>
+          <li>Tocá <b>▶ Ejecutar</b>: el código corre como un <b>&lt;script&gt; real</b> dentro del laboratorio, una <b>mini-página</b> con solo el HTML de ese ejemplo. Por eso <code>document</code>, <code>window</code> y hasta las funciones de <code>onclick="…"</code> funcionan <b>igual que en tu proyecto</b>.</li>
+          <li>Una persona provocaría los eventos con el mouse y el teclado; para que el ejemplo tenga salida enseguida, el código <b>también los provoca</b> (<code>click()</code>, <code>dispatchEvent</code>, <code>requestSubmit</code>).</li>
+          <li>Después de ejecutar, <b>interactuá vos</b> con el laboratorio: vas a ver los mismos mensajes en la consola.</li>
+          <li><b>↺ Reiniciar</b> devuelve el laboratorio a su estado original; <b>🙈 Ocultar código</b> agranda el laboratorio; el título del ejemplo lo <b>oculta o muestra</b> entero.</li>
+          <li>Abrí la consola del navegador (<b>F12</b> → <i>Console</i>): cada <code>console.log</code> del ejemplo también se imprime ahí. <code>console.warn</code> sale en amarillo y <code>console.error</code> en rojo.</li>
+        </ol>
+
+        <div class="analogia">
+          💡 <b>Dato:</b> el código que ves <b>es</b> el que se ejecuta (la página lo toma de la misma función). Podés abrir <code>js/ejemplos.js</code>, cambiarlo y recargar para experimentar.
+        </div>
+      </section>
+
+      <main id="ejemplos"></main>
+
+      <section class="intro" id="chuleta">
+        <h2>🧾 Chuleta final: todo el módulo en cinco tablas</h2>
+
+        <h3>¿Cómo registro un manejador?</h3>
+        <table>
+          <tr><th>Forma</th><th>Ejemplo</th><th>Para tener en cuenta</th></tr>
+          <tr><td>Atributo en el HTML</td><td><code>&lt;button onclick="comprar('Café', 4.5)"&gt;</code></td><td>Mezcla HTML y JS; la función debe ser global. Dentro: <code>this</code> y <code>event</code></td></tr>
+          <tr><td>Propiedad</td><td><code>boton.onclick = función</code></td><td>Una sola función: la siguiente <b>reemplaza</b> a la anterior</td></tr>
+          <tr><td><b><code>addEventListener</code></b></td><td><code>boton.addEventListener('click', función)</code></td><td><b>La recomendada</b>: acumula varios manejadores; admite <code>{ once: true }</code> y <code>true</code> (captura)</td></tr>
+          <tr><td>Quitar</td><td><code>boton.removeEventListener('click', función)</code></td><td>Necesita <b>la misma función</b> (no sirve una anónima nueva)</td></tr>
+        </table>
+
+        <h3>¿Qué trae el objeto del evento?</h3>
+        <table>
+          <tr><th>Propiedad</th><th>Qué dice</th></tr>
+          <tr><td><code>type</code></td><td>El nombre del evento (<code>"click"</code>)</td></tr>
+          <tr><td><code>target</code> / <code>currentTarget</code></td><td>Dónde <b>ocurrió</b> / quién <b>escucha</b></td></tr>
+          <tr><td><code>clientX</code>, <code>clientY</code>, <code>button</code></td><td>Posición y botón del ratón (0 izquierdo, 1 central, 2 derecho)</td></tr>
+          <tr><td><code>key</code>, <code>code</code>, <code>ctrlKey</code>…</td><td>La tecla (carácter / física) y los modificadores</td></tr>
+          <tr><td><code>cancelable</code>, <code>defaultPrevented</code></td><td>Si se puede cancelar la acción por defecto / si ya se canceló</td></tr>
+          <tr><td><code>bubbles</code>, <code>eventPhase</code></td><td>Si sube por el árbol / en qué fase está (1 captura, 2 objetivo, 3 burbujeo)</td></tr>
+          <tr><td><code>detail</code></td><td>Los datos de un <code>CustomEvent</code></td></tr>
+        </table>
+
+        <h3>¿Qué evento uso?</h3>
+        <table>
+          <tr><th>Quiero reaccionar a…</th><th>Evento</th></tr>
+          <tr><td>Un clic / doble clic / clic derecho</td><td><code>click</code> · <code>dblclick</code> · <code>contextmenu</code></td></tr>
+          <tr><td>Entrar o salir con el puntero</td><td><code>mouseover</code> · <code>mouseout</code></td></tr>
+          <tr><td>Una tecla</td><td><code>keydown</code> (al presionar) · <code>keyup</code> (al soltar)</td></tr>
+          <tr><td>Escribir en un campo, en vivo</td><td><code>input</code></td></tr>
+          <tr><td>Confirmar un campo, elegir, marcar</td><td><code>change</code></td></tr>
+          <tr><td>Enviar un formulario</td><td><code>submit</code> (con <code>preventDefault()</code> para no recargar)</td></tr>
+          <tr><td>La página cargó / se hizo scroll / cambió el tamaño</td><td><code>DOMContentLoaded</code> · <code>load</code> · <code>scroll</code> · <code>resize</code></td></tr>
+          <tr><td>Conexión y pestaña</td><td><code>online</code> · <code>offline</code> · <code>visibilitychange</code></td></tr>
+        </table>
+
+        <h3>¿Cómo viaja un evento?</h3>
+        <table>
+          <tr><th>Concepto</th><th>Qué hace</th></tr>
+          <tr><td><b>Captura</b></td><td>El evento <b>baja</b> desde <code>window</code> hasta el elemento (se escucha con <code>addEventListener(…, true)</code>)</td></tr>
+          <tr><td><b>Burbujeo</b></td><td>El evento <b>sube</b> del elemento hacia sus ancestros (lo normal)</td></tr>
+          <tr><td><code>stopPropagation()</code></td><td>Corta el viaje: los de arriba no se enteran</td></tr>
+          <tr><td><code>stopImmediatePropagation()</code></td><td>Además, impide los otros oyentes del mismo elemento</td></tr>
+          <tr><td><b>Delegación</b></td><td>Un oyente en el padre + <code>evento.target.closest('li')</code>: sirve para los hijos actuales y futuros</td></tr>
+          <tr><td>Evento propio</td><td><code>new CustomEvent('nombre', { detail, bubbles: true, cancelable: true })</code> + <code>dispatchEvent</code></td></tr>
+        </table>
+
+        <h3>Los errores más comunes</h3>
+        <table>
+          <tr><th>Síntoma</th><th>Causa probable</th></tr>
+          <tr><td>El manejador se ejecuta <b>al registrarlo</b></td><td>Se escribió <code>addEventListener('click', f())</code>: con paréntesis se <b>llama</b> a la función. Va sin paréntesis: <code>f</code></td></tr>
+          <tr><td><code>removeEventListener</code> no quita nada</td><td>Se pasó una función anónima nueva: tiene que ser <b>la misma</b> referencia</td></tr>
+          <tr><td>Solo funciona el último <code>onclick</code></td><td>La propiedad guarda una sola función: usá <code>addEventListener</code></td></tr>
+          <tr><td><code>this</code> es <code>undefined</code> / no es el elemento</td><td>En una función flecha <code>this</code> no es el elemento: usá <code>evento.currentTarget</code></td></tr>
+          <tr><td>El formulario recarga la página</td><td>Falta <code>evento.preventDefault()</code> en <code>submit</code></td></tr>
+          <tr><td>Los elementos nuevos no responden al clic</td><td>El oyente se puso en cada hijo: usá <b>delegación</b> en el padre</td></tr>
+          <tr><td>Un evento propio no llega a <code>document</code></td><td>Falta <code>bubbles: true</code> en el <code>CustomEvent</code></td></tr>
+          <tr><td>Asigné <code>.value</code> y no pasó nada</td><td>Cambiar un valor por código <b>no dispara</b> <code>input</code> ni <code>change</code>: hay que emitirlos</td></tr>
+        </table>
+      </section>
+    </div>
+
+    <script src="js/ejemplos.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

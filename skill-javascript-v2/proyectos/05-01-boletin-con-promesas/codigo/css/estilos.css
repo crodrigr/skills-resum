@@ -1,0 +1,67 @@
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 620px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  background: #f5f7fb;
+  color: #1f2937;
+}
+
+h2 {
+  font-size: 1rem;
+  color: #475569;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+button,
+input {
+  flex: 1;
+  padding: 0.6rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+input {
+  max-width: 70px;
+  border: 1px solid #cbd5e1;
+}
+
+button {
+  background: #4f46e5;
+  color: white;
+  cursor: pointer;
+}
+
+button.callbacks {
+  background: #b45309;
+}
+
+button.then {
+  background: #0f766e;
+}
+
+.estado {
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: #e0e7ff;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}

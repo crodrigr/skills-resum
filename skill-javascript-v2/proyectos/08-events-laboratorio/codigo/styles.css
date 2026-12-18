@@ -1,0 +1,49 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+section {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+h2 {
+    color: #2563eb;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.zona {
+    padding: 30px;
+    background: lightblue;
+    text-align: center;
+}
+
+.seleccionado {
+    background: lightgreen;
+}
+
+li {
+    padding: 8px;
+    cursor: pointer;
+}

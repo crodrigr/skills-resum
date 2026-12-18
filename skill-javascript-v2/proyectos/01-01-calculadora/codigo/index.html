@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculadora | Café Aroma</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <main class="calculadora">
+      <div id="historial"></div>
+      <div id="pantalla"></div>
+
+      <div class="teclado">
+        <button class="borrar" onclick="borrar()">⌫</button>
+        <button onclick="escribir('(')">(</button>
+        <button onclick="escribir(')')">)</button>
+        <button onclick="escribir('mod')">mod</button>
+        <button onclick="escribir('π')">π</button>
+
+        <button class="numero" onclick="escribir('7')">7</button>
+        <button class="numero" onclick="escribir('8')">8</button>
+        <button class="numero" onclick="escribir('9')">9</button>
+        <button onclick="escribir('÷')">÷</button>
+        <button onclick="escribir('√(')">√</button>
+
+        <button class="numero" onclick="escribir('4')">4</button>
+        <button class="numero" onclick="escribir('5')">5</button>
+        <button class="numero" onclick="escribir('6')">6</button>
+        <button onclick="escribir('×')">×</button>
+        <button onclick="escribir('²')">x²</button>
+
+        <button class="numero" onclick="escribir('1')">1</button>
+        <button class="numero" onclick="escribir('2')">2</button>
+        <button class="numero" onclick="escribir('3')">3</button>
+        <button onclick="escribir('−')">−</button>
+        <button class="igual" onclick="calcular()">=</button>
+
+        <button class="numero" onclick="escribir('0')">0</button>
+        <button onclick="escribir(',')">,</button>
+        <button onclick="escribir('%')">%</button>
+        <button onclick="escribir('+')">+</button>
+      </div>
+    </main>
+
+    <script src="js/calculadora.js"></script>
+  </body>
+</html>

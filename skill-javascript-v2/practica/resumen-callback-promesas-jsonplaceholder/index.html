@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resumen: Callback, Promesa y async/await con JSONPlaceholder</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <div class="barra">
+    <label for="usuario">Usuario:</label>
+    <select id="usuario">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="99">99 - No existe (para ver un error)</option>
+    </select>
+    <button id="btn-todos">▶ Ejecutar los 3 estilos</button>
+    <button id="btn-limpiar-todo" class="limpiar">🧹 Limpiar todo</button>
+  </div>
+
+  <main>
+    <h1>Callback, Promesa y async/await</h1>
+    <p>Resumen práctico con la API pública <a href="https://jsonplaceholder.typicode.com/" target="_blank" rel="noopener">JSONPlaceholder</a>. No hay que instalar nada: solo necesitás Internet.</p>
+    <nav>
+      <a href="#inicio">El ejercicio</a><a href="#callback">Callback</a><a href="#promesa">Promesa</a><a href="#async">async/await</a><a href="#paralelo">Paralelo</a><a href="#post">POST</a><a href="#resumen">Comparación</a>
+    </nav>
+
+    <section id="inicio">
+      <h2>🎯 El ejercicio</h2>
+      <p><b>Asíncrono</b> significa que JavaScript no se queda esperando la respuesta: sigue con el resto del código y te avisa cuando llega.</p>
+      <ol>
+        <li>Pedir un usuario → <a href="https://jsonplaceholder.typicode.com/users/1" target="_blank" rel="noopener"><code>/users/1</code></a></li>
+        <li>Con su <code>id</code>, pedir sus posts → <a href="https://jsonplaceholder.typicode.com/posts?userId=1" target="_blank" rel="noopener"><code>/posts?userId=1</code></a></li>
+        <li>Con el <code>id</code> del primer post, pedir sus comentarios → <a href="https://jsonplaceholder.typicode.com/comments?postId=1" target="_blank" rel="noopener"><code>/comments?postId=1</code></a></li>
+      </ol>
+      <div class="clave">🔑 Cada paso necesita el resultado del anterior, por eso hay que esperar en orden. Los textos de la API están en un latín de relleno: es normal.</div>
+    </section>
+
+    <section class="callback" id="callback">
+      <h2>1️⃣ Callback</h2>
+      <p>Una función que le pasás a otra para que la ejecute <b>cuando termine</b>.</p>
+      <div class="analogia">📞 <b>Analogía:</b> dejás tu número en la tienda y te devuelven la llamada.</div>
+      <pre><code id="codigo-callback"></code></pre>
+      <ul>
+        <li>Convención: <code>callback(error, datos)</code>.</li>
+        <li>Cada paso se anida dentro del anterior.</li>
+        <li>Hay que revisar <code>err</code> en cada nivel.</li>
+      </ul>
+      <div class="cuidado">⚠️ <b>Callback hell:</b> el código se va hacia la derecha y forma una pirámide.</div>
+      <div class="controles">
+        <button data-run="callback">▶ Ejecutar con Callback</button>
+        <button class="limpiar" data-clear="callback">🧹 Limpiar</button>
+      </div>
+      <div class="panel" id="panel-callback"></div>
+    </section>
+
+    <section class="promesa" id="promesa">
+      <h2>2️⃣ Promesa</h2>
+      <p>Un objeto que representa un resultado que llegará después: <i>pending</i> → <i>fulfilled</i> o <i>rejected</i>.</p>
+      <div class="analogia">🧾 <b>Analogía:</b> el ticket del restaurante. Todavía no tenés la comida, pero sí la garantía de una respuesta.</div>
+      <pre><code id="codigo-promesa"></code></pre>
+      <ul>
+        <li><code>resolve</code> la cumple y <code>reject</code> la rechaza.</li>
+        <li>Si un <code>.then</code> <b>devuelve</b> una promesa, el siguiente la espera.</li>
+        <li>Un solo <code>.catch</code> atrapa el error de cualquier paso.</li>
+        <li><code>.finally</code> se ejecuta siempre.</li>
+      </ul>
+      <div class="controles">
+        <button data-run="promesa">▶ Ejecutar con Promesa</button>
+        <button class="limpiar" data-clear="promesa">🧹 Limpiar</button>
+      </div>
+      <div class="panel" id="panel-promesa"></div>
+    </section>
+
+    <section class="async" id="async">
+      <h2>3️⃣ async / await</h2>
+      <p>Las mismas promesas, escritas de forma que se leen de arriba hacia abajo.</p>
+      <div class="analogia">📖 <b>Analogía:</b> una receta: paso 1, esperás; paso 2, esperás; paso 3.</div>
+      <pre><code id="codigo-async"></code></pre>
+      <ul>
+        <li><code>await</code> pausa <b>solo esa función</b>, no la página.</li>
+        <li>Solo se usa dentro de funciones <code>async</code> (o en módulos).</li>
+        <li>Los errores se atrapan con <code>try / catch</code>.</li>
+      </ul>
+      <div class="controles">
+        <button data-run="async">▶ Ejecutar con async/await</button>
+        <button class="limpiar" data-clear="async">🧹 Limpiar</button>
+      </div>
+      <div class="panel" id="panel-async"></div>
+    </section>
+
+    <section class="paralelo" id="paralelo">
+      <h2>⚡ En paralelo con Promise.all</h2>
+      <p>Si las peticiones <b>no dependen</b> entre sí, pedilas juntas en vez de una detrás de otra.</p>
+      <div class="analogia">🛒 <b>Analogía:</b> tres amigos hacen tres filas al mismo tiempo.</div>
+      <pre><code id="codigo-paralelo"></code></pre>
+      <ul>
+        <li>Espera a que terminen todas y devuelve los resultados en el mismo orden.</li>
+        <li>Si una falla, falla todo.</li>
+      </ul>
+      <div class="controles">
+        <button data-run="paralelo">▶ Ejecutar</button>
+        <button class="limpiar" data-clear="paralelo">🧹 Limpiar</button>
+      </div>
+      <div class="panel" id="panel-paralelo"></div>
+    </section>
+
+    <section class="post" id="post">
+      <h2>📤 Enviar datos con POST</h2>
+      <p><code>fetch</code> recibe un segundo argumento con el método, las cabeceras y el cuerpo.</p>
+      <div class="analogia">✉️ <b>Analogía:</b> además de pedir, mandás un sobre con contenido.</div>
+      <pre><code id="codigo-post"></code></pre>
+      <ul>
+        <li>Responde <b>201 Created</b> con el objeto y un <code>id</code> nuevo.</li>
+        <li>La escritura es simulada: si después pedís ese <code>id</code>, no existe.</li>
+      </ul>
+      <div class="controles">
+        <button data-run="post">▶ Ejecutar</button>
+        <button class="limpiar" data-clear="post">🧹 Limpiar</button>
+      </div>
+      <div class="panel" id="panel-post"></div>
+    </section>
+
+    <section class="resumen" id="resumen">
+      <h2>📊 Comparación</h2>
+      <table>
+        <tr><th></th><th>Callback</th><th>Promesa</th><th>async/await</th></tr>
+        <tr><th>Forma</th><td>Funciones anidadas</td><td>Cadena de <code>.then</code></td><td>Código de arriba hacia abajo</td></tr>
+        <tr><th>Errores</th><td><code>if (err)</code> en cada paso</td><td>Un <code>.catch</code></td><td><code>try / catch</code></td></tr>
+        <tr><th>Al final</th><td>A mano</td><td><code>.finally</code></td><td><code>finally</code></td></tr>
+        <tr><th>Cuándo</th><td>Eventos y APIs antiguas</td><td>Combinar varias tareas</td><td>La opción habitual</td></tr>
+      </table>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

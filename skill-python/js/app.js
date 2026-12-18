@@ -196,8 +196,6 @@
       `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">${icono("pregunta")} Preguntas (${(window.PREGUNTAS || []).length})</a>` +
       `<a href="#mini" class="${actual === "mini" ? "activa" : ""}">${icono("proyecto")} Mini proyecto (1 hora)</a>` +
       `<a href="#proyecto" class="${actual === "proyecto" ? "activa" : ""}">${icono("proyecto")} Proyecto final</a>`;
-    document.getElementById("relleno").style.width = `${hechas.size / unidades.length * 100}%`;
-    document.getElementById("conteo").textContent = `${hechas.size}/${unidades.length}`;
   }
 
   function inicio() {
@@ -325,6 +323,33 @@
     }).join("");
   }
 
+  /* Recorrido por pasos (como en Backend): talleres y proyectos. */
+  function visor(pasos) {
+    const n = pasos.length;
+    return `<div class="visor">
+      <div class="pasos-botones" role="group" aria-label="Pasos">${pasos.map((p, i) => `<button type="button" data-paso="${i}" aria-pressed="${i === 0}">${escapar(p.boton)}</button>`).join("")}</div>
+      ${pasos.map((p, i) => `<div data-vista-paso="${i}" ${i ? "hidden" : ""}>
+        <div class="nota"><p><b>Qué se hace:</b> ${texto(p.titulo)}.</p><p><b>Cómo:</b> ${texto(p.como)}</p><p><b>Resultado:</b> ${texto(p.resultado)}</p></div>
+        ${p.cuerpo}
+        <div class="avance">${i ? `<button type="button" data-paso="${i - 1}">← Paso anterior</button>` : "<span></span>"}
+          ${i < n - 1 ? `<button type="button" class="principal" data-paso="${i + 1}">Siguiente: ${escapar(pasos[i + 1].boton)} →</button>` : "<span></span>"}</div>
+      </div>`).join("")}
+    </div>`;
+  }
+  const copiable = (codigo, html, clase = "") => `<div class="codigo-paso"><pre class="${clase}">${html}</pre><pre data-fuente hidden>${escapar(codigo)}</pre>
+    <div class="botones"><button type="button" class="mas" data-copiar-paso>📋 Copiar</button></div></div>`;
+  // Archivo de un paso: si ya existía, se marcan las líneas nuevas, cambiadas y quitadas.
+  const codigoPaso = (nombre, a) => a.lineas
+    ? copiable(a.codigo, a.lineas.map(([m, t]) => `<span class="linea ${m}">${resaltar(nombre, t)}\n</span>`).join(""), "cambios")
+    : copiable(a.codigo, resaltar(nombre, a.codigo));
+  const consola = t => `<p class="rotulo">📥 Responde</p><pre class="consola salida-real">${escapar(t)}</pre>`;
+
+  const pasosTaller = pasos => pasos.map(p => ({ ...p, cuerpo: `
+    ${p.archivos.map(a => `<p class="rotulo">📄 <code>${escapar(a.nombre)}</code></p>${codigoPaso(a.nombre, a)}`).join("")}
+    ${p.cambia.length ? `<p class="rotulo">✏️ Cambia estas líneas y ejecuta</p><pre>${escapar(p.cambia.join("\n"))}</pre>` : ""}
+    ${p.prueba && p.salida ? `<p class="ayuda">Para ver el resultado, añade al final <code>${escapar(p.prueba)}</code> y ejecuta. Después bórralo.</p>` : ""}
+    ${p.salida ? consola(p.salida) : ""}` }));
+
   function propuesto(e, taller, id, directo) {   // enunciado visible; la solución queda oculta hasta que se pida
     const [emoji, ...resto] = e.titulo.split(" ");
     const [nivel, etiqueta] = taller ? ["taller", "Taller"] : NIVELES[emoji] || ["basico", "Básico"];
@@ -340,8 +365,11 @@
           <div class="enunciado">${enunciadoSecciones(e.enunciado)}</div>
           <details class="solucion-oculta">
             <summary>🔒 Ver la solución paso a paso</summary>
-            <p class="ayuda">Inténtalo primero. Después ve destapando un paso a la vez y compara con lo tuyo.</p>
-            ${solucionPasos(e.solucion, false)}
+            ${e.pasos ? `<p class="ayuda">En cada paso se indica qué se hace, cómo y qué resulta. Inténtalo antes de pasar al siguiente. En verde, lo nuevo.</p>
+            ${visor(pasosTaller(e.pasos))}
+            <details class="ver-arbol"><summary>📖 Solución completa y explicación</summary><div class="md">${window.mdAHtml(e.solucion, colorear)}</div></details>`
+            : `<p class="ayuda">Inténtalo primero. Después ve destapando un paso a la vez y compara con lo tuyo.</p>
+            ${solucionPasos(e.solucion, false)}`}
           </details>
           <label class="resolvi"><input type="checkbox" data-resuelto="${id}"> ✅ Ya lo resolví</label>
         </div>`;
@@ -603,50 +631,20 @@
     let marcas = [];
     try { marcas = JSON.parse(localStorage.getItem(clave)) || []; } catch { /* sin almacenamiento */ }
     const plegable = (titulo, cuerpo) => `<details class="bloque paso-plegable"><summary><h2>${titulo}</h2></summary>${cuerpo}</details>`;
-    const copia = dato => `<button type="button" class="mas" data-copiar-de="${dato}">📋 Copiar</button>`;
-    // Un desplegable por archivo, con el contenido completo.
-    const archivo = (a, i, j) => {
-      const corte = a.ruta.lastIndexOf("/");
-      const carpeta = a.ruta.slice(0, corte + 1);
-      const nombre = a.ruta.slice(corte + 1);
-      const pinta = t => resaltar(nombre, t);
-      const cuantas = m => a.lineas.filter(l => l[0] === m).length;
-      const marca = a.estado === "cambiado" ? "✏️" : a.estado === "nuevo" ? "🆕" : "📄";
-      const resumen = a.lineas ? ` <span class="marca cambia">se modifica: ${[["nuevo", "nuevas"], ["cambiado", "cambiadas"], ["quitada", "quitadas"]]
-        .filter(([m]) => cuantas(m)).map(([m, t]) => `${cuantas(m)} ${t}`).join(" · ")}</span>` : a.estado === "nuevo" ? ` <span class="marca">archivo nuevo</span>` : "";
-      const codigo = a.lineas
-        ? `<pre class="cambios">${a.lineas.map(([m, t]) => `<span class="linea ${m}">${pinta(t)}\n</span>`).join("")}</pre>
-           <p class="ayuda"><b>+</b> línea nueva · <b>~</b> línea cambiada · <b>−</b> línea que se quita. «Copiar» da el archivo completo ya actualizado.</p>`
-        : `<pre>${pinta(a.codigo)}</pre>`;
-      return `<details class="archivo"><summary>${marca} <code>${escapar(nombre)}</code>${resumen}</summary>
-        <p class="ayuda">📁 Guárdalo en <code>${carpeta ? escapar(carpeta) : "la raíz del proyecto"}</code> con el nombre <code>${escapar(nombre)}</code></p>
-        ${codigo}
-        <div class="botones">${copia(`a:${i}:${j}`)}
-          <button type="button" class="mas" data-explica="${i}:${j}" aria-haspopup="dialog">🧩 Explicar código</button></div>
-      </details>`;
+    const archivo = a => {
+      const nombre = a.ruta.split("/").pop();
+      return `<p class="rotulo">📄 <code>${escapar(a.ruta)}</code>${a.lineas ? ` <span class="marca cambia">se modifica</span>` : ` <span class="marca">archivo nuevo</span>`}</p>
+        <ul class="por-que">${a.explica.map(x => `<li>${texto(x)}</li>`).join("")}</ul>${codigoPaso(nombre, a)}`;
     };
-    const arbolDe = (p, i) => arbol(P.raiz, [...new Set(P.pasos.slice(0, i + 1).flatMap(x => x.rutas))],
-      new Set(p.rutas.filter(r => !p.archivos.some(a => a.ruta === r && a.estado === "cambiado"))),
-      new Set(p.archivos.filter(a => a.estado === "cambiado").map(a => a.ruta)));
-    const paso = (p, i) => {
-      const compila = p.compila_al_final;
-      const orden = k => `<p class="orden-titulo">${escapar(p.ordenes[k].titulo)}</p><pre>${escapar(p.ordenes[k].codigo)}</pre><div class="botones">${copia(`o:${i}:${k}`)}</div>`;
-      const opciones = p.opciones || [];   // caminos alternativos, en pestañas
-      const enOpcion = campo => new Set(opciones.flatMap(o => o[campo]));
-      const ordenes = p.ordenes.map((o, k) => k).filter(k => !enOpcion("ordenes").has(k)).map(orden).join("");
-      const pestanas = !opciones.length ? "" : `<div class="caminos"><div class="pestanas" role="tablist">${opciones.map((o, n) => `<button type="button" role="tab" data-camino="${n}" aria-selected="${n === 0}">${escapar(o.titulo)}</button>`).join("")}</div>
-        ${opciones.map((o, n) => `<div data-panel="${n}"${n ? " hidden" : ""}><p>${texto(o.idea)}</p>${o.archivos.map(j => archivo(p.archivos[j], i, j)).join("")}${o.ordenes.map(orden).join("")}</div>`).join("")}</div>`;
-      const nota = p.nota ? `<p>✅ ${texto(p.nota)}</p>` : "";
-      return plegable(`${p.icono} ${escapar(p.titulo)}`, `
-        ${p.rutas.length && !P.simple ? (P.arbolVisible
-          ? `<p class="ayuda">🌳 En <b class="verde">verde</b>, los archivos nuevos; en amarillo, los que modificas.</p>${arbolDe(p, i)}`
-          : `<details class="ver-arbol"><summary>🌳 Cómo va quedando el proyecto</summary>${arbolDe(p, i)}</details>`) : ""}
-        <p>${texto(p.idea)}</p>
-        ${p.archivos.length > enOpcion("archivos").size ? `<p class="ayuda">${p.archivos.length - enOpcion("archivos").size === 1 ? "1 archivo" : `${p.archivos.length - enOpcion("archivos").size} archivos, créalos todos`}. Toca cada uno para verlo y copiarlo.</p>` : ""}
-        ${p.archivos.map((a, j) => enOpcion("archivos").has(j) ? "" : archivo(a, i, j)).join("")}
-        ${compila ? `${pestanas}${nota}${ordenes}` : `${ordenes}${pestanas}${nota}`}
-        ${p.puntos.length ? `<ul>${p.puntos.map(x => `<li>${texto(x)}</li>`).join("")}</ul>` : ""}`);
-    };
+    const orden = o => `<p class="rotulo">▶️ ${escapar(o.titulo)}</p>${copiable(o.codigo, escapar(o.codigo))}${o.salida ? consola(o.salida) : ""}`;
+    const pasos = P.pasos.map((p, i) => ({ boton: `${i + 1}. ${p.titulo.replace(/\s*\(.*\)$/, "")}`, titulo: p.titulo, como: p.idea, resultado: p.resultado, cuerpo: `
+      ${p.rutas.length ? `<details class="ver-arbol" open><summary>🌳 Cómo va quedando la carpeta (en verde, lo nuevo; en amarillo, lo modificado)</summary>
+        ${arbol(P.raiz, [...new Set(P.pasos.slice(0, i + 1).flatMap(x => x.rutas))],
+          new Set(p.archivos.filter(a => !a.lineas).map(a => a.ruta)), new Set(p.archivos.filter(a => a.lineas).map(a => a.ruta)))}</details>` : ""}
+      ${p.puntos.length ? `<ul>${p.puntos.map(x => `<li>${texto(x)}</li>`).join("")}</ul>` : ""}
+      ${p.archivos.map(archivo).join("")}
+      ${p.ordenes.map(orden).join("")}
+      ${p.nota ? `<p>✅ ${texto(p.nota)}</p>` : ""}` }));
     contenido.innerHTML = `
       <section class="bloque">
         <h1>${escapar(titulo)}</h1>
@@ -657,22 +655,28 @@
         <p><b>Reglas:</b></p><ul>${P.reglas.map(t => `<li>${texto(t)}</li>`).join("")}</ul>`)}
       ${plegable("🌳 Árbol completo y capas del proyecto", `${capas}<p>Todas las rutas se cuentan desde la carpeta <code>${P.raiz}</code>.</p>
         ${arbol(P.raiz, [...new Set(P.pasos.flatMap(p => p.rutas))], new Set())}`)}
-      ${P.pasos.map(paso).join("")}
+      <section class="bloque">
+        <h2>🪜 El proyecto paso a paso</h2>
+        <p class="ayuda">En cada paso se indica qué se hace, cómo y qué resulta. Inténtalo antes de pasar al siguiente.</p>
+        ${visor(pasos)}
+      </section>
       ${plegable("✅ Verificación final", `<ul class="lista-marcar">${P.verifica.map((t, i) => `<li><label><input type="checkbox" data-marca="${i}" ${marcas.includes(i) ? "checked" : ""}> ${texto(t)}</label></li>`).join("")}</ul>`)}`;
     contenido.querySelectorAll("[data-marca]").forEach(caja => caja.addEventListener("change", () => {
       const puestas = [...contenido.querySelectorAll("[data-marca]:checked")].map(x => Number(x.dataset.marca));
       try { localStorage.setItem(clave, JSON.stringify(puestas)); } catch { /* sin almacenamiento */ }
     }));
-    contenido.querySelectorAll("[data-copiar-de]").forEach(b => b.addEventListener("click", () => {
-      const [tipo, i, j] = b.dataset.copiarDe.split(":");
-      copiar(b, P.pasos[i][tipo === "a" ? "archivos" : "ordenes"][j].codigo);
-    }));
-    contenido.querySelectorAll("[data-explica]").forEach(b => b.addEventListener("click", () => {
-      const [i, j] = b.dataset.explica.split(":");
-      const a = P.pasos[i].archivos[j];
-      abrirPuntos(a.ruta.split("/").pop(), a.explica);
-    }));
   }
+
+  contenido.addEventListener("click", e => {
+    const copia = e.target.closest("[data-copiar-paso]");
+    if (copia) copiar(copia, copia.closest(".codigo-paso").querySelector("[data-fuente]").textContent);
+    const paso = e.target.closest(".visor [data-paso]");
+    if (!paso) return;
+    const caja = paso.closest(".visor");
+    caja.querySelectorAll(".pasos-botones [data-paso]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paso === paso.dataset.paso));
+    caja.querySelectorAll("[data-vista-paso]").forEach(v => { v.hidden = v.dataset.vistaPaso !== paso.dataset.paso; });
+    if (!paso.closest(".pasos-botones")) caja.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   /* ---------- ❓ Preguntas: cuestionarios por tema, al azar o completos ---------- */
   const TIPOS_P = { seleccion: "Selección", multiple: "Selección múltiple", abierta: "Abierta" };

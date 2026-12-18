@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista de estudiantes</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <h1>🎓 Lista de estudiantes</h1>
+
+    <!-- return false: el formulario no recarga la página -->
+    <form id="formulario" onsubmit="agregar(); return false">
+      <input name="nombre" placeholder="Nombre" required autocomplete="off">
+      <input name="edad" type="number" min="5" max="100" placeholder="Edad" required>
+      <input name="nota" type="number" min="0" max="5" step="0.1" placeholder="Nota (0 a 5)" required>
+      <button>➕ Agregar</button>
+    </form>
+
+    <div class="botones">
+      <button type="button" onclick="mostrar(estudiantes)">Todos</button>
+      <button type="button" onclick="verAprobados()">✅ Aprobados</button>
+      <button type="button" onclick="ordenarPorNota()">⬇️ Por nota</button>
+      <button type="button" onclick="verJson()">{ } JSON</button>
+    </div>
+
+    <ul id="lista"></ul>
+    <p id="resumen"></p>
+    <pre id="json"></pre>
+
+    <script src="js/estudiantes.js"></script>
+  </body>
+</html>

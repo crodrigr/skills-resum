@@ -288,11 +288,7 @@
         <div class="tarjetas">${u.practicas.map(relacionada).join("")}</div>
         <div class="botones"><button type="button" id="btn-hecha"></button></div>
       </section>
-      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>
-      <p class="paso">
-        <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
-        <span>${u.n < unidades.length ? `<a href="#u${u.n + 1}">Unidad ${u.n + 1} →</a>` : `<a href="#proyectos">Prácticas y proyectos →</a>`}</span>
-      </p>`;
+      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>`;
     conectar(u);
     botonesCopiar(contenido);
     conectarPractica();

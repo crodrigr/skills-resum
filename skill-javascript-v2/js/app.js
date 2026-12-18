@@ -95,8 +95,6 @@
       ${pasos.map((p, i) => `<div data-vista-paso="${i}" ${i ? "hidden" : ""}>
         <div class="nota"><p><b>Qué se hace:</b> ${texto(p.titulo)}.</p><p><b>Cómo:</b> ${texto(p.como)}</p><p><b>Resultado:</b> ${texto(p.resultado)}</p></div>
         ${p.cuerpo}
-        <div class="avance">${i ? `<button type="button" data-paso="${i - 1}">← Paso anterior</button>` : "<span></span>"}
-          ${i < n - 1 ? `<button type="button" class="principal" data-paso="${i + 1}">Siguiente: ${escapar(pasos[i + 1].boton)} →</button>` : "<span></span>"}</div>
       </div>`).join("")}
     </div>`;
   }
@@ -297,11 +295,7 @@
       ${practica(u)}
       ${u.lab ? plegable("paso-lab", "🧪 Laboratorio práctico", `<p>El resumen con todos los ejemplos de la unidad.</p><div class="lista-proy"><a href="#lab/${u.n}">🧪 ${escapar(LABS[u.lab])}<small>Abrir el laboratorio</small></a></div>`) : ""}
       ${propios.length ? plegable("paso-proyectos", "📁 Proyectos guiados", `<div class="lista-proy">${propios.map(enlaceProyecto).join("")}</div>`) : ""}
-      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>
-      <p class="paso">
-        <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
-        <span>${u.n < unidades.length ? `<a href="#u${u.n + 1}">Unidad ${u.n + 1} →</a>` : `<a href="#proyectos">Proyectos →</a>`}</span>
-      </p>`;
+      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>`;
     conectar(u);
     conectarPractica();
   }

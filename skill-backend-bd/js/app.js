@@ -132,9 +132,7 @@
         <div class="botones"><button type="button" data-copiar-paso>📋 Copiar</button></div></div>` : ""}
       ${p.fuente ? `<div class="codigo-paso"><p class="rotulo">💻 Se escribe</p><pre data-fuente>${colorear(p.fuente, contenido.dataset.lang)}</pre>
         <p class="rotulo">📥 ${contenido.dataset.lang === "js" ? "MongoDB" : "MySQL"} responde</p><pre class="consola">${escapar(p.salida)}</pre>
-        <div class="botones"><button type="button" data-copiar-paso>📋 Copiar este paso</button></div></div>` : ""}
-      ${pasos.length > 5 ? `<div class="avance">${i ? `<button type="button" data-paso="${i - 1}">← Paso anterior</button>` : "<span></span>"}
-        ${i < pasos.length - 1 ? `<button type="button" class="principal" data-paso="${i + 1}">Siguiente: ${escapar(pasos[i + 1].boton)} →</button>` : "<span></span>"}</div>` : ""}</div>`).join("")}
+        <div class="botones"><button type="button" data-copiar-paso>📋 Copiar este paso</button></div></div>` : ""}</div>`).join("")}
     ${pasos.some(p => p.tablas.length) ? `<p class="ayuda">🔑 clave primaria · 🔗 clave foránea · <span class="leyenda repe">destacado</span> <span class="leyenda mal">problema</span> <span class="leyenda nueva">nuevo</span></p>` : ""}
   </div>`;
 
@@ -552,11 +550,7 @@
         <p class="veredicto" id="resultado" aria-live="polite"></p>
       </details>`}
       ${practica(u)}
-      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>
-      <p class="paso">
-        <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
-        <span>${u.n < unidades.length ? `<a href="#u${u.n + 1}">Unidad ${u.n + 1} →</a>` : ""}</span>
-      </p>`;
+      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>`;
     conectar(u);
     conectarPractica();
   }
@@ -734,8 +728,6 @@
       ${p.notas ? `<div class="md">${window.mdAHtml(p.notas, colorear)}</div>` : ""}
       ${p.archivos.map(archivo).join("")}
       ${p.ordenes.map(orden).join("")}
-      <div class="avance">${i ? `<button type="button" data-paso="${i - 1}">← Paso anterior</button>` : "<span></span>"}
-        ${i < n - 1 ? `<button type="button" class="principal" data-paso="${i + 1}">Siguiente: ${escapar(P.pasos[i + 1].boton)} →</button>` : "<span></span>"}</div>
     </div>`;
     contenido.innerHTML = `
       <section class="bloque">

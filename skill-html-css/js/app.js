@@ -381,12 +381,10 @@
       ${explica.length ? `<ul class="por-que">${explica.map(x => `<li>${texto(x)}</li>`).join("")}</ul>` : ""}
       <pre data-fuente>${resaltar(nombre, codigo)}</pre>
       <div class="botones"><button type="button" data-copiar-paso>📋 Copiar ${escapar(nombre.split("/").pop())}</button></div></div>`;
-  const avance = (pasos, i) => `<div class="avance">${i ? `<button type="button" data-paso="${i - 1}">← Paso anterior</button>` : "<span></span>"}
-      ${i < pasos.length - 1 ? `<button type="button" class="principal" data-paso="${i + 1}">Siguiente: ${escapar(pasos[i + 1].boton)} →</button>` : "<span></span>"}</div>`;
   const visor = (pasos, cuerpo) => `<div class="visor">
     <div class="pasos-botones" role="group" aria-label="Pasos">${pasos.map((p, i) =>
       `<button type="button" data-paso="${i}" aria-pressed="${i === 0}">${escapar(p.boton)}</button>`).join("")}</div>
-    ${pasos.map((p, i) => `<div data-vista-paso="${i}" ${i ? "hidden" : ""}>${cuerpo(p, i)}${avance(pasos, i)}</div>`).join("")}
+    ${pasos.map((p, i) => `<div data-vista-paso="${i}" ${i ? "hidden" : ""}>${cuerpo(p, i)}</div>`).join("")}
   </div>`;
   const vistaPaso = v => v ? demo(v.doc, { base: v.base, titulo: "👁️ Así se ve en este paso", enlaces: v.enlaces }) : "";
   const pasoSolucion = p => `
@@ -769,11 +767,7 @@
         <p class="avanzar"><button type="button" class="principal" data-abrir="paso-ejercicios">📝 Seguir con más ejercicios ↓</button></p>
       </details>
       ${practica(u)}
-      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>
-      <p class="paso">
-        <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
-        <span>${u.n < unidades.length ? `<a href="#u${u.n + 1}">Unidad ${u.n + 1} →</a>` : `<a href="#mini">Mini proyecto →</a>`}</span>
-      </p>`;
+      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>`;
     conectar(u);
     conectarLaboratorio();
     conectarFlex();

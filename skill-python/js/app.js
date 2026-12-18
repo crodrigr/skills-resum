@@ -331,8 +331,6 @@
       ${pasos.map((p, i) => `<div data-vista-paso="${i}" ${i ? "hidden" : ""}>
         <div class="nota"><p><b>Qué se hace:</b> ${texto(p.titulo)}.</p><p><b>Cómo:</b> ${texto(p.como)}</p><p><b>Resultado:</b> ${texto(p.resultado)}</p></div>
         ${p.cuerpo}
-        <div class="avance">${i ? `<button type="button" data-paso="${i - 1}">← Paso anterior</button>` : "<span></span>"}
-          ${i < n - 1 ? `<button type="button" class="principal" data-paso="${i + 1}">Siguiente: ${escapar(pasos[i + 1].boton)} →</button>` : "<span></span>"}</div>
       </div>`).join("")}
     </div>`;
   }
@@ -484,11 +482,7 @@
       </details>
       ${practica(u)}
       <p class="avanzar"><a class="enlace-boton" href="#algoritmos/${u.n}">🧮 Algoritmos clásicos de esta unidad →</a></p>
-      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>
-      <p class="paso">
-        <span>${u.n > 1 ? `<a href="#u${u.n - 1}">← Unidad ${u.n - 1}</a>` : ""}</span>
-        <span>${u.n < unidades.length ? `<a href="#u${u.n + 1}">Unidad ${u.n + 1} →</a>` : `<a href="#mini">Mini proyecto →</a>`}</span>
-      </p>`;
+      <p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>`;
     conectar(u);
     conectarPractica();
   }

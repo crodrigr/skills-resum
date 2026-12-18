@@ -548,11 +548,7 @@
         ${window.EJERCICIOS?.[u.n] ? `<p class="avanzar"><button type="button" class="principal" data-abrir="paso-ejercicios">📝 Seguir con más ejercicios ↓</button></p>` : ""}
       </details>
       ${practica(u)}
-      ${window.EJERCICIOS?.[u.n] ? `<p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>` : ""}
-      <p class="paso">
-        <span>${antes ? `<a href="#u${antes.n}">← ${nombreCorto(antes)}</a>` : ""}</span>
-        <span>${despues ? `<a href="#u${despues.n}">${nombreCorto(despues)} →</a>` : `<a href="#inicio">Mapa del curso →</a>`}</span>
-      </p>`;
+      ${window.EJERCICIOS?.[u.n] ? `<p class="avanzar"><a class="enlace-boton" href="#preguntas/${u.n}">❓ Practicar las preguntas de esta unidad →</a></p>` : ""}`;
     conectar(u);
     conectarPractica();
   }

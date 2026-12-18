@@ -1899,13 +1899,20 @@ document.querySelectorAll('details.nodo > summary').forEach(s => {
 </script>
 <style id="pasos-ocultos">.paso h2{display:flex;align-items:center;flex-wrap:wrap;cursor:pointer!important}.paso h2::after,.paso.sin-cuerpo h2::after{content:"🙈 Ocultar";margin-left:auto;font-size:.9rem;font-weight:400;color:#e2e5f8;padding:.45rem .8rem;border:1px solid #292c60;border-radius:8px;background:#121429}.paso.sin-cuerpo h2::after{content:"👁 Mostrar"}</style>
 <script id="pasos-cerrados">
-/* Cada paso empieza oculto: se abre con su título o su número */
+/* Cada paso sale desplegado; su título o su número lo ocultan. Al cambiar de paso, vuelve a salir abierto */
 document.querySelectorAll('section.paso').forEach(paso => {
   const h = paso.querySelector(':scope > h2'), num = h.querySelector('.num');
-  paso.classList.add('sin-cuerpo');
-  num.setAttribute('aria-expanded', 'false');
   h.onclick = () => num.click();
 });
+document.addEventListener('click', e => {
+  if (!e.target.closest('.pv-barra button, nav a[data-n]')) return;
+  document.querySelectorAll('section.paso').forEach(paso => {
+    paso.classList.remove('sin-cuerpo');
+    paso.querySelector(':scope > h2 .num').setAttribute('aria-expanded', 'true');
+    const cuerpo = paso.querySelector('.cuerpo');
+    if (cuerpo) cuerpo.hidden = false;
+  });
+}, true);
 </script>
 <script id="debes-ver">
 /* «Debes ver» queda dentro del apartado que se muestra u oculta */

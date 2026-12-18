@@ -25,8 +25,8 @@
   /* Un paso: número, título, «Mostrar» y «Paso hecho». El contenido empieza oculto. */
   const paso = (i, nombre, nodos) => {
     const sec = nuevo("section", "pe-paso",
-      `<h2 tabindex="0" role="button" aria-expanded="false"><span class="pe-num">${i + 1}</span><span></span><span class="pe-ver">👁 Mostrar</span></h2>
-       <div class="pe-cuerpo" hidden></div>`);
+      `<h2 tabindex="0" role="button" aria-expanded="true"><span class="pe-num">${i + 1}</span><span></span><span class="pe-ver">🙈 Ocultar</span></h2>
+       <div class="pe-cuerpo"></div>`);
     sec.querySelector("h2 > span:nth-child(2)").textContent = nombre;
     const cuerpo = sec.querySelector(".pe-cuerpo");
     cuerpo.append(...nodos, nuevo("label", "pe-hecho", `<input type="checkbox" data-pe-hecho="${i}"> Paso ${i + 1} hecho`));
@@ -68,6 +68,18 @@
     });
     vista.querySelectorAll("details[open]").forEach(d => { d.open = false; });
   }
+
+  /* Al cambiar de paso, el que queda a la vista sale desplegado. */
+  contenido.addEventListener("click", e => {
+    const boton = e.target.closest(".pasos-botones button");
+    const visor = boton?.closest(".visor");
+    if (!visor || visor.classList.contains("visor-proy")) return;
+    setTimeout(() => visor.querySelectorAll(".pe-paso > .pe-cuerpo").forEach(c => {
+      if (c.closest(".visor") !== visor || c.closest("[hidden]:not(.pe-cuerpo)")) return;
+      if (c.hidden) c.previousElementSibling.click();
+      else { window.dispatchEvent(new Event("resize")); c.dispatchEvent(new Event("toggle")); }
+    }));
+  }, true);
 
   /* La última versión de cada archivo que aparece en los pasos. */
   function archivos(vistas) {

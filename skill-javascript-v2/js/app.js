@@ -552,8 +552,8 @@
             ${completo ? `<button type="button" data-paso="${n}" aria-pressed="false">✅ Código completo</button>` : ""}</div>
         </section>
         ${p.pasos.map((s, i) => `<div data-vista-paso="${i}" ${i ? "hidden" : ""}><section class="paso-proy">
-          <h2 tabindex="0" role="button" aria-expanded="false"><span class="num">${i + 1}</span> <span>${texto(sinNumero(s.titulo))}</span><span class="ver-btn">👁 Mostrar</span></h2>
-          <div class="cuerpo" hidden>${s.completos ? integrado(s) : `<div class="md">${window.mdAHtml(sinDocente(s.cuerpo), colorear)}</div>`}
+          <h2 tabindex="0" role="button" aria-expanded="true"><span class="num">${i + 1}</span> <span>${texto(sinNumero(s.titulo))}</span><span class="ver-btn">🙈 Ocultar</span></h2>
+          <div class="cuerpo">${s.completos ? integrado(s) : `<div class="md">${window.mdAHtml(sinDocente(s.cuerpo), colorear)}</div>`}
             <label class="resolvi"><input type="checkbox" data-hecho="${i}" ${hechos.includes(i) ? "checked" : ""}> Paso ${i + 1} hecho</label></div>
         </section></div>`).join("")}
         ${completo}
@@ -594,6 +594,17 @@
       };
       h.addEventListener("click", alternar);
       h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
+    });
+    // al cambiar de paso, el nuevo sale desplegado
+    contenido.querySelector(".visor-proy .pasos-botones").addEventListener("click", e => {
+      const k = e.target.closest("[data-paso]")?.dataset.paso;
+      setTimeout(() => {
+        const vista = contenido.querySelector(`.visor-proy [data-vista-paso="${k}"]`);
+        const cuerpo = vista?.querySelector(".paso-proy > .cuerpo");
+        if (!cuerpo) return;
+        if (cuerpo.hidden) vista.querySelector("h2[role=button]").click();
+        else if (window.mermaid && cuerpo.querySelector(".mermaid")) window.mermaid.run({ nodes: cuerpo.querySelectorAll(".mermaid") }).catch(() => {});
+      });
     });
     contenido.querySelector("[data-recargar]")?.addEventListener("click", () => { const m = contenido.querySelector(".navegador iframe"); m.src = m.getAttribute("src"); });
   }

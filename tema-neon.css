@@ -95,7 +95,7 @@ html body img[src$=".svg"] { filter: invert(.91) hue-rotate(180deg) saturate(.85
 html body .diagrama svg img, html body .uml img svg { filter: none; }
 
 /* La vista previa de una página de ejemplo sigue siendo clara, como en el navegador */
-html body iframe { color-scheme: light; border-color: #5a4fc0; }
+html body iframe { color-scheme: light; background: #fff !important; border-color: #5a4fc0; }
 
 html body.clase h2 { text-shadow: 0 0 18px rgba(108, 199, 218, 0.22); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -112,3 +112,9 @@ html body b.capa { filter: brightness(1.6); -webkit-text-fill-color: #d7a8ff; }
 
 /* Índice de los laboratorios */
 html body nav#indice a { color: var(--neon-cian); }
+
+/* Texto blanco sobre fondos de color: fondos algo más oscuros para que se lea */
+:root { --acento: #c2568a; }
+html body .chip { filter: brightness(.78); }
+html body main h2.skill { filter: brightness(1.45) saturate(.7); }
+html body .detalle-titulo { filter: brightness(1.6); }

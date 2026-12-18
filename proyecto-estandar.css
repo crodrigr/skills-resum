@@ -27,3 +27,5 @@ details.pe-nodo[open] > summary { border-bottom: 1px solid var(--linea); margin-
 /* El código se ve entero: las líneas largas continúan abajo */
 .pe-paso pre:not(.arbol), .pe-paso .visor .md pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; }
 .pe-paso pre.cambios .linea { width: auto; min-width: 0; }
+.visor > .pe-avance { margin-bottom: 1rem; }
+.pe-avance p { font-size: .9rem; }

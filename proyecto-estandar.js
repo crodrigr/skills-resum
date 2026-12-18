@@ -35,7 +35,10 @@
       cuerpo.hidden = !cuerpo.hidden;
       h.setAttribute("aria-expanded", !cuerpo.hidden);
       h.querySelector(".pe-ver").textContent = cuerpo.hidden ? "👁 Mostrar" : "🙈 Ocultar";
-      if (!cuerpo.hidden) window.dispatchEvent(new Event("resize"));
+      if (!cuerpo.hidden) {
+        window.dispatchEvent(new Event("resize"));
+        cuerpo.dispatchEvent(new Event("toggle"));      // los cursos dibujan ahí sus diagramas
+      }
     };
     h.addEventListener("click", alternar);
     h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
@@ -60,6 +63,8 @@
       if (r) { d.dataset.archivo = r.querySelector("code")?.textContent.trim() || ""; r.remove(); }
       if (explica) d.append(explica);
       d.append(c);
+      let r2 = [...c.querySelectorAll(":scope > .rotulo")].find(x => x !== r && /responde|imprime/i.test(x.textContent));
+      if (r2) { const salida = r2.nextElementSibling; d.after(r2); if (salida?.matches("pre")) r2.after(salida); }
     });
     vista.querySelectorAll("details[open]").forEach(d => { d.open = false; });
   }
@@ -101,6 +106,7 @@
     const plegables = [...contenido.querySelectorAll(":scope > details.paso-plegable")];
     if (!cabecera || !plegables.length) return;
     cabecera.classList.add("pe-cabecera", "pe-marca");
+    contenido.querySelectorAll(".visor").forEach(v => { v.dataset.pe = "1"; });
 
     const intro = plegables.filter(d => INTRO.test(titulo(d)));
     const extras = plegables.filter(d => EXTRA.test(titulo(d)));
@@ -121,6 +127,7 @@
         <p class="ayuda">Se ve un paso a la vez. Inténtalo antes de pasar al siguiente.</p>
         <div class="visor"><div class="pasos-botones" role="group" aria-label="Pasos"></div></div>`);
       visor = seccionVisor.querySelector(".visor");
+      visor.dataset.pe = "1";
       const barra = visor.firstElementChild;
       vistas = pasos.map((d, i) => {
         const b = nuevo("button", "", ""), v = nuevo("div", "pe-vista");
@@ -189,6 +196,84 @@
     pintar();
   }
 
-  new MutationObserver(transformar).observe(contenido, { childList: true });
-  transformar();
+  /* ---------- Lo mismo para cualquier otro «paso a paso» de una unidad ---------- */
+
+  function avanceDe(clave, botones, raiz) {
+    const barra = nuevo("div", "pe-avance", `<div class="pe-barra"><div></div></div><p></p>`);
+    let hechos = [];
+    try { hechos = JSON.parse(localStorage.getItem(clave)) || []; } catch { /* sin almacenamiento */ }
+    const marcas = [...raiz.querySelectorAll("[data-pe-hecho]")].filter(c => c.closest(".visor") === raiz);
+    const pintar = () => {
+      const listos = marcas.filter(c => c.checked).map(c => Number(c.dataset.peHecho));
+      try { localStorage.setItem(clave, JSON.stringify(listos)); } catch { /* sin almacenamiento */ }
+      barra.querySelector(".pe-barra > div").style.width = `${listos.length / marcas.length * 100}%`;
+      barra.querySelector("p").textContent = `${listos.length} de ${marcas.length} pasos hechos`;
+      botones.forEach((b, k) => b.classList.toggle("pe-listo", listos.includes(k)));
+    };
+    marcas.forEach((c, i) => { c.checked = hechos.includes(i); c.addEventListener("change", pintar); });
+    pintar();
+    return barra;
+  }
+
+  const claveDe = (visor, nombre) => `pasos:${location.pathname}${location.hash}:${nombre}:${[...contenido.querySelectorAll(".visor")].indexOf(visor)}`;
+  const numerado = (i, t) => `${i + 1}. ${corto(t)}`;
+
+  /* Soluciones y enunciados que se destapaban uno tras otro: pasan a ser un visor. */
+  function convertirSolucion(sol) {
+    const lis = [...sol.querySelectorAll(".paso-sol")];
+    if (!lis.length) return;
+    const visor = nuevo("div", "visor pe-visor", `<div class="pasos-botones" role="group" aria-label="Pasos"></div>`);
+    visor.dataset.pe = "1";
+    const barra = visor.firstElementChild;
+    const vistas = lis.map((li, i) => {
+      const nombre = li.querySelector(".paso-titulo").dataset.titulo || `Paso ${i + 1}`;
+      const b = nuevo("button", ""), v = nuevo("div", "pe-vista");
+      b.type = "button"; b.textContent = numerado(i, nombre); b.setAttribute("aria-pressed", i === 0);
+      barra.append(b);
+      v.append(paso(i, limpio(nombre), [...li.querySelector(".paso-cuerpo").childNodes]));
+      v.hidden = i > 0;
+      visor.append(v);
+      plegar(v);
+      return v;
+    });
+    barra.addEventListener("click", e => {
+      const k = [...barra.children].indexOf(e.target.closest("button"));
+      if (k < 0) return;
+      vistas.forEach((v, j) => { v.hidden = j !== k; });
+      [...barra.children].forEach((b, j) => b.setAttribute("aria-pressed", j === k));
+    });
+    sol.replaceChildren(visor);
+    visor.prepend(avanceDe(claveDe(visor, lis.length), [...barra.children], visor));
+  }
+
+  /* Visores que ya tenían botones: cada paso queda oculto, con su número y «Paso hecho». */
+  function decorar(visor) {
+    visor.dataset.pe = "1";
+    const barra = visor.querySelector(":scope > .pasos-botones");
+    const vistas = [...visor.querySelectorAll("[data-vista-paso]")].filter(v => v.closest(".visor") === visor);
+    if (!barra || !vistas.length) return;
+    const botones = [...barra.children];
+    vistas.forEach((v, i) => {
+      v.querySelectorAll(":scope > .avance").forEach(a => a.remove());
+      const nombre = limpio(botones[i]?.textContent || `Paso ${i + 1}`);
+      if (botones[i] && !/^\d/.test(botones[i].textContent.trim())) botones[i].textContent = `${i + 1}. ${botones[i].textContent.trim()}`;
+      plegar(v);
+      v.append(paso(i, nombre, [...v.childNodes]));
+      const num = parseInt(botones[i]?.textContent, 10);
+      if (!Number.isNaN(num)) {
+        v.querySelector(":scope > .pe-paso > h2 .pe-num").textContent = num;
+        v.querySelector(":scope > .pe-paso > .pe-cuerpo > .pe-hecho").lastChild.textContent = ` Paso ${num} hecho`;
+      }
+    });
+    visor.prepend(avanceDe(claveDe(visor, botones.length), botones, visor));
+  }
+
+  function estandarizar() {
+    transformar();
+    contenido.querySelectorAll(".sol:not([data-pe])").forEach(s => { s.dataset.pe = "1"; convertirSolucion(s); });
+    contenido.querySelectorAll(".visor:not([data-pe]):not(.visor-proy)").forEach(decorar);
+  }
+
+  new MutationObserver(estandarizar).observe(contenido, { childList: true, subtree: true });
+  estandarizar();
 })();

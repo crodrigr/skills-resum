@@ -118,3 +118,10 @@ html body nav#indice a { color: var(--neon-cian); }
 html body .chip { filter: brightness(.78); }
 html body main h2.skill { filter: brightness(1.45) saturate(.7); }
 html body .detalle-titulo { filter: brightness(1.6); }
+
+/* Palabras resaltadas en los enunciados */
+html body mark { color: #fff; }
+
+/* Botones de «paso a paso»: separados entre sí, también en talleres, proyectos y prácticas */
+html body .pasos-botones, html body .pv-barra { display: flex; flex-wrap: wrap; gap: .85rem; margin: .8rem 0 1.3rem; }
+html body .pasos-botones button, html body .pv-barra button { margin: 0; padding: .6rem 1rem; }

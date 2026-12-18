@@ -732,7 +732,6 @@
         ${demo(documento(u.ejemplo.html, u.ejemplo.css))}
         ${codigoDe(u.ejemplo)}
         <p class="ayuda">Para cambiarlo y probar, abrí <code>${u.carpeta}/ejemplo/</code>.</p>
-        <p class="avanzar"><button type="button" class="principal" data-abrir="paso-reto">🎯 Seguir con el mini reto ↓</button></p>
       </details>
       <details class="bloque paso-plegable" id="paso-reto">
         <summary><h2>🎯 Mini reto</h2></summary>

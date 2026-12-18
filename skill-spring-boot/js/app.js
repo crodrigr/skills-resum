@@ -512,7 +512,6 @@
         </div>
         <pre class="consola" id="consola">¿Qué crees que va a responder? Piénsalo y pulsa ▶</pre>
         <p class="ayuda">${u.web ? "La salida es la que dio este proyecto al ejecutarlo. Las órdenes curl se escriben en otra terminal (en Windows, Git Bash)." : "La salida es la que dio este proyecto al ejecutarlo. Es un programa de consola: termina solo."}</p>
-        <p class="avanzar"><button type="button" class="principal" data-abrir="paso-reto">🎯 Seguir con el mini reto ↓</button></p>
       </details>
       <details class="bloque paso-plegable" id="paso-reto">
         <summary><h2>🎯 Mini reto</h2></summary>

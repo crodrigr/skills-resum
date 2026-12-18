@@ -295,7 +295,6 @@
           <div class="botones">${botonDocker(u.lang === "js" ? "mongo" : "mysql")} <button type="button" id="btn-copiar">📋 Copiar código</button> ${botonCodigo("ejemplo")}</div>
           <div class="laboratorio"><pre>${colorear(u.ejemplo, u.lang)}</pre><pre class="consola">${escapar(u.salida)}</pre></div>
         </details>` : ""}
-        <p class="avanzar"><button type="button" class="principal" data-abrir="paso-reto">🎯 Seguir con el mini reto ↓</button></p>
       </details>`;
 
   const ejercicioVisual = u => `
@@ -519,7 +518,6 @@
           <pre class="consola" id="consola">¿Qué va a imprimir? Pensarlo y pulsar ▶</pre>
         </div>
         <p class="ayuda">La salida es la que dio este programa al ejecutarlo. Para probarlo, en <code>${u.carpeta}</code>: <code>${escapar(comando(u, "Ejemplo"))}</code></p>
-        <p class="avanzar"><button type="button" class="principal" data-abrir="paso-reto">🎯 Seguir con el mini reto ↓</button></p>
       </details>`}
       <details class="bloque paso-plegable" id="paso-reto">
         <summary><h2>🎯 Mini reto</h2></summary>

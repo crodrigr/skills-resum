@@ -415,7 +415,6 @@
           <pre class="consola" id="consola">¿Qué crees que va a imprimir? Piénsalo y pulsa ▶</pre>
         </div>
         <p class="ayuda">La salida es la que dio este programa al ejecutarlo con Java. Para cambiarlo y probar, abre <code>${u.carpeta}/Ejemplo.java</code>.</p>
-        <p class="avanzar"><button type="button" class="principal" data-abrir="paso-reto">🎯 Seguir con el mini reto ↓</button></p>
       </details>
       <details class="bloque paso-plegable" id="paso-reto">
         <summary><h2>🎯 Mini reto</h2></summary>

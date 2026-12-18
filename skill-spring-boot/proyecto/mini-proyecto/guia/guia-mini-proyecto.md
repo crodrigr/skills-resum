@@ -20,7 +20,7 @@ controller   recibe la petición HTTP
   ↓
 service      aplica las reglas
   ↓
-repository   guarda y busca (H2 o MySQL)
+repository   guarda y busca (H2 o PostgreSQL)
 ```
 
 ## 1️⃣ Crear el proyecto (8 min)
@@ -29,7 +29,7 @@ Elige una de las dos opciones.
 
 ### Opción A: Spring Initializr
 
-En `start.spring.io` elige: Maven, Java 21, Spring Boot 4.x, group `com.tienda`, artifact `tienda`, package `com.tienda`, y las dependencias Spring Web, Spring Data JPA, H2 Database y MySQL Driver. Descarga, descomprime y abre la carpeta en VS Code. Trae `pom.xml` y el `main`; deja `application.properties` así:
+En `start.spring.io` elige: Maven, Java 21, Spring Boot 4.x, group `com.tienda`, artifact `tienda`, package `com.tienda`, y las dependencias Spring Web, Spring Data JPA, H2 Database y PostgreSQL Driver. Descarga, descomprime y abre la carpeta en VS Code. Trae `pom.xml` y el `main`; deja `application.properties` así:
 
 ### `src/main/resources/application.properties`
 
@@ -80,8 +80,8 @@ En una carpeta `tienda` crea estos dos archivos y ábrela en VS Code. VS Code de
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
     </dependencies>
@@ -97,7 +97,7 @@ En una carpeta `tienda` crea estos dos archivos y ábrela en VS Code. VS Code de
 </project>
 ```
 
-- Las dependencias: web, JPA, H2 y el conector de MySQL.
+- Las dependencias: web, JPA, H2 y el driver de PostgreSQL.
 
 ### `src/main/java/com/tienda/TiendaApplication.java`
 
@@ -495,40 +495,41 @@ curl -X DELETE http://localhost:8080/api/productos/P100
 
 ✅ Vender devuelve `{"total":12.5}`. Con H2, al detener la aplicación se pierden los datos.
 
-## 7️⃣ MySQL con Docker (5 min)
+## 7️⃣ PostgreSQL con Docker (5 min)
 
 Para que los datos no se pierdan.
 
 ### `docker-compose.yml`
 
 ```yaml
-# MySQL del mini proyecto, en el puerto 3307
+# PostgreSQL del mini proyecto, en el puerto 5433
 name: tienda-spring
 
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: tienda-spring-mysql
+  postgres:
+    image: postgres:17
+    container_name: tienda-spring-postgres
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: tienda
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tienda
     ports:
-      - "3307:3306"
+      - "5433:5432"
     volumes:
-      - tienda-datos:/var/lib/mysql
+      - tienda-datos-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "tienda"]
       interval: 5s
       timeout: 5s
       retries: 20
 
 volumes:
-  tienda-datos:
+  tienda-datos-pg:
 ```
 
-- Levanta MySQL en el puerto `3307` y crea la base `tienda`.
+- Levanta PostgreSQL en el puerto `5433` y crea la base `tienda`.
 
-**Levantar MySQL**
+**Levantar PostgreSQL**
 
 ```bash
 docker compose up -d
@@ -540,7 +541,7 @@ docker compose up -d
 docker compose ps
 ```
 
-## 8️⃣ Usar MySQL (5 min)
+## 8️⃣ Usar PostgreSQL (5 min)
 
 Agrega la conexión y vuelve a pulsar Run.
 
@@ -551,10 +552,10 @@ spring.application.name=tienda
 # Muestra en consola el SQL que genera JPA
 spring.jpa.show-sql=true
 
-# MySQL (puerto 3307 del docker-compose)
-spring.datasource.url=jdbc:mysql://localhost:3307/tienda
-spring.datasource.username=root
-spring.datasource.password=root
+# PostgreSQL (puerto 5433 del docker-compose)
+spring.datasource.url=jdbc:postgresql://localhost:5433/tienda
+spring.datasource.username=postgres
+spring.datasource.password=postgres
 # Crea o ajusta las tablas sin borrar los datos
 spring.jpa.hibernate.ddl-auto=update
 ```
@@ -568,7 +569,7 @@ spring.jpa.hibernate.ddl-auto=update
 Busca el mensaje que ves.
 
 - `Port 8080 was already in use`: añade `server.port=8081` en `application.properties` y usa ese puerto.
-- `Communications link failure`: MySQL aún no está `(healthy)`.
+- `Communications link failure`: PostgreSQL aún no está `(healthy)`.
 - `Failed to configure a DataSource`: falta la dependencia de H2 en `pom.xml`.
 - Respuesta `404` en todas las URL: tus clases deben estar dentro del paquete `com.tienda`.
 
@@ -576,4 +577,4 @@ Busca el mensaje que ves.
 
 - [ ] Las seis operaciones responden.
 - [ ] Vender descuenta el stock.
-- [ ] Con MySQL, los datos no se pierden.
+- [ ] Con PostgreSQL, los datos no se pierden.

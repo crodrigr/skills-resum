@@ -87,8 +87,8 @@ Elige una de las dos opciones. En las dos se usa este `pom.xml`.
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
         <dependency>
@@ -109,7 +109,7 @@ Elige una de las dos opciones. En las dos se usa este `pom.xml`.
 </project>
 ```
 
-- Las dependencias: web, JPA, validación, seguridad, Swagger, JWT y MySQL.
+- Las dependencias: web, JPA, validación, seguridad, Swagger, JWT y PostgreSQL.
 
 ### Opción A: Spring Initializr
 
@@ -138,17 +138,17 @@ public class AcademyApplication {
 
 - El `main` que arranca la aplicación.
 
-## 🐳 MySQL y configuración
+## 🐳 PostgreSQL y configuración
 
 Levanta la base de datos y conecta la aplicación.
 
 ### `src/main/resources/application.properties`
 
 ```properties
-# MySQL connection
-spring.datasource.url=jdbc:mysql://localhost:3306/academia?createDatabaseIfNotExist=true
-spring.datasource.username=root
-spring.datasource.password=root
+# PostgreSQL connection
+spring.datasource.url=jdbc:postgresql://localhost:5432/academia
+spring.datasource.username=postgres
+spring.datasource.password=postgres
 
 # JPA and Hibernate
 spring.jpa.hibernate.ddl-auto=create
@@ -183,13 +183,13 @@ springdoc.default-produces-media-type=application/json
 springdoc.default-consumes-media-type=application/json
 ```
 
-- Conexión a MySQL, paginación, clave JWT y Swagger.
+- Conexión a PostgreSQL, paginación, clave JWT y Swagger.
 
-**Levantar MySQL con Docker**
+**Levantar PostgreSQL con Docker**
 
 ```bash
-docker run -d --name academy-mysql -e MYSQL_ROOT_PASSWORD=root \
-  -e MYSQL_DATABASE=academia -p 3306:3306 mysql:8.0
+docker run -d --name academy-postgres -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=academia -p 5432:5432 postgres:17
 ```
 
 ## 🗄️ Entidades y repositorios
@@ -2443,9 +2443,9 @@ curl -X POST http://localhost:8080/api/v1/enrollments -H "Authorization: Bearer 
 Busca el mensaje que ves.
 
 - `Port 8080 was already in use`: añade `server.port=8081` en `application.properties`.
-- Docker dice que el nombre `academy-mysql` ya está en uso: arráncalo con `docker start academy-mysql`.
-- El puerto `3306` está ocupado: usa `-p 3308:3306` y cambia el puerto en la URL de conexión.
-- `Communications link failure`: MySQL todavía está arrancando.
+- Docker dice que el nombre `academy-postgres` ya está en uso: arráncalo con `docker start academy-postgres`.
+- El puerto `5432` está ocupado: usa `-p 5434:5432` y cambia el puerto en la URL de conexión.
+- `Communications link failure`: PostgreSQL todavía está arrancando.
 - `No qualifying bean of type PasswordEncoder`: falta `SecurityConfig`.
 - Los datos desaparecen al reiniciar: es por `ddl-auto=create`; cámbialo a `update`.
 

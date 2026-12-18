@@ -13,7 +13,7 @@
       ${flecha("▼")}
       ${caja("business", "Aplica las reglas.", "service · impl · exception", "#e8590c")}
       ${flecha("▼")}
-      ${caja("persistence", "Guarda y busca en MySQL.", "repository · entity", "#2f9e44")}
+      ${caja("persistence", "Guarda y busca en PostgreSQL.", "repository · entity", "#2f9e44")}
     </div>`;
 
   window.CAPAS_MINI = `
@@ -23,7 +23,7 @@
       ${flecha("▼")}
       ${caja("service", "Aplica las reglas.", "ProductoService · ProductoServiceImpl", "#e8590c")}
       ${flecha("▼")}
-      ${caja("repository", "Guarda y busca: en H2 o en MySQL.", "ProductoRepository", "#2f9e44")}
+      ${caja("repository", "Guarda y busca: en H2 o en PostgreSQL.", "ProductoRepository", "#2f9e44")}
     </div>
     <p><b>entity</b> son los datos y <b>exception</b> los errores.</p>`;
 })();

@@ -1,0 +1,194 @@
+/* Da a los proyectos (#mini y #proyecto) la forma de la práctica «Soporte TI»:
+   «Empieza aquí», avance, un paso a la vez oculto hasta pulsar «Mostrar», «Extras» y «Código completo».
+   Trabaja sobre lo que ya pintó cada curso: mueve los nodos, así sus botones siguen funcionando. */
+(() => {
+  const contenido = document.getElementById("contenido");
+  const INTRO = /qu[eé] (vas|se va) a construir|árbol completo/i;
+  const EXTRA = /si algo falla|verificación final|prueba rápida|^\s*➕/i;
+  const nuevo = (tag, clase, html = "") => Object.assign(document.createElement(tag), { className: clase, innerHTML: html });
+  const limpio = t => t.replace(/^\s*(?:\d️⃣|🔟)+\s*|^\s*\d+\.\s*/u, "").trim();
+  const corto = t => {
+    const s = limpio(t).replace(/\s*\([^)]*\)\s*$/, "").replace(/^[^\p{L}\p{N}]+/u, "");
+    return s.length > 26 ? s.slice(0, 25).replace(/\s\S*$/, "") + "…" : s;
+  };
+  const titulo = d => d.querySelector(":scope > summary").textContent.trim();
+  const cuerpoDe = d => [...d.childNodes].filter(n => n.nodeName !== "SUMMARY");
+
+  const caja = (rotulo, nodos, clase = "pe-caja") => {
+    const d = nuevo("details", clase), s = document.createElement("summary");
+    s.innerHTML = `<h2></h2>`;
+    s.firstChild.textContent = rotulo;
+    d.append(s, ...nodos);
+    return d;
+  };
+
+  /* Un paso: número, título, «Mostrar» y «Paso hecho». El contenido empieza oculto. */
+  const paso = (i, nombre, nodos) => {
+    const sec = nuevo("section", "pe-paso",
+      `<h2 tabindex="0" role="button" aria-expanded="false"><span class="pe-num">${i + 1}</span><span></span><span class="pe-ver">👁 Mostrar</span></h2>
+       <div class="pe-cuerpo" hidden></div>`);
+    sec.querySelector("h2 > span:nth-child(2)").textContent = nombre;
+    const cuerpo = sec.querySelector(".pe-cuerpo");
+    cuerpo.append(...nodos, nuevo("label", "pe-hecho", `<input type="checkbox" data-pe-hecho="${i}"> Paso ${i + 1} hecho`));
+    const h = sec.firstElementChild;
+    const alternar = () => {
+      cuerpo.hidden = !cuerpo.hidden;
+      h.setAttribute("aria-expanded", !cuerpo.hidden);
+      h.querySelector(".pe-ver").textContent = cuerpo.hidden ? "👁 Mostrar" : "🙈 Ocultar";
+      if (!cuerpo.hidden) window.dispatchEvent(new Event("resize"));
+    };
+    h.addEventListener("click", alternar);
+    h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
+    return sec;
+  };
+
+  /* El rótulo de un bloque de código: dentro de él o justo antes (tras la lista que lo explica). */
+  const rotuloDe = c => {
+    let r = c.querySelector(":scope > .rotulo");
+    for (let e = c.previousElementSibling; !r && e && e.matches("ul, p.rotulo"); e = e.previousElementSibling)
+      if (e.matches("p.rotulo")) r = e;
+    return r;
+  };
+
+  /* Cada código queda plegado, con el nombre del archivo como título. */
+  function plegar(vista) {
+    vista.querySelectorAll(".codigo-paso").forEach(c => {
+      const r = rotuloDe(c), d = nuevo("details", "pe-nodo", "<summary></summary>");
+      d.firstChild.textContent = r ? r.textContent.trim() : "📄 Código";
+      const explica = c.previousElementSibling?.matches("ul.por-que") ? c.previousElementSibling : null;
+      c.replaceWith(d);
+      if (r) { d.dataset.archivo = r.querySelector("code")?.textContent.trim() || ""; r.remove(); }
+      if (explica) d.append(explica);
+      d.append(c);
+    });
+    vista.querySelectorAll("details[open]").forEach(d => { d.open = false; });
+  }
+
+  /* La última versión de cada archivo que aparece en los pasos. */
+  function archivos(vistas) {
+    const mapa = new Map();
+    vistas.forEach(v => v.querySelectorAll("details.archivo, details.pe-nodo[data-archivo]").forEach(b => {
+      const nombre = b.dataset.archivo || b.querySelector(":scope > summary code")?.textContent.trim();
+      const pre = b.querySelector("pre[data-fuente]") || b.querySelector("pre");
+      if (!nombre || !pre) return;
+      const copia = pre.cloneNode(true);
+      copia.querySelectorAll(".quitada").forEach(x => x.remove());
+      copia.hidden = false;
+      copia.removeAttribute("data-fuente");
+      mapa.delete(nombre);
+      mapa.set(nombre, copia);
+    }));
+    return mapa;
+  }
+
+  function codigoCompleto(mapa) {
+    const sec = nuevo("section", "pe-paso", `<h2>✅ Código completo</h2><p>Los ${mapa.size} archivos, con su última versión.</p>`);
+    mapa.forEach((pre, nombre) => {
+      const d = nuevo("details", "pe-nodo", `<summary></summary>`), b = nuevo("button", "mas", "📋 Copiar");
+      d.firstChild.textContent = `📄 ${nombre}`;
+      b.type = "button";
+      b.addEventListener("click", () => navigator.clipboard?.writeText(pre.textContent).then(() => { b.textContent = "✔ Copiado"; }));
+      d.append(pre, b);
+      sec.append(d);
+    });
+    return sec;
+  }
+
+  function transformar() {
+    const hash = location.hash;
+    if (!/^#(mini|proyecto)$/.test(hash) || contenido.querySelector(".pe-marca")) return;
+    const cabecera = contenido.querySelector(":scope > section.bloque");
+    const plegables = [...contenido.querySelectorAll(":scope > details.paso-plegable")];
+    if (!cabecera || !plegables.length) return;
+    cabecera.classList.add("pe-cabecera", "pe-marca");
+
+    const intro = plegables.filter(d => INTRO.test(titulo(d)));
+    const extras = plegables.filter(d => EXTRA.test(titulo(d)));
+    let visor = contenido.querySelector(".visor"), seccionVisor = visor?.closest("section.bloque"), vistas;
+
+    if (visor) {                                   // el curso ya tiene sus botones de paso
+      vistas = [...visor.querySelectorAll("[data-vista-paso]")].filter(v => v.closest(".visor") === visor);
+      const botones = [...visor.querySelector(".pasos-botones").children];
+      vistas.forEach((v, i) => {
+        v.querySelectorAll(":scope > .avance").forEach(a => a.remove());
+        plegar(v);
+        v.append(paso(i, limpio(botones[i]?.textContent || `Paso ${i + 1}`), [...v.childNodes]));
+      });
+      seccionVisor.querySelector(":scope > h2").textContent = "🪜 El proyecto paso a paso";
+    } else {                                       // pasos sueltos: se arma el visor
+      const pasos = plegables.filter(d => !intro.includes(d) && !extras.includes(d));
+      seccionVisor = nuevo("section", "bloque", `<h2>🪜 El proyecto paso a paso</h2>
+        <p class="ayuda">Se ve un paso a la vez. Inténtalo antes de pasar al siguiente.</p>
+        <div class="visor"><div class="pasos-botones" role="group" aria-label="Pasos"></div></div>`);
+      visor = seccionVisor.querySelector(".visor");
+      const barra = visor.firstElementChild;
+      vistas = pasos.map((d, i) => {
+        const b = nuevo("button", "", ""), v = nuevo("div", "pe-vista");
+        b.type = "button"; b.textContent = `${i + 1}. ${corto(titulo(d))}`; b.dataset.pe = i;
+        barra.append(b);
+        v.append(paso(i, limpio(titulo(d)), cuerpoDe(d)));
+        plegar(v);
+        visor.append(v);
+        d.remove();
+        return v;
+      });
+    }
+
+    const n = vistas.length, barra = visor.querySelector(".pasos-botones");
+    const completo = archivos(vistas);
+    if (completo.size) {
+      const b = nuevo("button", "", "✅ Código completo"), v = nuevo("div", "pe-vista pe-completo");
+      b.type = "button"; b.dataset.pe = n;
+      barra.append(b);
+      v.append(codigoCompleto(completo));
+      v.hidden = true;
+      visor.append(v);
+    }
+
+    const propios = !barra.querySelector("[data-paso]");
+    const botones = [...barra.children];
+    const ver = i => {
+      vistas.forEach((v, k) => { if (propios) v.hidden = k !== i; });
+      const todo = visor.querySelector(":scope > .pe-completo");
+      if (todo) todo.hidden = i !== n;
+      botones.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+    };
+    barra.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const i = botones.indexOf(b);
+      if (propios) ver(i);
+      else if (i === n) { e.stopPropagation(); vistas.forEach(v => { v.hidden = true; }); ver(i); }
+      else { const t = visor.querySelector(":scope > .pe-completo"); if (t) t.hidden = true; botones[n]?.setAttribute("aria-pressed", false); }
+    });
+    if (propios) ver(0);
+
+    const empieza = caja("👋 Empieza aquí", []);
+    empieza.append(nuevo("p", "", "<b>Vas a construir paso a paso</b> este proyecto. Haz los pasos en orden y márcalos al terminar."));
+    intro.forEach(d => { empieza.append(nuevo("h3", "", ""), ...cuerpoDe(d)); empieza.querySelector("h3:last-of-type"); d.remove(); });
+    empieza.querySelectorAll(":scope > h3").forEach((h, i) => { h.textContent = ["🎯 Qué vas a construir", "🌳 El árbol del proyecto"][i] || ""; });
+    const avance = nuevo("section", "bloque pe-avance", `<div class="pe-barra"><div></div></div><p></p>`);
+    cabecera.after(empieza, avance, seccionVisor);
+    if (extras.length) {
+      extras.forEach(d => d.classList.remove("bloque"));
+      seccionVisor.after(caja("Extras", extras));
+    }
+
+    const clave = `proyecto:${location.pathname}${hash}`;
+    let hechos = [];
+    try { hechos = JSON.parse(localStorage.getItem(clave)) || []; } catch { /* sin almacenamiento */ }
+    const marcas = [...visor.querySelectorAll("[data-pe-hecho]")];
+    const pintar = () => {
+      const listos = marcas.filter(c => c.checked).map(c => Number(c.dataset.peHecho));
+      try { localStorage.setItem(clave, JSON.stringify(listos)); } catch { /* sin almacenamiento */ }
+      avance.querySelector(".pe-barra > div").style.width = `${listos.length / n * 100}%`;
+      avance.querySelector("p").textContent = `${listos.length} de ${n} pasos hechos`;
+      botones.forEach((b, k) => b.classList.toggle("pe-listo", listos.includes(k)));
+    };
+    marcas.forEach((c, i) => { c.checked = hechos.includes(i); c.addEventListener("change", pintar); });
+    pintar();
+  }
+
+  new MutationObserver(transformar).observe(contenido, { childList: true });
+  transformar();
+})();

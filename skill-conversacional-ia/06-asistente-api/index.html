@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente con API: frontend, Spring Boot y n8n</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ee;color:#1f2937;font:16px/1.55 "Segoe UI",Ubuntu,system-ui,sans-serif}
+header{background:#1f2937;color:#fff;padding:1.8rem 1rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.7rem}header p{margin:0;color:#cbd5e1}
+nav{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e5e1d6;padding:.5rem;display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center}
+nav a{color:#1f2937;text-decoration:none;font-size:.9rem;padding:.2rem .6rem;border-radius:20px;background:#f1efe8}
+main{max-width:980px;margin:0 auto;padding:1rem}
+section{background:#fff;border:1px solid #e5e1d6;border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1rem;scroll-margin-top:6rem}
+h2{margin:.1rem 0 .6rem;font-size:1.3rem}h3{margin:1.1rem 0 .4rem;font-size:1.05rem}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid #e5e1d6;padding:.35rem .6rem;text-align:left;vertical-align:top}th{background:#f1efe8}
+code{background:#f1efe8;border-radius:4px;padding:0 .25rem;font-size:.9em}
+.codigo{position:relative;margin:.5rem 0}
+pre{background:#111827;color:#e5e7eb;border-radius:10px;padding:.9rem;overflow-x:auto;font-size:.83rem;line-height:1.45;margin:0}
+pre code{background:none;padding:0}
+.copiar{position:absolute;top:.4rem;right:.4rem;font-size:.75rem}
+button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:.3rem .7rem;font:inherit}
+button.principal{background:#2563eb;border-color:#2563eb;color:#fff}
+.nota{border-left:6px solid #f59e0b;background:#fffbeb;padding:.6rem .9rem;border-radius:8px;margin:.6rem 0}
+.flujo{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.4rem 0}
+.flujo span{border:2px solid var(--c,#2563eb);border-radius:8px;padding:.2rem .6rem;font-size:.88rem;background:#fff}
+.flujo b{color:#9ca3af}
+details{border:1px solid #e5e1d6;border-radius:10px;padding:.5rem .8rem;margin:.5rem 0}
+summary{cursor:pointer;font-weight:600}
+.lab{background:#eff6ff;border-color:#bfdbfe}
+.acciones{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.lab table{background:#fff}
+.lab td button{font-size:.8rem;padding:.1rem .45rem}
+.chip{display:inline-block;border-radius:20px;padding:0 .55rem;font-size:.8rem;background:#e5e7eb;white-space:nowrap}
+.ok{background:#dcfce7;color:#166534}.pend{background:#fef3c7;color:#92400e}.mal{background:#fee2e2;color:#991b1b}
+#registro{min-height:3.5rem;white-space:pre-wrap}
+.quiz button{margin:.2rem .3rem .2rem 0}
+.resp{font-weight:600;min-height:1.5rem}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.num{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#2563eb;color:#fff;font-size:1.05rem;margin-right:.3rem}
+.que{color:#4b5563;margin-top:0}
+.accion{margin:1rem 0 .3rem;font-weight:600}
+.nodo{border-left:4px solid #bfdbfe;padding-left:.8rem;margin:1.1rem 0}.nodo h3{margin:.2rem 0}.nodo small{color:#6b7280;font-weight:400}
+.ver{background:#f0fdf4;border-left:6px solid #22c55e;border-radius:8px;padding:.6rem .9rem;margin:1rem 0 .6rem}
+.hecho{display:inline-block;border:1px solid #cbd5e1;border-radius:8px;padding:.35rem .8rem;cursor:pointer}
+.paso.listo{border-color:#22c55e}.paso.listo .num,nav a.listo{background:#16a34a;color:#fff}
+.barra{height:10px;background:#e5e7eb;border-radius:9px;overflow:hidden}#avance{height:100%;width:0;background:#22c55e}
+.titulo{margin:1.5rem 0 .5rem}
+.extra{background:#fff;padding:.8rem 1.1rem;scroll-margin-top:6rem}.extra.lab{background:#eff6ff}
+.paso h2{display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.1rem 0}
+.paso h2 .ver-btn{margin-left:auto;font-size:.85rem;font-weight:400;white-space:nowrap}
+.paso .que{margin-bottom:0}
+details.nodo{border:0;border-left:4px solid #bfdbfe;border-radius:0;margin:.5rem 0;padding:.3rem .8rem}
+details.nodo summary{font-size:1.05rem}details.nodo[open]{border-left-color:#2563eb}
+.ruta span{display:inline-block;border:1px solid #cbd5e1;border-radius:8px;padding:0 .5rem;margin:.15rem 0;background:#f8fafc}
+body[data-motor="ollama"] .solo-openrouter,body[data-motor="openrouter"] .solo-ollama{display:none}
+.motor{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:#f1efe8;border-radius:10px;padding:.6rem .8rem}
+.motor button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+td pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2.4rem}td .codigo{margin:.3rem 0 0}
+.columnas{table-layout:fixed;min-width:560px}
+.t-new{color:#4ade80;font-weight:700}
+</style>
+<style>
+pre[data-lang]::before{content:attr(data-lang);display:block;color:#93c5fd;font:700 .7rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem}
+.t-kw{color:#c792ea}.t-str{color:#a5d6a7}.t-com{color:#8b99ad;font-style:italic}.t-ann{color:#ffcb6b}
+.t-typ{color:#80deea}.t-num{color:#f78c6c}.t-fn{color:#82aaff}.t-tag{color:#ff8a8a}.t-attr{color:#f9d88c}
+</style>
+<style>:not(pre)>code{overflow-wrap:anywhere}</style>
+<style>.flujo.cuadro{justify-content:center;margin:.8rem 0;padding:1rem 1.2rem;border:1px solid #e5e1d6;border-radius:12px;background:#f8f7f2}</style>
+<style id="necesitas-css">.necesitas{margin:1rem 0;padding:.9rem 1.2rem 1rem;border:1px solid #e5e1d6;border-radius:12px;background:#f8f7f2}.necesitas p{margin:0 0 .6rem}.necesitas ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;list-style:none;margin:0;padding:0}.necesitas li{margin:0;padding:.45rem .7rem .45rem 1.9rem;position:relative;background:#fff;border:1px solid #e5e1d6;border-radius:8px;font-size:.92rem;line-height:1.35}.necesitas li::before{content:"✓";position:absolute;left:.7rem;color:#2563eb;font-weight:700}@media(max-width:760px){.necesitas ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.necesitas ul{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><p><a href="../index.html#proyectos" style="color:#cbd5e1">← IA conversacional</a></p><h1>🤖 Asistente con API: frontend, Spring Boot y n8n</h1><p>Spring Boot · n8n · HTML y JavaScript</p></header><nav><a href="#inicio">Inicio</a><a href="#p1" data-n="1">1. Servicios</a><a href="#p2" data-n="2">2. Ollama</a><a href="#p3" data-n="3">3. Qdrant</a><a href="#p4" data-n="4">4. Datos</a><a href="#p5" data-n="5">5. n8n</a><a href="#p6" data-n="6">6. Backend</a><a href="#p7" data-n="7">7. Integración</a><a href="#p8" data-n="8">8. Presentación</a><a href="#p9" data-n="9">9. Frontend</a></nav>
+<main>
+<section id="inicio"><details class="pv-ver pv-inicio"><summary><h2>👋 Empieza aquí</h2></summary><p><b>Vas a construir paso a paso</b> la aplicación más corta que une una página web, Spring Boot y n8n: haces una pregunta y el asistente RAG la responde.</p><div class="necesitas"><p><b>🧰 Necesitas</b></p><ul><li>Docker con Compose</li><li>Java 21 o superior</li><li>Maven</li><li>Python 3</li><li>8 GB de RAM</li><li>Libres los puertos 5688, 6343, 11444, 5440, 9191 y 9192</li></ul></div><div class="flujo cuadro"><span>🌐 Frontend <code>:9192</code></span><b>→</b><span>⚙️ Backend <code>:9191</code></span><b>→</b><span>🤖 n8n <code>:5688</code></span><b>→</b><span>🎯 Qdrant · 💬 Ollama · 🐘 PostgreSQL</span></div><div class="tabla"><table class="columnas"><colgroup><col style="width:24%"><col style="width:50%"><col style="width:26%"></colgroup><tr><th>Capa del backend</th><th>Pregunta que responde</th><th>Puede usar</th></tr><tr><td>Presentación</td><td>¿Qué me piden y qué contesto?</td><td>Integración</td></tr><tr><td>Integración</td><td>¿Cómo hablo con otro sistema?</td><td>n8n</td></tr></table></div><div class="nota">ℹ️ Usa los puertos 9191 y 9192: <b>apaga cualquier otra aplicación que los ocupe</b>.</div><p>Haz los pasos <b>en orden</b>: elige cada uno en la barra de pasos y márcalo al terminar.</p><details id="arbol" class="pv-ver"><summary>🌳 El árbol del proyecto</summary><div class="pv-arbol pv-arbol-fijo">lab-conversacional-ia/
+├── docker-compose.yml            ← los servicios
+├── basedatos/
+│   └── conocimiento.sql          ← tablas y datos de soporte
+└── 06-asistente-api/
+    ├── workflows/                ← indexar y API RAG
+    ├── backend/                  ← Spring Boot (9191)
+    └── frontend/                 ← HTML y JavaScript (9192)</div></details></details><div class="barra"><div id="avance"></div></div><p id="cuenta"></p></section>
+<section class="paso" id="p1"><h2><span class="num">1</span> Servicios: Ollama, Qdrant, n8n y PostgreSQL<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Todo lo demás depende de ellos, por eso van primero.</p><div class="cuerpo" hidden><details class="pv-ver" data-cerrado><summary><span>🐳 <code>docker-compose.yml</code> (ya creado en RAG sobre una base de datos relacional)</span></summary><p class="nota-nuevo">✅ <b>Ya lo creaste</b> en <a href="../04-rag-bd-relacional/index.html#p1">RAG sobre una base de datos relacional, paso 1</a>. Si lo tienes, no lo cambies. <b>Si no lo hiciste, créalo ahora</b> con este contenido.</p><p class="ruta">📄 <code>docker-compose.yml</code></p><pre data-lang="yaml" data-file="docker-compose.yml"><code><span class="t-com"># El mismo archivo en todos los proyectos: solo se le agregan servicios</span>
+<span class="t-attr">name</span>: lab-ia
+
+<span class="t-attr">services</span>:
+<span class="t-attr">  ollama</span>:
+<span class="t-attr">    container_name</span>: lab-ia-ollama
+<span class="t-attr">    image</span>: ollama/ollama:latest
+<span class="t-attr">    restart</span>: unless-stopped
+<span class="t-attr">    ports</span>:
+      - <span class="t-str">"127.0.0.1:11444:11434"</span>
+<span class="t-attr">    volumes</span>:
+      - ollama_data:/root/.ollama
+
+<span class="t-attr">  qdrant</span>:
+<span class="t-attr">    container_name</span>: lab-ia-qdrant
+<span class="t-attr">    image</span>: qdrant/qdrant:v1.20.2
+<span class="t-attr">    restart</span>: unless-stopped
+<span class="t-attr">    ports</span>:
+      - <span class="t-str">"127.0.0.1:6343:6333"</span>
+<span class="t-attr">    volumes</span>:
+      - qdrant_data:/qdrant/storage
+
+<span class="t-attr">  postgres</span>:
+<span class="t-attr">    container_name</span>: lab-ia-postgres
+<span class="t-attr">    image</span>: postgres:17
+<span class="t-attr">    restart</span>: unless-stopped
+<span class="t-attr">    ports</span>:
+      - <span class="t-str">"127.0.0.1:5440:5432"</span>
+<span class="t-attr">    environment</span>:
+<span class="t-attr">      POSTGRES_DB</span>: incidents
+<span class="t-attr">      POSTGRES_USER</span>: incidents
+<span class="t-attr">      POSTGRES_PASSWORD</span>: <span class="t-str">"123456"</span>
+<span class="t-attr">    volumes</span>:
+      - postgres_data:/var/lib/postgresql/data
+
+<span class="t-attr">  n8n</span>:
+<span class="t-attr">    container_name</span>: lab-ia-n8n
+<span class="t-attr">    image</span>: n8nio/n8n:3.4.4
+<span class="t-attr">    restart</span>: unless-stopped
+<span class="t-attr">    ports</span>:
+      - <span class="t-str">"127.0.0.1:5688:5678"</span>
+<span class="t-attr">    environment</span>:
+<span class="t-attr">      N8N_ENCRYPTION_KEY</span>: clave123
+<span class="t-attr">      N8N_SECURE_COOKIE</span>: <span class="t-str">"false"</span>
+<span class="t-attr">      WEBHOOK_URL</span>: http://localhost:5688/
+<span class="t-attr">      N8N_RESTRICT_FILE_ACCESS_TO</span>: /data/documentos
+<span class="t-attr">    volumes</span>:
+      - n8n_data:/home/node/.n8n
+      - ./documentos:/data/documentos:ro
+
+<span class="t-attr">volumes</span>:
+<span class="t-attr">  ollama_data</span>:
+<span class="t-attr">  qdrant_data</span>:
+<span class="t-attr">  postgres_data</span>:
+<span class="t-attr">  n8n_data</span>:
+</code></pre></details><details class="pv-ver" data-cerrado><summary>🐳 Levantar los servicios</summary><p class="accion">Levantar (desde la raíz del proyecto):</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia
+docker compose up <span class="t-attr">-d</span>
+docker compose ps</code></pre><div class="tabla"><table class="columnas"><colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup><tr><th>Servicio</th><th>En tu PC</th><th>Dentro de Docker</th></tr><tr><td>n8n</td><td><code>localhost:5688</code></td><td><code>n8n:5678</code></td></tr><tr><td>Qdrant</td><td><code>localhost:6343</code></td><td><code>qdrant:6333</code></td></tr><tr><td>Ollama</td><td><code>localhost:11444</code></td><td><code>ollama:11434</code></td></tr><tr><td>PostgreSQL</td><td><code>localhost:5440</code></td><td><code>postgres:5432</code></td></tr></table></div></details>
+<div class="ver">✅ <b>Debes ver:</b> los cuatro contenedores <code>lab-ia-…</code> en <code>Up</code>.</div><label class="hecho"><input type="checkbox" data-paso="1"> Paso 1 hecho</label></div></section>
+<section class="paso" id="p2"><h2><span class="num">2</span> Ollama: valida los modelos<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Uno redacta las respuestas y otro convierte el texto en vectores.</p><div class="cuerpo" hidden><div class="nota">ℹ️ Ya los descargaste en los proyectos anteriores. <b>Primero valida si están</b>; instala solo los que falten.</div><details class="pv-ver" data-cerrado><summary><span>🔎 Validar si están los modelos</span></summary><pre data-lang="bash"><code>docker exec lab-ia-ollama ollama list</code></pre><div class="ver">✅ <b>Debes ver:</b> <code>qwen2.5:3b</code> y <code>nomic-embed-text</code> en la lista. Si están los dos, el paso ya está hecho.</div></details><details class="pv-ver" data-cerrado><summary><span>⬇️ Instalar solo si faltan</span></summary><p>Ejecuta la línea del modelo que no salió en la lista (los dos pesan unos 2,2 GB):</p><pre data-lang="bash"><code>docker exec -it lab-ia-ollama ollama pull qwen2.5:3b
+docker exec -it lab-ia-ollama ollama pull nomic-embed-text</code></pre><p>Después vuelve a validar.</p></details><label class="hecho"><input type="checkbox" data-paso="2"> Paso 2 hecho</label></div></section>
+<section class="paso" id="p3"><h2><span class="num">3</span> Qdrant: crea la colección<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Aquí se guardan los vectores de 768 dimensiones.</p><div class="cuerpo" hidden><div class="nota">✅ <b>¿Hiciste RAG sobre una base de datos relacional con Ollama?</b> La colección <code>incidents_conocimiento</code> ya existe, con los artículos indexados: salta este paso.</div><pre data-lang="bash"><code>curl <span class="t-attr">-X</span> PUT http://localhost:6343/collections/incidents_conocimiento \
+  <span class="t-attr">-H</span> <span class="t-str">'Content-Type: application/json'</span> \
+  <span class="t-attr">-d</span> <span class="t-str">'{"vectors":{"size":768,"distance":"Cosine"}}'</span></code></pre><div class="ver">✅ <b>Debes ver:</b> <code>"status":"ok"</code>.</div><label class="hecho"><input type="checkbox" data-paso="3"> Paso 3 hecho</label></div></section>
+<section class="paso" id="p4"><h2><span class="num">4</span> PostgreSQL: la base de conocimiento<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Los artículos que el asistente va a aprender.</p><div class="cuerpo" hidden><details class="pv-ver" data-cerrado><summary><span>🔁 ¿Hiciste RAG sobre una base de datos relacional?</span></summary><p>Ya tienes la base de conocimiento: las tablas en PostgreSQL y, si usaste Ollama, la colección <code>incidents_conocimiento</code> en Qdrant. <b>No cargues el archivo ni hagas nada más:</b> sigue con el paso 5.</p><p>Solo si usaste OpenRouter, o si la colección está vacía, marca los artículos como pendientes:</p><pre data-lang="bash"><code>docker exec lab-ia-postgres psql -U incidents -d incidents -c "UPDATE articulos SET indexado_en = NULL;"</code></pre></details><details class="pv-ver" data-cerrado><summary><span>🆕 ¿No hiciste RAG sobre una base de datos relacional? Crea las tablas</span></summary><p><b>Haz esto solo si no hiciste RAG sobre una base de datos relacional.</b> Guarda este archivo:</p><p class="ruta">📄 <code>basedatos/conocimiento.sql</code></p><pre data-lang="sql" data-file="basedatos/conocimiento.sql"><code><span class="t-com">-- Base de conocimiento del asistente. Se carga a mano con psql.</span>
+
+<span class="t-kw">CREATE</span> <span class="t-kw">TABLE</span> categorias (
+  id     SERIAL <span class="t-kw">PRIMARY</span> <span class="t-kw">KEY</span>,
+  nombre TEXT <span class="t-kw">NOT</span> NULL UNIQUE
+);
+
+<span class="t-kw">CREATE</span> <span class="t-kw">TABLE</span> articulos (
+  id             SERIAL <span class="t-kw">PRIMARY</span> <span class="t-kw">KEY</span>,
+  categoria_id   INT  <span class="t-kw">NOT</span> NULL <span class="t-kw">REFERENCES</span> categorias(id),
+  titulo         TEXT <span class="t-kw">NOT</span> NULL,
+  problema       TEXT <span class="t-kw">NOT</span> NULL,
+  activo         BOOLEAN <span class="t-kw">NOT</span> NULL <span class="t-kw">DEFAULT</span> <span class="t-kw">true</span>,
+  verificado     BOOLEAN <span class="t-kw">NOT</span> NULL <span class="t-kw">DEFAULT</span> <span class="t-kw">false</span>,
+  actualizado_en TIMESTAMPTZ <span class="t-kw">NOT</span> NULL <span class="t-kw">DEFAULT</span> now(),
+  indexado_en    TIMESTAMPTZ            <span class="t-com">-- NULL = nunca indexado</span>
+);
+
+<span class="t-kw">CREATE</span> <span class="t-kw">TABLE</span> pasos_solucion (
+  articulo_id INT  <span class="t-kw">NOT</span> NULL <span class="t-kw">REFERENCES</span> articulos(id) <span class="t-kw">ON</span> <span class="t-kw">DELETE</span> CASCADE,
+  orden       INT  <span class="t-kw">NOT</span> NULL,
+  descripcion TEXT <span class="t-kw">NOT</span> NULL,
+  <span class="t-kw">PRIMARY</span> <span class="t-kw">KEY</span> (articulo_id, orden)
+);
+
+<span class="t-com">-- Marca el artículo como modificado cuando cambia su contenido</span>
+<span class="t-kw">CREATE</span> <span class="t-kw">FUNCTION</span> marcar_articulo() <span class="t-kw">RETURNS</span> trigger <span class="t-kw">LANGUAGE</span> plpgsql AS $$
+<span class="t-kw">BEGIN</span>
+  NEW.actualizado_en := now();
+  <span class="t-kw">RETURN</span> NEW;
+<span class="t-kw">END</span> $$;
+
+<span class="t-kw">CREATE</span> <span class="t-kw">TRIGGER</span> trg_articulo
+<span class="t-kw">BEFORE</span> <span class="t-kw">UPDATE</span> OF categoria_id, titulo, problema, activo, verificado <span class="t-kw">ON</span> articulos
+FOR EACH ROW EXECUTE <span class="t-kw">FUNCTION</span> marcar_articulo();
+
+<span class="t-com">-- Lo mismo cuando cambian sus pasos</span>
+<span class="t-kw">CREATE</span> <span class="t-kw">FUNCTION</span> marcar_por_paso() <span class="t-kw">RETURNS</span> trigger <span class="t-kw">LANGUAGE</span> plpgsql AS $$
+<span class="t-kw">BEGIN</span>
+  <span class="t-kw">UPDATE</span> articulos SET actualizado_en = now()
+  WHERE id = CASE WHEN TG_OP = <span class="t-str">'DELETE'</span> THEN OLD.articulo_id ELSE NEW.articulo_id <span class="t-kw">END</span>;
+  <span class="t-kw">RETURN</span> NULL;
+<span class="t-kw">END</span> $$;
+
+<span class="t-kw">CREATE</span> <span class="t-kw">TRIGGER</span> trg_paso
+<span class="t-kw">AFTER</span> <span class="t-kw">INSERT</span> OR <span class="t-kw">UPDATE</span> OR <span class="t-kw">DELETE</span> <span class="t-kw">ON</span> pasos_solucion
+FOR EACH ROW EXECUTE <span class="t-kw">FUNCTION</span> marcar_por_paso();
+
+<span class="t-kw">INSERT</span> <span class="t-kw">INTO</span> categorias (nombre) <span class="t-kw">VALUES</span> (<span class="t-str">'Red'</span>), (<span class="t-str">'Impresoras'</span>), (<span class="t-str">'Cuentas'</span>);
+
+<span class="t-kw">INSERT</span> <span class="t-kw">INTO</span> articulos (categoria_id, titulo, problema, verificado) <span class="t-kw">VALUES</span>
+  (<span class="t-num">1</span>, <span class="t-str">'Wi-Fi conectado sin Internet'</span>, <span class="t-str">'El equipo muestra la red Wi-Fi conectada pero ninguna página carga.'</span>, <span class="t-kw">true</span>),
+  (<span class="t-num">2</span>, <span class="t-str">'La impresora no imprime'</span>, <span class="t-str">'Los trabajos quedan en la cola de impresión y no salen.'</span>, <span class="t-kw">true</span>),
+  (<span class="t-num">3</span>, <span class="t-str">'Cuenta bloqueada'</span>, <span class="t-str">'El usuario no puede iniciar sesión tras varios intentos fallidos.'</span>, <span class="t-kw">true</span>),
+  (<span class="t-num">1</span>, <span class="t-str">'VPN lenta'</span>, <span class="t-str">'La conexión por VPN funciona muy despacio.'</span>, <span class="t-kw">false</span>);
+
+<span class="t-kw">INSERT</span> <span class="t-kw">INTO</span> pasos_solucion (articulo_id, orden, descripcion) <span class="t-kw">VALUES</span>
+  (<span class="t-num">1</span>, <span class="t-num">1</span>, <span class="t-str">'Comprobar la dirección IP del equipo.'</span>),
+  (<span class="t-num">1</span>, <span class="t-num">2</span>, <span class="t-str">'Probar con ping a 8.8.8.8 y revisar el DNS.'</span>),
+  (<span class="t-num">1</span>, <span class="t-num">3</span>, <span class="t-str">'Renovar la IP o reiniciar el router.'</span>),
+  (<span class="t-num">2</span>, <span class="t-num">1</span>, <span class="t-str">'Cancelar los trabajos de la cola.'</span>),
+  (<span class="t-num">2</span>, <span class="t-num">2</span>, <span class="t-str">'Reiniciar el servicio de impresión.'</span>),
+  (<span class="t-num">3</span>, <span class="t-num">1</span>, <span class="t-str">'Verificar la identidad del usuario.'</span>),
+  (<span class="t-num">3</span>, <span class="t-num">2</span>, <span class="t-str">'Desbloquear la cuenta y forzar el cambio de contraseña.'</span>),
+  (<span class="t-num">4</span>, <span class="t-num">1</span>, <span class="t-str">'Revisar el servidor VPN seleccionado.'</span>);
+</code></pre><p>Ubícate y comprueba que el archivo está:</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia
+ls basedatos/conocimiento.sql</code></pre><p>Debe responder <code>basedatos/conocimiento.sql</code>. Si dice <i>No such file or directory</i>, revisa dónde lo guardaste.</p><p>Carga el archivo:</p><pre data-lang="bash"><code>docker exec <span class="t-attr">-i</span> lab-ia-postgres psql <span class="t-attr">-U</span> incidents <span class="t-attr">-d</span> incidents &lt; basedatos/conocimiento.sql</code></pre><div class="ver">✅ <b>Debes ver:</b> <code>CREATE TABLE</code> e <code>INSERT</code> sin errores.</div></details><label class="hecho"><input type="checkbox" data-paso="4"> Paso 4 hecho</label></div></section>
+<section class="paso" id="p5"><h2><span class="num">5</span> n8n: el flujo de la API (no cambia)<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">El backend solo llamará al webhook.</p><div class="cuerpo" hidden><details class="pv-ver" data-cerrado><summary><span>🔑 Usuario y Postgres: ya lo hiciste en RAG sobre una base de datos relacional</span></summary><p><b>No los crees de nuevo.</b> Solo si no hiciste esa práctica, sigue estos datos.</p><p>Abre <a href="http://localhost:5688">http://localhost:5688</a>, crea el usuario (tu correo y la contraseña <code>Admin123</code>) y la credencial:</p><div class="tabla"><table class="columnas"><colgroup><col style="width:18%"><col style="width:22%"><col style="width:60%"></colgroup><tr><th>Tipo</th><th>Nombre</th><th>Valores</th></tr><tr><td>Postgres</td><td><code>Postgres local</code></td><td>Host <code>lab-ia-postgres</code>, Database <code>incidents</code>, User <code>incidents</code>, Password <code>123456</code>, Port <code>5432</code>, SSL Disable</td></tr></table></div></details><details class="pv-ver" data-cerrado><summary><span>🔁 Flujo de indexar: ya lo hiciste en RAG sobre una base de datos relacional</span></summary><p>Es el flujo <code>08a - Indexar desde Postgres</code>, sobre la misma colección <code>incidents_conocimiento</code>. <b>No lo repitas.</b></p><p><b>Solo si no lo hiciste</b> (o lo hiciste con OpenRouter), importa este con <b>Create workflow → ⋯ → Import from file</b>:</p><div class="flujo cuadro"><span>PostgreSQL: artículos pendientes</span><b>→</b><span>¿Activo y verificado?</span><b>→</b><span>Ollama: embedding</span><b>→</b><span>Qdrant: guardar</span><b>→</b><span>marcar indexado</span></div><p><button type="button" class="principal" data-descargar="06-asistente-api/workflows/workflow-indexar.json">⬇️ Descargar workflow-indexar.json</button></p><details class="nodo" data-cerrado><summary><code>workflow-indexar.json</code> <small>flujo 1</small></summary><p class="ruta">📄 <code>06-asistente-api/workflows/workflow-indexar.json</code></p><pre data-lang="json" data-file="06-asistente-api/workflows/workflow-indexar.json"><code>{
+  <span class="t-str">"id"</span>: <span class="t-str">"soporteIndexar01"</span>,
+  <span class="t-str">"name"</span>: <span class="t-str">"Indexar base de datos"</span>,
+  <span class="t-str">"nodes"</span>: [
+    {
+      <span class="t-str">"parameters"</span>: {},
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.manualTrigger"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">1</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">0</span>,
+        <span class="t-num">0</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"bdc2ed76-bce6-49dd-a2cc-42eba8d9a75f"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"manualTrigger"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"operation"</span>: <span class="t-str">"executeQuery"</span>,
+        <span class="t-str">"query"</span>: <span class="t-str">"SELECT a.id,\n       a.titulo,\n       a.problema,\n       c.nombre AS categoria,\n       (a.activo AND a.verificado) AS publicable,\n       COALESCE(string_agg(p.orden || '. ' || p.descripcion, E'\\n' ORDER BY p.orden), '') AS solucion\nFROM articulos a\nJOIN categorias c          ON c.id = a.categoria_id\nLEFT JOIN pasos_solucion p ON p.articulo_id = a.id\nWHERE a.indexado_en IS NULL OR a.actualizado_en &gt; a.indexado_en\nGROUP BY a.id, c.nombre\nORDER BY a.id;"</span>,
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.postgres"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>.<span class="t-num">9</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">224</span>,
+        <span class="t-num">0</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"c0bf88d7-b804-4b89-afb5-9edd7b8bbaf7"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"leerArticulos"</span>,
+      <span class="t-str">"credentials"</span>: {
+        <span class="t-str">"postgres"</span>: {
+          <span class="t-str">"id"</span>: <span class="t-str">"PG_CRED"</span>,
+          <span class="t-str">"name"</span>: <span class="t-str">"Postgres local"</span>
+        }
+      }
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"conditions"</span>: {
+          <span class="t-str">"options"</span>: {
+            <span class="t-str">"caseSensitive"</span>: true,
+            <span class="t-str">"leftValue"</span>: <span class="t-str">""</span>,
+            <span class="t-str">"typeValidation"</span>: <span class="t-str">"strict"</span>,
+            <span class="t-str">"version"</span>: <span class="t-num">4</span>
+          },
+          <span class="t-str">"conditions"</span>: [
+            {
+              <span class="t-str">"id"</span>: <span class="t-str">"f670cdd8-4fd9-4a02-9ef7-5f267db07095"</span>,
+              <span class="t-str">"leftValue"</span>: <span class="t-str">"={{ $json.publicable }}"</span>,
+              <span class="t-str">"rightValue"</span>: <span class="t-str">""</span>,
+              <span class="t-str">"operator"</span>: {
+                <span class="t-str">"type"</span>: <span class="t-str">"boolean"</span>,
+                <span class="t-str">"operation"</span>: <span class="t-str">"true"</span>,
+                <span class="t-str">"singleValue"</span>: true
+              }
+            }
+          ],
+          <span class="t-str">"combinator"</span>: <span class="t-str">"and"</span>
+        },
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.if"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>.<span class="t-num">4</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">448</span>,
+        <span class="t-num">0</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"ed84fbbe-3e77-4e8b-92c1-598a1dffef63"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"ifPublicable"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"method"</span>: <span class="t-str">"POST"</span>,
+        <span class="t-str">"url"</span>: <span class="t-str">"http://ollama:11434/api/embed"</span>,
+        <span class="t-str">"sendBody"</span>: true,
+        <span class="t-str">"bodyParameters"</span>: {
+          <span class="t-str">"parameters"</span>: [
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"model"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"nomic-embed-text"</span>
+            },
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"input"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"={{ \"Título: \" + $json.titulo + \"\\nCategoría: \" + $json.categoria + \"\\nProblema: \" + $json.problema + \"\\nSolución:\\n\" + $json.solucion }}"</span>
+            }
+          ]
+        },
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.httpRequest"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">4</span>.<span class="t-num">5</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">672</span>,
+        -<span class="t-num">96</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"81a5275c-e1ae-4d2c-bfd1-96c34e5bd6f5"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"embedding"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"jsCode"</span>: <span class="t-str">"const articulo = $('leerArticulos').item.json;\nconst vector = $json.embeddings?.[0];\n\nif (!Array.isArray(vector) || vector.length !== 768) {\n  throw new Error('No se recibió un embedding de 768 dimensiones');\n}\n\nreturn {\n  json: {\n    points: [{\n      id: articulo.id,\n      vector,\n      payload: { categoria: articulo.categoria }\n    }]\n  }\n};"</span>,
+        <span class="t-str">"mode"</span>: <span class="t-str">"runOnceForEachItem"</span>
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.code"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">896</span>,
+        -<span class="t-num">96</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"092ffd12-b7b6-4bc5-baec-7f4937de7e11"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"armarPunto"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"method"</span>: <span class="t-str">"PUT"</span>,
+        <span class="t-str">"url"</span>: <span class="t-str">"http://qdrant:6333/collections/incidents_conocimiento/points?wait=true"</span>,
+        <span class="t-str">"sendBody"</span>: true,
+        <span class="t-str">"specifyBody"</span>: <span class="t-str">"json"</span>,
+        <span class="t-str">"jsonBody"</span>: <span class="t-str">"={{ $json }}"</span>,
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.httpRequest"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">4</span>.<span class="t-num">5</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">1088</span>,
+        -<span class="t-num">160</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"aa6fa57d-7a48-4788-b085-f3b17d3fd803"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"guardar"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"method"</span>: <span class="t-str">"POST"</span>,
+        <span class="t-str">"url"</span>: <span class="t-str">"http://qdrant:6333/collections/incidents_conocimiento/points/delete?wait=true"</span>,
+        <span class="t-str">"sendBody"</span>: true,
+        <span class="t-str">"specifyBody"</span>: <span class="t-str">"json"</span>,
+        <span class="t-str">"jsonBody"</span>: <span class="t-str">"={{ { \"points\": [$json.id] } }}"</span>,
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.httpRequest"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">4</span>.<span class="t-num">5</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">880</span>,
+        <span class="t-num">112</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"335ee25c-8c58-4937-8917-c7b0153e7729"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"borrarDeQdrant"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"operation"</span>: <span class="t-str">"executeQuery"</span>,
+        <span class="t-str">"query"</span>: <span class="t-str">"UPDATE articulos SET indexado_en = now() WHERE id = $1;"</span>,
+        <span class="t-str">"options"</span>: {
+          <span class="t-str">"queryReplacement"</span>: <span class="t-str">"={{ [ $('leerArticulos').item.json.id ] }}"</span>
+        }
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.postgres"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>.<span class="t-num">9</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">1344</span>,
+        -<span class="t-num">96</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"e6724414-205f-4d58-bbe7-586969488b63"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"marcarIndexado"</span>,
+      <span class="t-str">"credentials"</span>: {
+        <span class="t-str">"postgres"</span>: {
+          <span class="t-str">"id"</span>: <span class="t-str">"PG_CRED"</span>,
+          <span class="t-str">"name"</span>: <span class="t-str">"Postgres local"</span>
+        }
+      }
+    }
+  ],
+  <span class="t-str">"connections"</span>: {
+    <span class="t-str">"manualTrigger"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"leerArticulos"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"leerArticulos"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"ifPublicable"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"ifPublicable"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"embedding"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ],
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"borrarDeQdrant"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"embedding"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"armarPunto"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"armarPunto"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"guardar"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"guardar"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"marcarIndexado"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"borrarDeQdrant"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"marcarIndexado"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    }
+  },
+  <span class="t-str">"settings"</span>: {
+    <span class="t-str">"executionOrder"</span>: <span class="t-str">"v1"</span>
+  }
+}
+</code></pre></details><p>Impórtalo, elige <code>Postgres local</code> en sus dos nodos de Postgres y pulsa <b>Execute workflow</b>.</p></details><details class="pv-ver" data-cerrado><summary><span>🚀 Crea el flujo de la API (webhook)</span></summary><p>Antes crea su clave, la única credencial nueva: <b>Credentials → Add credential → Header Auth</b>, con el nombre <code>API RAG key</code>, Name <code>api-key</code> y Value <code>123456</code>.</p><p>Este es el flujo que usa el backend: recibe la pregunta del backend por un <b>webhook</b> y devuelve la respuesta. Créalo con <b>Create workflow → ⋯ → Import from file</b>.</p><div class="flujo cuadro"><span>📨 Webhook <code>rag</code></span><b>→</b><span>Ollama: embedding</span><b>→</b><span>🎯 Qdrant: 3 parecidos</span><b>→</b><span>PostgreSQL: leer</span><b>→</b><span>💬 Ollama: redactar</span></div><p><button type="button" class="principal" data-descargar="06-asistente-api/workflows/workflow-api-rag.json">⬇️ Descargar workflow-api-rag.json</button></p><details class="nodo" data-cerrado><summary><code>workflow-api-rag.json</code> <small>flujo 2</small></summary><p class="ruta">📄 <code>06-asistente-api/workflows/workflow-api-rag.json</code></p><pre data-lang="json" data-file="06-asistente-api/workflows/workflow-api-rag.json"><code>{
+  <span class="t-str">"id"</span>: <span class="t-str">"soporteConsulta1"</span>,
+  <span class="t-str">"name"</span>: <span class="t-str">"API RAG soporte"</span>,
+  <span class="t-str">"nodes"</span>: [
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"httpMethod"</span>: <span class="t-str">"POST"</span>,
+        <span class="t-str">"path"</span>: <span class="t-str">"rag"</span>,
+        <span class="t-str">"authentication"</span>: <span class="t-str">"headerAuth"</span>,
+        <span class="t-str">"responseMode"</span>: <span class="t-str">"lastNode"</span>,
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"id"</span>: <span class="t-str">"c3000000-0000-4000-8000-000000000001"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"Webhook"</span>,
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.webhook"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">0</span>,
+        <span class="t-num">0</span>
+      ],
+      <span class="t-str">"webhookId"</span>: <span class="t-str">"c3000000-0000-4000-8000-0000000000ff"</span>,
+      <span class="t-str">"credentials"</span>: {
+        <span class="t-str">"httpHeaderAuth"</span>: {
+          <span class="t-str">"id"</span>: <span class="t-str">"API_CRED"</span>,
+          <span class="t-str">"name"</span>: <span class="t-str">"API RAG key"</span>
+        }
+      }
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"jsCode"</span>: <span class="t-str">"const pregunta = $json.body.pregunta;\n\nif (!pregunta || typeof pregunta !== 'string') {\n  throw new Error('No se recibió una pregunta válida');\n}\n\nreturn {\n  json: {\n    pregunta: pregunta.trim(),\n    texto_embedding: pregunta.trim()\n  }\n};"</span>
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.code"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">224</span>,
+        <span class="t-num">0</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"a69970b3-c4ad-45fa-bffb-871fd730c5a4"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"prepararPregunta"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"method"</span>: <span class="t-str">"POST"</span>,
+        <span class="t-str">"url"</span>: <span class="t-str">"http://ollama:11434/api/embed"</span>,
+        <span class="t-str">"sendBody"</span>: true,
+        <span class="t-str">"bodyParameters"</span>: {
+          <span class="t-str">"parameters"</span>: [
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"model"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"nomic-embed-text"</span>
+            },
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"input"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"={{ $json.texto_embedding }}"</span>
+            }
+          ]
+        },
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.httpRequest"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">4</span>.<span class="t-num">5</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">512</span>,
+        <span class="t-num">0</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"d3a86692-e29c-44f7-83a6-9674dcf40580"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"embeddingPregunta"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"method"</span>: <span class="t-str">"POST"</span>,
+        <span class="t-str">"url"</span>: <span class="t-str">"http://qdrant:6333/collections/incidents_conocimiento/points/search"</span>,
+        <span class="t-str">"sendBody"</span>: true,
+        <span class="t-str">"bodyParameters"</span>: {
+          <span class="t-str">"parameters"</span>: [
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"vector"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"={{ $json.embeddings[0] }}"</span>
+            },
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"limit"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"={{ 3 }}"</span>
+            },
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"with_payload"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"={{ true }}"</span>
+            }
+          ]
+        },
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.httpRequest"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">4</span>.<span class="t-num">5</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">768</span>,
+        -<span class="t-num">48</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"6c3b3487-8880-4557-a96a-73487e1a919a"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"searchQdrant"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"jsCode"</span>: <span class="t-str">"const pregunta = $('Webhook').first().json.body.pregunta;\nconst filas = $input.all().map(i =&gt; i.json).filter(f =&gt; f.id);\n\nconst contexto = filas.map(f =&gt;\n  `ID: ${f.id}\nTÍTULO: ${f.titulo}\nCATEGORÍA: ${f.categoria}\nPROBLEMA: ${f.problema}\nSOLUCIÓN:\n${f.solucion}`\n).join('\\n-------------------------\\n');\n\nreturn [{\n  json: {\n    pregunta,\n    contexto: contexto || 'No se encontraron artículos.',\n    articulos_encontrados: filas.length\n  }\n}];"</span>
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.code"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">1216</span>,
+        -<span class="t-num">48</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"66124a2e-4c98-4f54-b63c-41e484f3c692"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"prepareContext"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"operation"</span>: <span class="t-str">"executeQuery"</span>,
+        <span class="t-str">"query"</span>: <span class="t-str">"SELECT a.id,\n       a.titulo,\n       a.problema,\n       c.nombre AS categoria,\n       COALESCE(string_agg(p.orden || '. ' || p.descripcion, E'\\n' ORDER BY p.orden), '') AS solucion\nFROM articulos a\nJOIN categorias c          ON c.id = a.categoria_id\nLEFT JOIN pasos_solucion p ON p.articulo_id = a.id\nWHERE a.id = ANY(string_to_array($1, ',')::int[])\n  AND a.activo AND a.verificado\nGROUP BY a.id, c.nombre\nORDER BY array_position(string_to_array($1, ',')::int[], a.id);"</span>,
+        <span class="t-str">"options"</span>: {
+          <span class="t-str">"queryReplacement"</span>: <span class="t-str">"={{ [ $json.result.map(r =&gt; r.id).join(',') ] }}"</span>
+        }
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.postgres"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>.<span class="t-num">9</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">992</span>,
+        -<span class="t-num">48</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"e4c6855b-7a37-4ca2-972d-686443d82e2a"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"leerDePostgres"</span>,
+      <span class="t-str">"alwaysOutputData"</span>: true,
+      <span class="t-str">"credentials"</span>: {
+        <span class="t-str">"postgres"</span>: {
+          <span class="t-str">"id"</span>: <span class="t-str">"PG_CRED"</span>,
+          <span class="t-str">"name"</span>: <span class="t-str">"Postgres local"</span>
+        }
+      }
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"method"</span>: <span class="t-str">"POST"</span>,
+        <span class="t-str">"url"</span>: <span class="t-str">"http://ollama:11434/api/chat"</span>,
+        <span class="t-str">"sendBody"</span>: true,
+        <span class="t-str">"bodyParameters"</span>: {
+          <span class="t-str">"parameters"</span>: [
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"model"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"qwen2.5:3b"</span>
+            },
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"messages"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"={{ [\n  {\n    role: \"system\",\n    content: \"Eres un asistente especializado en soporte técnico de TI. Responde en español. Utiliza exclusivamente la información del contexto proporcionado. No inventes procedimientos ni soluciones. Si el contexto no contiene información suficiente, indícalo claramente. Cita los artículos utilizados mediante su ID y título.\"\n  },\n  {\n    role: \"user\",\n    content: \"CONTEXTO DE LA BASE DE CONOCIMIENTO:\\n\\n\" + $json.contexto + \"\\n\\nPREGUNTA DEL USUARIO:\\n\" + $json.pregunta\n  }\n] }}"</span>
+            },
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"stream"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"={{ false }}"</span>
+            },
+            {
+              <span class="t-str">"name"</span>: <span class="t-str">"options"</span>,
+              <span class="t-str">"value"</span>: <span class="t-str">"={{ { temperature: 0.1 } }}"</span>
+            }
+          ]
+        },
+        <span class="t-str">"options"</span>: {}
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.httpRequest"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">4</span>.<span class="t-num">5</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">1440</span>,
+        -<span class="t-num">48</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"ae66cd3a-fd9d-4837-a4e1-9a9a15e51561"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"generateAnswer"</span>
+    },
+    {
+      <span class="t-str">"parameters"</span>: {
+        <span class="t-str">"jsCode"</span>: <span class="t-str">"const respuesta = $json.message?.content;\n\nif (!respuesta) {\n  throw new Error('El modelo no generó una respuesta');\n}\n\nreturn {\n  json: {\n    response: respuesta\n  }\n};"</span>
+      },
+      <span class="t-str">"type"</span>: <span class="t-str">"n8n-nodes-base.code"</span>,
+      <span class="t-str">"typeVersion"</span>: <span class="t-num">2</span>,
+      <span class="t-str">"position"</span>: [
+        <span class="t-num">1664</span>,
+        -<span class="t-num">48</span>
+      ],
+      <span class="t-str">"id"</span>: <span class="t-str">"b0781253-fc7c-4d5b-ac17-5dc4c183f786"</span>,
+      <span class="t-str">"name"</span>: <span class="t-str">"formatResponse"</span>
+    }
+  ],
+  <span class="t-str">"connections"</span>: {
+    <span class="t-str">"prepararPregunta"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"embeddingPregunta"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"embeddingPregunta"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"searchQdrant"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"searchQdrant"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"leerDePostgres"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"leerDePostgres"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"prepareContext"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"prepareContext"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"generateAnswer"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"generateAnswer"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"formatResponse"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    },
+    <span class="t-str">"Webhook"</span>: {
+      <span class="t-str">"main"</span>: [
+        [
+          {
+            <span class="t-str">"node"</span>: <span class="t-str">"prepararPregunta"</span>,
+            <span class="t-str">"type"</span>: <span class="t-str">"main"</span>,
+            <span class="t-str">"index"</span>: <span class="t-num">0</span>
+          }
+        ]
+      ]
+    }
+  },
+  <span class="t-str">"settings"</span>: {
+    <span class="t-str">"executionOrder"</span>: <span class="t-str">"v1"</span>
+  }
+}
+</code></pre></details><p>Impórtalo en otro workflow, elige <code>API RAG key</code> en <code>Webhook</code> y <code>Postgres local</code> en <code>leerDePostgres</code>, y pulsa <b>Publish</b>.</p><p>Prueba:</p><pre data-lang="bash"><code>curl <span class="t-attr">-X</span> POST http://localhost:5688/webhook/rag \
+  <span class="t-attr">-H</span> <span class="t-str">'api-key: 123456'</span> \
+  <span class="t-attr">-H</span> <span class="t-str">'Content-Type: application/json'</span> \
+  <span class="t-attr">-d</span> <span class="t-str">'{"pregunta":"Mi impresora no imprime"}'</span></code></pre><div class="nota">🔑 <code>123456</code> es solo para practicar en tu PC.</div><div class="ver">✅ <b>Debes ver:</b> un JSON <code>{"response":"…"}</code>. No sigas al backend hasta que responda.</div></details><label class="hecho"><input type="checkbox" data-paso="5"> Paso 5 hecho</label></div></section>
+<section class="paso" id="p6"><h2><span class="num">6</span> Backend: base del proyecto<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Dependencias, arranque y configuración. Sin base de datos.</p><div class="cuerpo" hidden><details class="nodo arbol-nodo" data-cerrado><summary><span>🌳 Árbol completo de <code>backend</code> · 5 archivos; en este paso creas 3</span></summary><pre data-lang="texto"><code>backend/
+<span class="t-new">├── pom.xml                                   ← nuevo</span>
+└── src/
+    └── main/
+        ├── java/com/asistentesimple/
+<span class="t-new">        │   ├── AsistenteSimpleApplication.java   ← nuevo</span>
+        │   ├── integracion/ClienteRag.java
+        │   └── presentacion/AsistenteController.java
+<span class="t-new">        └── resources/application.yml         ← nuevo</span></code></pre></details><div class="flujo cuadro"><span>🚪 Presentación<br><code>AsistenteController</code></span><b>→</b><span>🔌 Integración<br><code>ClienteRag</code></span><b>→</b><span>🤖 n8n</span></div><div class="nota">ℹ️ No hay capas de negocio ni de persistencia: el backend no decide ni guarda nada. Por eso el <code>pom.xml</code> no trae JPA ni el controlador de PostgreSQL.</div><details class="nodo" data-cerrado><summary><code>pom.xml</code> <small>dependencias</small></summary><p class="ruta">📄 <code>06-asistente-api/backend/pom.xml</code></p><pre data-lang="xml" data-file="06-asistente-api/backend/pom.xml"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;parent&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+    &lt;version&gt;4.2.0&lt;/version&gt;
+    &lt;relativePath/&gt;
+  &lt;/parent&gt;
+  &lt;groupId&gt;com.asistentesimple&lt;/groupId&gt;
+  &lt;artifactId&gt;asistente-simple&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+
+  &lt;properties&gt;
+    &lt;java.version&gt;21&lt;/java.version&gt;
+  &lt;/properties&gt;
+
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;
+</code></pre></details><details class="nodo" data-cerrado><summary><code>AsistenteSimpleApplication.java</code> <small>arranque</small></summary><p class="ruta">📄 <code>06-asistente-api/backend/src/main/java/com/asistentesimple/AsistenteSimpleApplication.java</code></p><pre data-lang="java" data-file="06-asistente-api/backend/src/main/java/com/asistentesimple/AsistenteSimpleApplication.java"><code><span class="t-kw">package</span> com.asistentesimple;
+
+<span class="t-kw">import</span> org.springframework.boot.<span class="t-typ">SpringApplication</span>;
+<span class="t-kw">import</span> org.springframework.boot.autoconfigure.<span class="t-typ">SpringBootApplication</span>;
+
+@<span class="t-typ">SpringBootApplication</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-typ">AsistenteSimpleApplication</span> {
+    <span class="t-kw">public</span> <span class="t-kw">static</span> <span class="t-kw">void</span> main(<span class="t-typ">String</span>[] args) {
+        <span class="t-typ">SpringApplication</span>.run(<span class="t-typ">AsistenteSimpleApplication</span>.<span class="t-kw">class</span>, args);
+    }
+}
+</code></pre></details><details class="nodo" data-cerrado><summary><code>application.yml</code> <small>puerto, n8n y CORS</small></summary><p class="ruta">📄 <code>06-asistente-api/backend/src/main/resources/application.yml</code></p><pre data-lang="yaml" data-file="06-asistente-api/backend/src/main/resources/application.yml"><code>server:
+  port: ${PUERTO:9191}
+
+n8n:
+  url: ${N8N_URL:http://localhost:5688/webhook/rag}   <span class="t-com"># el webhook del flujo publicado</span>
+  api-key: ${N8N_API_KEY:123456}                      <span class="t-com"># clave de práctica: cámbiala fuera de tu PC</span>
+
+app:
+  cors:
+    origenes: ${CORS_ORIGENES:http://localhost:9192,http://127.0.0.1:9192}   <span class="t-com"># dónde corre el frontend</span>
+</code></pre></details><p class="accion">Compilar:</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/06-asistente-api/backend
+mvn <span class="t-attr">-q</span> compile
+cd ~/lab-conversacional-ia</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="6"> Paso 6 hecho</label></div></section>
+<section class="paso" id="p7"><h2><span class="num">7</span> Backend: capa de integración<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">La única clase que conoce el webhook de n8n.</p><div class="cuerpo" hidden><details class="nodo arbol-nodo" data-cerrado><summary><span>🌳 Árbol de <code>backend</code> · en este paso creas 1 archivo</span></summary><pre data-lang="texto"><code>backend/src/main/java/com/asistentesimple/
+└── integracion/
+<span class="t-new">    └── ClienteRag.java   ← nuevo</span></code></pre></details><div class="tabla"><table class="columnas"><colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup><tr><th>En el curl del paso 5</th><th>En ClienteRag</th><th>Valor en application.yml</th></tr><tr><td>La URL</td><td><code>baseUrl(url)</code></td><td><code>n8n.url</code></td></tr><tr><td><code>-H 'api-key: …'</code></td><td><code>defaultHeader</code></td><td><code>n8n.api-key</code></td></tr><tr><td><code>-d '{"pregunta": …}'</code></td><td><code>record Pregunta</code></td><td></td></tr><tr><td><code>{"response": …}</code></td><td><code>record Respuesta</code></td><td></td></tr></table></div><details class="nodo" data-cerrado><summary><code>ClienteRag.java</code> <small>llama al webhook</small></summary><p class="ruta">📄 <code>06-asistente-api/backend/src/main/java/com/asistentesimple/integracion/ClienteRag.java</code></p><pre data-lang="java" data-file="06-asistente-api/backend/src/main/java/com/asistentesimple/integracion/ClienteRag.java"><code><span class="t-kw">package</span> com.asistentesimple.integracion;
+
+<span class="t-kw">import</span> java.net.http.<span class="t-typ">HttpClient</span>;
+<span class="t-kw">import</span> java.time.<span class="t-typ">Duration</span>;
+<span class="t-kw">import</span> org.springframework.beans.factory.annotation.<span class="t-typ">Value</span>;
+<span class="t-kw">import</span> org.springframework.http.<span class="t-typ">MediaType</span>;
+<span class="t-kw">import</span> org.springframework.http.client.<span class="t-typ">JdkClientHttpRequestFactory</span>;
+<span class="t-kw">import</span> org.springframework.stereotype.<span class="t-typ">Component</span>;
+<span class="t-kw">import</span> org.springframework.web.client.<span class="t-typ">RestClient</span>;
+
+<span class="t-com">/** Integración: la única clase que habla con el webhook de n8n. */</span>
+@<span class="t-typ">Component</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-typ">ClienteRag</span> {
+
+    <span class="t-kw">private</span> <span class="t-kw">record</span> <span class="t-typ">Pregunta</span>(<span class="t-typ">String</span> pregunta) {}
+    <span class="t-kw">private</span> <span class="t-kw">record</span> <span class="t-typ">Respuesta</span>(<span class="t-typ">String</span> response) {}
+
+    <span class="t-kw">private</span> <span class="t-kw">final</span> <span class="t-typ">RestClient</span> http;
+
+    <span class="t-kw">public</span> <span class="t-typ">ClienteRag</span>(@<span class="t-typ">Value</span>(<span class="t-str">"${n8n.url}"</span>) <span class="t-typ">String</span> url, @<span class="t-typ">Value</span>(<span class="t-str">"${n8n.api-key}"</span>) <span class="t-typ">String</span> apiKey) {
+        <span class="t-typ">HttpClient</span> cliente = <span class="t-typ">HttpClient</span>.newBuilder()
+                .version(<span class="t-typ">HttpClient</span>.<span class="t-typ">Version</span>.HTTP_1_1)
+                .connectTimeout(<span class="t-typ">Duration</span>.ofSeconds(5))
+                .build();
+        <span class="t-typ">JdkClientHttpRequestFactory</span> fabrica = <span class="t-kw">new</span> <span class="t-typ">JdkClientHttpRequestFactory</span>(cliente);
+        fabrica.setReadTimeout(<span class="t-typ">Duration</span>.ofSeconds(120)); <span class="t-com">// un modelo en CPU tarda</span>
+        <span class="t-kw">this</span>.http = <span class="t-typ">RestClient</span>.builder()
+                .baseUrl(url)
+                .defaultHeader(<span class="t-str">"api-key"</span>, apiKey)
+                .requestFactory(fabrica)
+                .build();
+    }
+
+    <span class="t-com">/** Equivale al curl: cabecera api-key y el JSON {"pregunta": "..."}. */</span>
+    <span class="t-kw">public</span> <span class="t-typ">String</span> preguntar(<span class="t-typ">String</span> pregunta) {
+        <span class="t-typ">Respuesta</span> respuesta = http.post()
+                .contentType(<span class="t-typ">MediaType</span>.APPLICATION_JSON)
+                .body(<span class="t-kw">new</span> <span class="t-typ">Pregunta</span>(pregunta))
+                .retrieve()
+                .body(<span class="t-typ">Respuesta</span>.<span class="t-kw">class</span>);
+        <span class="t-kw">return</span> respuesta == <span class="t-kw">null</span> ? <span class="t-kw">null</span> : respuesta.response();
+    }
+}
+</code></pre></details><p class="accion">Compilar:</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/06-asistente-api/backend
+mvn <span class="t-attr">-q</span> compile
+cd ~/lab-conversacional-ia</code></pre><div class="ver">✅ <b>Debes ver:</b> compila sin errores.</div><label class="hecho"><input type="checkbox" data-paso="7"> Paso 7 hecho</label></div></section>
+<section class="paso" id="p8"><h2><span class="num">8</span> Backend: capa de presentación<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">El controlador con la única API: <code>POST /api/asistente</code>.</p><div class="cuerpo" hidden><details class="nodo arbol-nodo" data-cerrado><summary><span>🌳 Árbol de <code>backend</code> · en este paso creas 1 archivo</span></summary><pre data-lang="texto"><code>backend/src/main/java/com/asistentesimple/
+└── presentacion/
+<span class="t-new">    └── AsistenteController.java   ← nuevo</span></code></pre></details><div class="tabla"><table class="columnas"><colgroup><col style="width:40%"><col style="width:20%"><col style="width:40%"></colgroup><tr><th>Caso</th><th>Código</th><th>Respuesta</th></tr><tr><td>Pregunta correcta</td><td>200</td><td><code>{"respuesta":"…"}</code></td></tr><tr><td>Pregunta vacía o muy larga</td><td>400</td><td><code>{"mensaje":"…"}</code></td></tr><tr><td>n8n apagado, sin publicar o sin respuesta</td><td>502</td><td><code>{"mensaje":"…"}</code></td></tr></table></div><details class="nodo" data-cerrado><summary><code>AsistenteController.java</code> <small>la API y sus errores</small></summary><p class="ruta">📄 <code>06-asistente-api/backend/src/main/java/com/asistentesimple/presentacion/AsistenteController.java</code></p><pre data-lang="java" data-file="06-asistente-api/backend/src/main/java/com/asistentesimple/presentacion/AsistenteController.java"><code><span class="t-kw">package</span> com.asistentesimple.presentacion;
+
+<span class="t-kw">import</span> com.asistentesimple.integracion.<span class="t-typ">ClienteRag</span>;
+<span class="t-kw">import</span> jakarta.validation.<span class="t-typ">Valid</span>;
+<span class="t-kw">import</span> jakarta.validation.constraints.<span class="t-typ">NotBlank</span>;
+<span class="t-kw">import</span> jakarta.validation.constraints.<span class="t-typ">Size</span>;
+<span class="t-kw">import</span> org.slf4j.<span class="t-typ">LoggerFactory</span>;
+<span class="t-kw">import</span> org.springframework.http.<span class="t-typ">HttpStatus</span>;
+<span class="t-kw">import</span> org.springframework.web.bind.<span class="t-typ">MethodArgumentNotValidException</span>;
+<span class="t-kw">import</span> org.springframework.web.bind.annotation.<span class="t-typ">CrossOrigin</span>;
+<span class="t-kw">import</span> org.springframework.web.bind.annotation.<span class="t-typ">ExceptionHandler</span>;
+<span class="t-kw">import</span> org.springframework.web.bind.annotation.<span class="t-typ">PostMapping</span>;
+<span class="t-kw">import</span> org.springframework.web.bind.annotation.<span class="t-typ">RequestBody</span>;
+<span class="t-kw">import</span> org.springframework.web.bind.annotation.<span class="t-typ">ResponseStatus</span>;
+<span class="t-kw">import</span> org.springframework.web.bind.annotation.<span class="t-typ">RestController</span>;
+<span class="t-kw">import</span> org.springframework.web.client.<span class="t-typ">RestClientException</span>;
+<span class="t-kw">import</span> org.springframework.web.server.<span class="t-typ">ResponseStatusException</span>;
+
+<span class="t-com">/** La única API del backend: recibe la pregunta del frontend y devuelve la respuesta de n8n. */</span>
+@<span class="t-typ">RestController</span>
+@<span class="t-typ">CrossOrigin</span>(origins = <span class="t-str">"${app.cors.origenes}"</span>)   <span class="t-com">// el frontend corre en otro puerto</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-typ">AsistenteController</span> {
+
+    <span class="t-kw">record</span> <span class="t-typ">Consulta</span>(@<span class="t-typ">NotBlank</span> @<span class="t-typ">Size</span>(max = 2000) <span class="t-typ">String</span> pregunta) {}
+
+    <span class="t-kw">record</span> <span class="t-typ">Respuesta</span>(<span class="t-typ">String</span> respuesta) {}
+
+    <span class="t-kw">record</span> <span class="t-typ">Error</span>(<span class="t-typ">String</span> mensaje) {}
+
+    <span class="t-kw">private</span> <span class="t-kw">final</span> <span class="t-typ">ClienteRag</span> rag;
+
+    <span class="t-kw">public</span> <span class="t-typ">AsistenteController</span>(<span class="t-typ">ClienteRag</span> rag) {
+        <span class="t-kw">this</span>.rag = rag;
+    }
+
+    @<span class="t-typ">PostMapping</span>(<span class="t-str">"/api/asistente"</span>)
+    <span class="t-kw">public</span> <span class="t-typ">Respuesta</span> preguntar(@<span class="t-typ">Valid</span> @<span class="t-typ">RequestBody</span> <span class="t-typ">Consulta</span> consulta) {
+        <span class="t-typ">String</span> respuesta = rag.preguntar(consulta.pregunta());
+        <span class="t-kw">if</span> (respuesta == <span class="t-kw">null</span> || respuesta.isBlank()) {
+            <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-typ">ResponseStatusException</span>(<span class="t-typ">HttpStatus</span>.BAD_GATEWAY, <span class="t-str">"n8n respondió vacío"</span>);
+        }
+        <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-typ">Respuesta</span>(respuesta);
+    }
+
+    @<span class="t-typ">ExceptionHandler</span>(<span class="t-typ">MethodArgumentNotValidException</span>.<span class="t-kw">class</span>)
+    @<span class="t-typ">ResponseStatus</span>(<span class="t-typ">HttpStatus</span>.BAD_REQUEST)
+    <span class="t-typ">Error</span> datosInvalidos() {
+        <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-typ">Error</span>(<span class="t-str">"Escribe una pregunta de máximo 2000 caracteres"</span>);
+    }
+
+    @<span class="t-typ">ExceptionHandler</span>({<span class="t-typ">RestClientException</span>.<span class="t-kw">class</span>, <span class="t-typ">ResponseStatusException</span>.<span class="t-kw">class</span>})
+    @<span class="t-typ">ResponseStatus</span>(<span class="t-typ">HttpStatus</span>.BAD_GATEWAY)
+    <span class="t-typ">Error</span> asistenteNoDisponible(<span class="t-typ">Exception</span> e) {
+        <span class="t-typ">LoggerFactory</span>.getLogger(<span class="t-typ">AsistenteController</span>.<span class="t-kw">class</span>).warn(e.getMessage(), e);
+        <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-typ">Error</span>(<span class="t-str">"El asistente no está disponible. Revisa que n8n esté encendido y el workflow publicado."</span>);
+    }
+}
+</code></pre></details><p class="accion">Probar y arrancar:</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/06-asistente-api/backend
+mvn spring-boot:run</code></pre><p class="accion">En otra terminal, pregunta a la API:</p><pre data-lang="bash"><code>curl <span class="t-attr">-X</span> POST http://localhost:9191/api/asistente \
+  <span class="t-attr">-H</span> <span class="t-str">'Content-Type: application/json'</span> \
+  <span class="t-attr">-d</span> <span class="t-str">'{"pregunta":"Mi impresora no imprime"}'</span></code></pre><div class="ver">✅ <b>Debes ver:</b> el <code>curl</code> responde <code>{"respuesta":"…"}</code>.</div><label class="hecho"><input type="checkbox" data-paso="8"> Paso 8 hecho</label></div></section>
+<section class="paso" id="p9"><h2><span class="num">9</span> Frontend<button type="button" class="ver-btn" aria-expanded="false">👁 Mostrar</button></h2><p class="que">Una pantalla con la pregunta y la respuesta.</p><div class="cuerpo" hidden><details class="nodo arbol-nodo" data-cerrado><summary><span>🌳 Árbol de <code>frontend</code> · en este paso creas 5 archivos</span></summary><pre data-lang="texto"><code>frontend/
+<span class="t-new">├── index.html       ← nuevo</span>
+├── css/
+<span class="t-new">│   └── estilos.css  ← nuevo</span>
+└── js/
+<span class="t-new">    ├── api.js       ← nuevo</span>
+<span class="t-new">    ├── app.js       ← nuevo</span>
+<span class="t-new">    └── config.js    ← nuevo</span></code></pre></details><details class="pv-ver" data-cerrado><summary><span>📄 El código de este paso (5 archivos)</span></summary><details class="nodo" data-cerrado><summary><code>index.html</code> <small>estructura</small></summary><p class="ruta">📄 <code>06-asistente-api/frontend/index.html</code></p><pre data-lang="html" data-file="06-asistente-api/frontend/index.html"><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Asistente de soporte&lt;/title&gt;
+&lt;link rel="stylesheet" href="css/estilos.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;🤖 Asistente de soporte&lt;/h1&gt;
+&lt;p id="aviso" role="alert"&gt;&lt;/p&gt;
+
+&lt;section&gt;
+  &lt;form id="consulta"&gt;
+    &lt;label&gt;Pregunta
+      &lt;textarea name="pregunta" required maxlength="2000" rows="3" placeholder="Mi impresora no imprime"&gt;&lt;/textarea&gt;
+    &lt;/label&gt;
+    &lt;button&gt;Preguntar&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;div id="respuesta" aria-live="polite"&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;script type="module" src="js/app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></details><details class="nodo" data-cerrado><summary><code>estilos.css</code> <small>apariencia</small></summary><p class="ruta">📄 <code>06-asistente-api/frontend/css/estilos.css</code></p><pre data-lang="css" data-file="06-asistente-api/frontend/css/estilos.css"><code>body {
+  font: 16px/1.5 system-ui, sans-serif;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem;
+  background: #f6f4ee;
+  color: #1f2937;
+}
+
+section {
+  background: #fff;
+  border: 1px solid #e5e1d6;
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: .4rem;
+  margin: .2rem 0 .6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  padding: .3rem .8rem;
+}
+
+.ia {
+  white-space: pre-wrap;
+  background: #eff6ff;
+  border-radius: 8px;
+  padding: .6rem;
+  margin: .6rem 0 0;
+}
+
+#aviso {
+  color: #991b1b;
+  min-height: 1.5rem;
+}
+</code></pre></details><details class="nodo" data-cerrado><summary><code>config.js</code> <small>dónde está el backend</small></summary><p class="ruta">📄 <code>06-asistente-api/frontend/js/config.js</code></p><pre data-lang="js" data-file="06-asistente-api/frontend/js/config.js"><code><span class="t-com">/** Dirección del backend. */</span>
+<span class="t-kw">export</span> <span class="t-kw">const</span> API_URL = <span class="t-str">'http://localhost:9191/api'</span>;
+</code></pre></details><details class="nodo" data-cerrado><summary><code>api.js</code> <small>llamada HTTP</small></summary><p class="ruta">📄 <code>06-asistente-api/frontend/js/api.js</code></p><pre data-lang="js" data-file="06-asistente-api/frontend/js/api.js"><code><span class="t-com">// Único archivo que habla con el backend</span>
+<span class="t-kw">import</span> {API_URL} <span class="t-kw">from</span> <span class="t-str">'./config.js'</span>;
+
+<span class="t-kw">export</span> <span class="t-kw">async</span> <span class="t-kw">function</span> preguntar(pregunta) {
+  <span class="t-kw">let</span> r;
+  <span class="t-kw">try</span> {
+    r = <span class="t-kw">await</span> fetch(API_URL + <span class="t-str">'/asistente'</span>, {
+      method: <span class="t-str">'POST'</span>,
+      headers: {<span class="t-str">'Content-Type'</span>: <span class="t-str">'application/json'</span>},
+      body: JSON.stringify({pregunta})
+    });
+  } <span class="t-kw">catch</span> {
+    <span class="t-kw">throw</span> <span class="t-kw">new</span> Error(<span class="t-str">'No hay conexión con el backend. ¿Está encendido?'</span>);
+  }
+  <span class="t-kw">const</span> json = <span class="t-kw">await</span> r.json();
+  <span class="t-kw">if</span> (!r.ok) <span class="t-kw">throw</span> <span class="t-kw">new</span> Error(json.mensaje || <span class="t-str">'Error '</span> + r.status);
+  <span class="t-kw">return</span> json.respuesta;
+}
+</code></pre></details><details class="nodo" data-cerrado><summary><code>app.js</code> <small>pantalla y botón</small></summary><p class="ruta">📄 <code>06-asistente-api/frontend/js/app.js</code></p><pre data-lang="js" data-file="06-asistente-api/frontend/js/app.js"><code><span class="t-com">// Pantalla: toma la pregunta y pinta la respuesta</span>
+<span class="t-kw">import</span> {preguntar} <span class="t-kw">from</span> <span class="t-str">'./api.js'</span>;
+
+<span class="t-kw">const</span> $ = s =&gt; document.querySelector(s);
+
+$(<span class="t-str">'#consulta'</span>).onsubmit = <span class="t-kw">async</span> e =&gt; {
+  e.preventDefault();
+  <span class="t-kw">const</span> boton = e.submitter;
+  boton.disabled = true;
+  boton.textContent = <span class="t-str">'Espera…'</span>;
+  $(<span class="t-str">'#aviso'</span>).textContent = <span class="t-str">''</span>;
+  $(<span class="t-str">'#respuesta'</span>).textContent = <span class="t-str">''</span>;
+  <span class="t-kw">try</span> {
+    <span class="t-kw">const</span> respuesta = <span class="t-kw">await</span> preguntar(e.target.pregunta.value);
+    <span class="t-com">// textContent y no innerHTML: lo que responde la IA nunca se interpreta como HTML</span>
+    $(<span class="t-str">'#respuesta'</span>).textContent = respuesta;
+    $(<span class="t-str">'#respuesta'</span>).className = <span class="t-str">'ia'</span>;
+  } <span class="t-kw">catch</span> (error) {
+    $(<span class="t-str">'#respuesta'</span>).className = <span class="t-str">''</span>;
+    $(<span class="t-str">'#aviso'</span>).textContent = error.message;
+  } <span class="t-kw">finally</span> {
+    boton.disabled = false;
+    boton.textContent = <span class="t-str">'Preguntar'</span>;
+  }
+};
+</code></pre></details></details><p class="accion">En otra terminal:</p><pre data-lang="bash"><code>cd ~/lab-conversacional-ia/06-asistente-api/frontend
+python3 <span class="t-attr">-m</span> http.server 9192</code></pre><p>Abre <code>http://localhost:9192</code>, escribe <i>Mi impresora no imprime</i> y pulsa <b>Preguntar</b>.</p><div class="ver">✅ <b>Debes ver:</b> la respuesta del asistente debajo del botón.</div><label class="hecho"><input type="checkbox" data-paso="9"> Paso 9 hecho</label></div></section>
+<h2 class="titulo">Extras</h2>
+<details class="extra"><summary>✅ Cuestionario</summary><div class="quiz"><p><b>1. ¿Qué clase llama a n8n?</b></p><button type="button" data-ok="0">AsistenteController</button><button type="button" data-ok="1">ClienteRag</button><button type="button" data-ok="0">app.js</button><div class="resp" aria-live="polite"></div></div><div class="quiz"><p><b>2. ¿Por qué no hay capa de persistencia?</b></p><button type="button" data-ok="1">El backend no guarda nada</button><button type="button" data-ok="0">n8n no permite bases de datos</button><button type="button" data-ok="0">Spring Boot no la necesita nunca</button><div class="resp" aria-live="polite"></div></div><div class="quiz"><p><b>3. ¿Por qué el navegador no llama al webhook directamente?</b></p><button type="button" data-ok="1">La clave quedaría a la vista</button><button type="button" data-ok="0">JavaScript no puede hacer POST</button><button type="button" data-ok="0">n8n solo entiende Java</button><div class="resp" aria-live="polite"></div></div></details>
+</main>
+<script>
+const CLAVE = 'guia-asistente-api-v1';
+const casillas = [...document.querySelectorAll('[data-paso]')];
+let hechos = [];
+try { hechos = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) {}
+function avance() {
+  const listos = casillas.filter(c => c.checked);
+  casillas.forEach(c => {
+    c.closest('.paso').classList.toggle('listo', c.checked);
+    document.querySelector(`nav a[data-n="${c.dataset.paso}"]`).classList.toggle('listo', c.checked);
+  });
+  document.querySelector('#avance').style.width = 100 * listos.length / casillas.length + '%';
+  document.querySelector('#cuenta').textContent = `${listos.length} de ${casillas.length} pasos hechos`;
+  try { localStorage.setItem(CLAVE, JSON.stringify(listos.map(c => c.dataset.paso))); } catch (e) {}
+}
+casillas.forEach(c => { c.checked = hechos.includes(c.dataset.paso); c.onchange = avance; });
+avance();
+
+function mostrar(paso, abrir) {
+  paso.querySelector('.cuerpo').hidden = !abrir;
+  const b = paso.querySelector('.ver-btn');
+  b.textContent = abrir ? '🙈 Ocultar' : '👁 Mostrar';
+  b.setAttribute('aria-expanded', abrir);
+}
+document.querySelectorAll('.paso').forEach(p => p.querySelector('h2').onclick = () => mostrar(p, p.querySelector('.cuerpo').hidden));
+document.querySelectorAll('nav a[data-n]').forEach(a => a.addEventListener('click', () => mostrar(document.querySelector(a.hash), true)));
+
+document.querySelectorAll('pre').forEach(pre => {
+  const caja = document.createElement('div');
+  caja.className = 'codigo';
+  pre.replaceWith(caja);
+  const b = document.createElement('button');
+  b.className = 'copiar';
+  b.textContent = 'Copiar';
+  b.onclick = () => navigator.clipboard.writeText(pre.textContent).then(
+    () => b.textContent = '¡Copiado!', () => b.textContent = 'Selecciona y copia');
+  b.onmouseleave = () => b.textContent = 'Copiar';
+  caja.append(pre, b);
+});
+
+document.querySelectorAll('.quiz button').forEach(b => b.onclick = () =>
+  b.parentElement.querySelector('.resp').textContent = b.dataset.ok === '1' ? '✅ Correcto' : '❌ Prueba otra vez');
+</script>
+<script id="descargas">
+document.querySelectorAll('[data-descargar]').forEach(b => b.onclick = () => {
+  const ruta = b.dataset.descargar;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([document.querySelector(`pre[data-file="${ruta}"]`).textContent], {type: 'application/json'}));
+  a.download = ruta.split('/').pop();
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+</script>
+<style id="visor-css">
+#inicio>.pv-inicio{margin:0 0 1.1rem;padding:0;border:0;background:none}.pv-inicio>summary h2{margin:0}
+body>nav{display:none}
+.pv-ver{margin-top:1rem}.pv-ver>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer;list-style:none;font-weight:700}
+.pv-ver>summary::-webkit-details-marker{display:none}
+.pv-ver>summary::after{content:"👁 Mostrar";font-weight:400;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937}
+.pv-ver[open]>summary::after{content:"🙈 Ocultar"}
+.pv .paso .ver-btn{display:none}.pv .paso h2{cursor:default}
+.pv-barra button,.pv-avance button{font:inherit;font-size:.9rem;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff;color:#1f2937;cursor:pointer}
+.pv-barra{display:flex;flex-wrap:wrap;gap:.4rem}
+.pv-barra button[aria-pressed="true"]{background:#1f2937;border-color:#1f2937;color:#fff;font-weight:600}
+.pv-barra button.listo::after{content:" ✔";color:#16a34a}
+.pv-avance{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-top:1rem}
+.pv-avance button.sig{background:#ea580c;border-color:#ea580c;color:#fff;font-weight:600}
+.pv-arbol{background:#111827;color:#e5e7eb;border-radius:10px;padding:.8rem 1rem;overflow:auto;font:.85rem/1.4 ui-monospace,monospace;white-space:pre;margin:.3rem 0 .8rem}
+.pv-arbol .nuevo,.pv-arbol-fijo .nuevo{color:#9ece6a;font-weight:700}
+.pv-ayuda{color:#6b7280;font-size:.92rem;margin:.6rem 0 .2rem}
+.pv-archivo{margin-bottom:1rem}.pv-archivo p{margin:.6rem 0 .2rem}
+.pv-archivo pre{max-height:none}
+@media print{.paso[hidden]{display:block!important}.pv-barra,.pv-avance{display:none}}
+</style>
+<script id="visor">
+/* El proyecto paso a paso: se ve un paso a la vez y la carpeta va creciendo */
+(() => {
+  const pasos = [...document.querySelectorAll('section.paso')];
+  if (!pasos.length) return;
+  document.body.classList.add('pv');
+  const crear = (tag, clase, html = '') => Object.assign(document.createElement(tag), { className: clase, innerHTML: html });
+  const texto = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const CLAVE_VISOR = 'visor:' + location.pathname;
+
+  /* Árbol con los archivos creados hasta un paso; los nuevos van en verde */
+  const raiz = 'lab-conversacional-ia';
+  function arbol(rutas, nuevas) {
+    const base = {};
+    rutas.forEach(r => {
+      const partes = r.split('/'), nombre = partes.pop();
+      partes.reduce((n, c) => n[c + '/'] ??= {}, base)[nombre] = nuevas.has(r);
+    });
+    const lineas = [`📁 ${raiz}/`];
+    const bajar = (nodo, margen) => Object.entries(nodo).forEach(([nombre, hijo], i, todos) => {
+      while (typeof hijo === 'object') {
+        const dentro = Object.entries(hijo);
+        if (dentro.length !== 1 || typeof dentro[0][1] !== 'object') break;
+        nombre += dentro[0][0]; hijo = dentro[0][1];
+      }
+      const ultimo = i === todos.length - 1;
+      lineas.push(margen + (ultimo ? '└── ' : '├── ') + (hijo === true ? `<span class="nuevo">${texto(nombre)}  ← nuevo</span>` : texto(nombre)));
+      if (typeof hijo === 'object') bajar(hijo, margen + (ultimo ? '    ' : '│   '));
+    });
+    bajar(base, '');
+    return crear('div', 'pv-arbol', lineas.join('\n'));
+  }
+
+  const archivos = pasos.map(p => [...p.querySelectorAll('pre[data-file]')].map(pre => ({ ruta: pre.dataset.file, pre })));
+  const todos = archivos.flat();
+  const titulos = pasos.map((p, i) => document.querySelector(`nav a[data-n="${i + 1}"]`)?.textContent.trim() || `${i + 1}. Paso`);
+
+  pasos.forEach((p, i) => {
+    p.querySelector('h2').onclick = null;
+    const cuerpo = p.querySelector('.cuerpo') || p.lastElementChild;
+    cuerpo.hidden = false;
+    archivos[i].forEach(a => { const d = a.pre.closest('details'); if (d && !('cerrado' in d.dataset)) d.open = true; });
+    const hasta = archivos.slice(0, i + 1).flat().map(a => a.ruta);
+    if (hasta.length) {
+      const caja = crear('details', 'pv-ver', `<summary>🌳 Cómo va quedando la carpeta</summary><p class="pv-ayuda">${archivos[i].length ? 'En <b style="color:#2f9e44">verde</b>, lo nuevo de este paso.' : 'La carpeta no cambia en este paso.'}</p>`);
+      caja.append(arbol(hasta, new Set(archivos[i].map(a => a.ruta))));
+      cuerpo.before(caja);
+    }
+  });
+
+  /* Último paso: todos los archivos juntos */
+  const vistas = [...pasos];
+  if (todos.length) {
+    const fin = crear('section', 'pv-final', `<h2>✅ Código completo</h2><p>Los ${todos.length} archivos del proyecto, enteros y listos para copiar.</p>`);
+    fin.id = 'codigo-completo';
+    fin.append(arbol(todos.map(a => a.ruta), new Set()));
+    todos.forEach(({ ruta, pre }) => {
+      const copia = pre.cloneNode(true);
+      copia.removeAttribute('data-file');
+      const boton = crear('button', 'copiar', 'Copiar');
+      boton.type = 'button';
+      boton.onclick = () => navigator.clipboard.writeText(pre.textContent).then(
+        () => boton.textContent = '¡Copiado!', () => boton.textContent = 'Selecciona y copia');
+      const caja = crear('div', 'codigo');
+      caja.append(copia, boton);
+      const bloque = crear('details', 'pv-ver pv-archivo', `<summary>📄 <code>${texto(ruta)}</code></summary>`);
+      bloque.append(caja);
+      fin.append(bloque);
+    });
+    pasos.at(-1).after(fin);
+    vistas.push(fin);
+    titulos.push('✅ Código completo');
+  }
+
+  const barra = crear('section', 'pv-caja', '<h2>🪜 El proyecto paso a paso</h2><p class="pv-ayuda">Se ve un paso a la vez. Inténtalo antes de pasar al siguiente.</p>');
+  const botones = crear('div', 'pv-barra');
+  barra.append(botones);
+  pasos[0].before(barra);
+
+  let actual = 0;
+  function ver(k, subir) {
+    actual = k;
+    vistas.forEach((v, i) => v.hidden = i !== k);
+    [...botones.children].forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+    try { localStorage.setItem(CLAVE_VISOR, k); } catch (e) {}
+    if (subir) barra.scrollIntoView({ block: 'start' });
+  }
+  const marcar = () => pasos.forEach((p, i) => botones.children[i].classList.toggle('listo', !!p.querySelector('[data-paso]')?.checked));
+  titulos.forEach((t, i) => {
+    const b = crear('button', '');
+    b.type = 'button';
+    b.textContent = t;
+    b.onclick = () => ver(i);
+    botones.append(b);
+  });
+  vistas.forEach((v, i) => {
+    const nav = crear('div', 'pv-avance');
+    const ir = (k, etiqueta, clase) => {
+      const b = crear('button', clase);
+      b.type = 'button';
+      b.textContent = etiqueta;
+      b.onclick = () => ver(k, true);
+      return b;
+    };
+    nav.append(i ? ir(i - 1, '← Paso anterior', '') : crear('span', ''),
+               i < vistas.length - 1 ? ir(i + 1, `Siguiente: ${titulos[i + 1].replace(/^\d+\. /, '')} →`, 'sig') : crear('span', ''));
+    v.append(nav);
+  });
+  document.addEventListener('change', e => { if (e.target.matches('[data-paso]')) marcar(); });
+
+  /* Un enlace a un paso, o a algo que está dentro, lo pone a la vista */
+  function porEnlace() {
+    let destino = null;
+    try { destino = location.hash && document.querySelector(location.hash); } catch (e) {}
+    const k = destino ? vistas.findIndex(v => v === destino || v.contains(destino)) : -1;
+    if (k < 0) return false;
+    ver(k);
+    destino.scrollIntoView({ block: 'start' });
+    return true;
+  }
+  addEventListener('hashchange', porEnlace);
+  document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => setTimeout(porEnlace)));
+  marcar();
+  if (!porEnlace()) {
+    let guardado = 0;
+    try { guardado = Number(localStorage.getItem(CLAVE_VISOR)) || 0; } catch (e) {}
+    ver(Math.min(guardado, vistas.length - 1));
+  }
+})();
+</script>
+<script id="plegables">
+/* Todos los pasos como el primero: cada apartado queda plegado con su título */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const raiz = paso.querySelector(':scope > .cuerpo') || [...paso.children].find(c => c.matches('div:not([class])')) || paso;
+  const nodos = raiz.querySelectorAll(':scope > details.nodo:not(.arbol-nodo)');
+  if (nodos.length && /Indexa:|Consulta:|Pregunta:|los dos flujos|Backend:/.test(paso.querySelector('h2').textContent)) {   // indexar y consultar: el workflow en un solo apartado
+    const hijos = [...raiz.children], fin = hijos.findIndex(e => e.matches('.ver, label'));
+    const caja = document.createElement('details'), titulo = document.createElement('summary');
+    caja.className = 'pv-ver';
+    caja.dataset.cerrado = '';
+    titulo.textContent = /Backend:/.test(paso.querySelector('h2').textContent) ? `📄 El código de este paso (${nodos.length} ${nodos.length === 1 ? 'archivo' : 'archivos'})` : /flujos/.test(paso.querySelector('h2').textContent) ? '🧩 Los dos flujos' : `🧩 El workflow, nodo por nodo (${nodos.length} nodos)`;
+    hijos[0].before(caja);
+    caja.append(titulo, ...hijos.slice(0, fin < 0 ? hijos.length : fin));
+    return;
+  }
+  const CONTENIDO = '.codigo, pre, .tabla, table, ol, ul, .pv-arbol';
+  const corta = e => e.matches('h2, details, .ver, label, .hecho, .pv-nav, .pv-avance, .que, .flujo, script') || e.querySelector('[data-paso]');
+  const grupos = [];
+  let grupo = null;
+  const nuevo = titulo => grupos.push(grupo = { titulo, partes: [], util: false });
+  [...raiz.children].forEach(e => {
+    if (corta(e)) { grupo = null; return; }
+    if (e.matches('p.accion, h3, h4')) { nuevo(e.innerHTML.replace(/:\s*$/, '')); grupo.partes.push(e); e.hidden = true; return; }
+    const esBloque = e.matches(CONTENIDO);
+    if (e.matches('.nota')) return;              // los avisos quedan a la vista
+    if (!grupo) nuevo('');
+    grupo.partes.push(e);
+    if (esBloque) grupo.util = true;
+  });
+  grupos.filter(g => g.util).forEach(g => {
+    const caja = document.createElement('details'), titulo = document.createElement('summary');
+    caja.className = 'pv-ver';
+    caja.dataset.cerrado = '';
+    const codigo = g.partes.map(p => (p.matches('pre') ? p : p.querySelector('pre'))).find(Boolean);
+    const cabeceras = g.partes.map(p => [...p.querySelectorAll('tr:first-child th')].map(th => th.textContent)).find(c => c.length);
+    titulo.innerHTML = g.titulo ? `<span>${g.titulo}</span>`
+      : codigo ? (/^\s*(docker|cd )/.test(codigo.textContent) ? '🐳 Comandos de Docker' : /^\s*curl/.test(codigo.textContent) ? '⌨️ Probar desde la terminal' : '📄 Código')
+      : cabeceras ? `📋 ${cabeceras.join(' · ')}` : '🪜 Instrucciones';
+    g.partes[0].before(caja);
+    caja.append(titulo, ...g.partes);
+  });
+});
+</script>
+<style>
+.paso h2 .num{cursor:pointer}.paso h2 .num:hover,.paso h2 .num:focus-visible{box-shadow:0 0 0 4px #2563eb44}
+.paso.sin-cuerpo>*:not(h2):not(.pv-avance){display:none!important}
+.paso.sin-cuerpo h2::after{content:"clic en el número para mostrar";margin-left:auto;font-size:.8rem;font-weight:400;color:#6b7280}
+.nodo>summary .orden{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;margin-right:.4rem;border-radius:50%;background:#2563eb;color:#fff;font-size:.85rem;font-weight:700}
+</style>
+<script id="numeros">
+/* Clic en el número: oculta o muestra el paso. Los nodos llevan número y se abren o cierran igual. */
+document.querySelectorAll('.paso h2 .num').forEach(num => {
+  const paso = num.closest('.paso');
+  num.tabIndex = 0;
+  num.setAttribute('role', 'button');
+  num.title = 'Ocultar o mostrar este paso';
+  num.setAttribute('aria-expanded', 'true');
+  const alternar = e => { e.stopPropagation(); num.setAttribute('aria-expanded', !paso.classList.toggle('sin-cuerpo')); };
+  num.addEventListener('click', alternar);
+  num.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(e); } });
+});
+document.querySelectorAll('details.nodo > summary').forEach(s => {
+  const texto = s.firstChild, m = texto.nodeType === 3 && texto.textContent.match(/^([A-Z])\.\s*/);
+  if (!m) return;
+  texto.textContent = texto.textContent.slice(m[0].length);
+  const n = document.createElement('span');
+  n.className = 'orden';
+  n.textContent = m[1].charCodeAt(0) - 64;
+  s.prepend(n);
+});
+</script>
+<style id="pasos-ocultos">.paso h2{display:flex;align-items:center;flex-wrap:wrap;cursor:pointer!important}.paso h2::after,.paso.sin-cuerpo h2::after{content:"🙈 Ocultar";margin-left:auto;font-size:.9rem;font-weight:400;color:#1f2937;padding:.45rem .8rem;border:1px solid #d6d3c8;border-radius:8px;background:#fff}.paso.sin-cuerpo h2::after{content:"👁 Mostrar"}</style>
+<script id="pasos-cerrados">
+/* Cada paso empieza oculto: se abre con su título o su número */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const h = paso.querySelector(':scope > h2'), num = h.querySelector('.num');
+  paso.classList.add('sin-cuerpo');
+  num.setAttribute('aria-expanded', 'false');
+  h.onclick = () => num.click();
+});
+</script>
+<script id="debes-ver">
+/* «Debes ver» queda dentro del apartado que se muestra u oculta */
+document.querySelectorAll('section.paso').forEach(paso => {
+  const raiz = paso.querySelector(':scope > .cuerpo') || [...paso.children].find(c => c.matches('div:not([class])')) || paso;
+  raiz.querySelectorAll(':scope > .ver').forEach(ver => {
+    const cajas = [...raiz.querySelectorAll(':scope > details[data-cerrado]')]
+      .filter(c => c.compareDocumentPosition(ver) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const titulo = c => c.querySelector(':scope > summary').textContent;
+    let caja = cajas.find(c => /verificar los modelos/i.test(titulo(c))) || cajas.filter(c => !/opcional/i.test(titulo(c))).pop();
+    if (!caja) {
+      caja = document.createElement('details');
+      caja.className = 'pv-ver';
+      caja.dataset.cerrado = '';
+      caja.innerHTML = '<summary>✅ Qué debes ver</summary>';
+      ver.before(caja);
+    }
+    caja.append(ver);
+  });
+});
+</script>
+<style>.extras-caja{background:#fff;border:1px solid #e5e1d6;border-radius:14px;padding:.8rem 1.2rem;margin:1rem 0}.extras-caja>summary h2{margin:0}</style>
+<script id="extras">
+/* «Extras (opcionales)» se muestra u oculta completo */
+document.querySelectorAll('h2.titulo').forEach(h => {
+  if (!h.textContent.startsWith('Extras')) return;
+  const caja = document.createElement('details'), resumen = document.createElement('summary');
+  caja.className = 'pv-ver extras-caja';
+  caja.dataset.cerrado = '';
+  const resto = [];
+  for (let e = h.nextElementSibling; e && e.matches('details.extra'); e = e.nextElementSibling) resto.push(e);
+  h.before(caja);
+  resumen.append(h);
+  caja.append(resumen, ...resto);
+});
+</script>
+<style>.pv-avance{display:none!important}</style>
+</body>
+</html>

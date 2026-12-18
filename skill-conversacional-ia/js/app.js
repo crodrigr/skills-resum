@@ -11,6 +11,7 @@
     ["03-openrouter", "☁️", "OpenRouter", "Modelos en la nube: conectar, indexar y consultar.", "#7048e8"],
     ["04-rag-bd-relacional", "🗄️", "RAG sobre PostgreSQL", "Indexa tablas SQL en Qdrant y pregunta desde un chat de n8n.", "#1971c2"],
     ["05-proyecto-final-basico", "🛠️", "Proyecto final básico", "Soporte TI: Spring Boot, n8n (RAG) y una página web.", "#2f9e44"],
+    ["06-asistente-api", "🤖", "Asistente con API", "Una pregunta: página web, un solo controlador en Spring Boot y n8n.", "#0c8599"],
   ];
 
   const leer = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAVE)) || []); } catch { return new Set(); } };

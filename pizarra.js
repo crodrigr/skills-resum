@@ -1,10 +1,19 @@
-/* Pizarra de clase: lápiz, resaltador y borrador, sobre la página o sobre una pizarra en blanco.
+/* Pizarra de clase: lápiz, resaltador, texto, figuras, sellos ✔ ✖ y borrador, sobre la página o sobre una pizarra en blanco.
    Puntero láser, siempre disponible: se sostiene el clic izquierdo (Mayús + arrastrar: seleccionar texto).
    Con la pizarra abierta, para señalar se elige «Láser» en su barra.
    Se incluye con <script src="../pizarra.js"></script>; añade su botón a la barra del curso. */
 (() => {
   const HERRAMIENTAS = [["laser", "🔴 Láser", "L"], ["lapiz", "✏️ Lápiz", "P"], ["resaltador", "🖍️ Resaltar", "R"],
+                        ["texto", "🔤 Texto", "T"],
                         ["borrador", "🧽 Borrar", "E"], ["mouse", "🖱️ Usar la página", "V"]];
+  // Las figuras van en un desplegable para que la barra quede corta: [herramienta, icono, tecla, nombre].
+  const DIBUJOS = [["recta", "╱", "N", "Línea"], ["flecha", "➜", "F", "Flecha"], ["cuadro", "▭", "C", "Rectángulo"],
+                   ["ovalo", "◯", "O", "Óvalo"], ["bien", "✅", "K", "Marcar bien"], ["mal", "❌", "X", "Marcar mal"]];
+  const FIGURAS = ["recta", "flecha", "cuadro", "ovalo"], SELLOS = { bien: "#2fbf4a", mal: "#ff3b3b" };
+  // La letra manuscrita viene partida en varios trozos; el navegador busca cada carácter en el que lo tenga.
+  const FAMILIA = [0, 1, 2, 3, 4, 5, 6].map(i => `PzLetra${i}`).join(", ") + ', "Comic Neue", cursive';
+  const LETRA = `30px ${FAMILIA}`;
+  const origen = document.currentScript.src;
   const COLORES = ["#ff4d4f", "#ffd43b", "#51cf66", "#4dabf7", "#ffffff"];
   const DURA_RASTRO = 700;                       // milisegundos que tarda en apagarse el láser
 
@@ -14,6 +23,16 @@
     #pizarra canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9000; touch-action: none; cursor: crosshair; }
     #pizarra-laser { position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; z-index: 9002; pointer-events: none; }
     html.pz-senalando, html.pz-senalando *, #pizarra.laser canvas { cursor: none !important; user-select: none !important; }
+    #pizarra.tablero canvas { background: #0d0f1f; }
+    #pizarra.texto canvas { cursor: text; }
+    #pizarra.mouse canvas { pointer-events: none; }
+    #pizarra .pz-escribir { position: fixed; z-index: 9001; min-width: 12rem; padding: 0 .2rem; background: #0d0f1fee; border: 1px dashed currentColor;
+      border-radius: 4px; outline: none; font: ${LETRA}; line-height: 40px; }
+    #pizarra .pz-figuras { display: flex; }
+    #pizarra .pz-menu { position: absolute; bottom: calc(100% + 8px); display: grid; grid-template-columns: repeat(2, 1fr); gap: .35rem; width: max-content;
+      padding: .45rem; border-radius: 12px; background: #191c38; border: 1px solid #3b3f7a; box-shadow: 0 8px 30px #000a; }
+    #pizarra .pz-menu[hidden] { display: none; }
+    html body #pizarra .pz-barra .pz-menu button { text-align: left; }
     #pizarra .pz-barra { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 9001; display: flex; flex-wrap: wrap;
       justify-content: center; gap: .35rem; width: max-content; max-width: calc(100vw - 24px); padding: .45rem; border-radius: 14px;
       background: #191c38; border: 1px solid #3b3f7a; box-shadow: 0 8px 30px #000a; }
@@ -28,12 +47,18 @@
   raiz.hidden = true;
   raiz.innerHTML = `<canvas></canvas>
     <div class="pz-barra" role="toolbar" aria-label="Pizarra">
-      ${HERRAMIENTAS.map(([id, texto, tecla]) => `<button type="button" data-h="${id}" title="Tecla ${tecla}">${texto}</button>`).join("")}
+      ${HERRAMIENTAS.slice(0, -2).map(([id, texto, tecla]) => `<button type="button" data-h="${id}" title="Tecla ${tecla}">${texto}</button>`).join("")}
+      <span class="pz-figuras">
+        <button type="button" data-a="figuras" aria-haspopup="true" aria-expanded="false" title="Figuras y marcas"></button>
+        <span class="pz-menu" hidden>${DIBUJOS.map(([id, icono, tecla, nombre]) => `<button type="button" data-h="${id}" title="Tecla ${tecla}">${icono} ${nombre}</button>`).join("")}</span>
+      </span>
+      <button type="button" data-h="borrador" title="Tecla E">🧽 Borrar</button>
+      <button type="button" data-h="mouse" title="Usar la página sin cerrar la pizarra · Tecla V" aria-label="Usar la página">🖱️</button>
       ${COLORES.map((c, i) => `<button type="button" class="pz-color" data-color="${c}" style="--c:${c}" aria-label="Color ${i + 1}" title="Tecla ${i + 1}"></button>`).join("")}
-      <button type="button" data-a="tablero" title="Tecla B">⬛ Pizarra en blanco</button>
-      <button type="button" data-a="deshacer" title="Tecla Z">↩️ Deshacer</button>
-      <button type="button" data-a="limpiar" title="Tecla Supr">🗑️ Limpiar</button>
-      <button type="button" data-a="cerrar" title="Tecla Esc">✖ Cerrar</button>
+      <button type="button" data-a="tablero" title="Pizarra en blanco · Tecla B">⬛ En blanco</button>
+      <button type="button" data-a="deshacer" title="Deshacer · Tecla Z" aria-label="Deshacer">↩️</button>
+      <button type="button" data-a="limpiar" title="Limpiar · Tecla Supr" aria-label="Limpiar">🗑️</button>
+      <button type="button" data-a="cerrar" title="Cerrar · Tecla Esc" aria-label="Cerrar">✖</button>
     </div>`;
   document.body.append(raiz);
 
@@ -75,6 +100,34 @@
     g.stroke();
   }
 
+  // Línea, flecha, rectángulo y óvalo: se definen con el punto donde empieza y donde termina el arrastre.
+  function figura(tipo, x1, y1, x2, y2) {
+    g.beginPath();
+    if (tipo === "cuadro") g.rect(x1, y1, x2 - x1, y2 - y1);
+    else if (tipo === "ovalo") g.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2, 0, 0, Math.PI * 2);
+    else {
+      g.moveTo(x1, y1);
+      g.lineTo(x2, y2);
+      if (tipo === "flecha") {
+        const angulo = Math.atan2(y2 - y1, x2 - x1);
+        for (const lado of [-.5, .5]) {
+          g.moveTo(x2, y2);
+          g.lineTo(x2 - 20 * Math.cos(angulo + lado), y2 - 20 * Math.sin(angulo + lado));
+        }
+      }
+    }
+    g.stroke();
+  }
+
+  function sello(tipo, x, y) {
+    g.lineWidth = 8;
+    g.strokeStyle = SELLOS[tipo];
+    g.beginPath();
+    if (tipo === "bien") { g.moveTo(x - 18, y); g.lineTo(x - 5, y + 14); g.lineTo(x + 20, y - 16); }
+    else { g.moveTo(x - 15, y - 15); g.lineTo(x + 15, y + 15); g.moveTo(x + 15, y - 15); g.lineTo(x - 15, y + 15); }
+    g.stroke();
+  }
+
   function pintar() {
     g.clearRect(0, 0, innerWidth, innerHeight);
     g.lineCap = g.lineJoin = "round";
@@ -84,7 +137,15 @@
       g.globalAlpha = t.tipo === "resaltador" ? .35 : 1;
       g.lineWidth = { lapiz: 4, resaltador: 22, borrador: 34 }[t.tipo];
       g.strokeStyle = t.color;
-      linea(t.puntos, dx, dy);
+      const [x, y] = t.puntos[0], [xf, yf] = t.puntos.at(-1);
+      if (t.tipo === "texto") {
+        g.font = LETRA;
+        g.textBaseline = "middle";
+        g.fillStyle = t.color;
+        g.fillText(t.texto, x - dx, y - dy);
+      } else if (SELLOS[t.tipo]) sello(t.tipo, x - dx, y - dy);
+      else if (FIGURAS.includes(t.tipo)) { g.lineWidth = 4; figura(t.tipo, x - dx, y - dy, xf - dx, yf - dy); }
+      else linea(t.puntos, dx, dy);
     }
     g.globalCompositeOperation = "source-over";
     g.globalAlpha = 1;
@@ -134,7 +195,7 @@
     if (capa.matches(":popover-open")) capa.hidePopover();
     capa.showPopover();
   }
-  // Con la pizarra abierta el clic izquierdo dibuja, salvo con «Láser» o «Usar la página».
+  // Con la pizarra abierta el clic izquierdo dibuja o escribe, salvo con «Láser» o «Usar la página».
   const conLaser = () => raiz.hidden || herramienta === "laser" || herramienta === "mouse";
   // Las barras de botones y los campos de texto se comportan como siempre.
   const esControl = e => !!e.target.closest?.("header, .pz-barra, input, textarea, select");
@@ -208,33 +269,80 @@
   window.addEventListener("dragstart", frenar, true);
   document.documentElement.addEventListener("pointerleave", () => { if (!pulsado) apagar(); });
 
-  lienzo.addEventListener("pointerdown", e => {
-    if (e.button !== 0 || herramienta === "laser") return;
-    lienzo.setPointerCapture(e.pointerId);
+  // El texto se escribe en una casilla; Enter (o tocar fuera) lo deja en la pizarra y Esc lo descarta.
+  let casilla = null;
+  function fijarTexto(guardar = true) {
+    if (!casilla) return;
+    const { campo, punto, tono } = casilla;
+    casilla = null;
+    if (guardar && campo.value.trim()) trazos().push({ tipo: "texto", color: tono, texto: campo.value, puntos: [punto] });
+    campo.remove();
+    pintar();
+  }
+  function escribir(x, y) {
+    fijarTexto();
     const [dx, dy] = desplazado();
-    actual = { tipo: herramienta, color, puntos: [[e.clientX + dx, e.clientY + dy]] };
-    trazos().push(actual);
+    const campo = document.createElement("input");
+    campo.className = "pz-escribir";
+    campo.setAttribute("aria-label", "Texto de la pizarra");
+    campo.style.cssText = `left:${x - 4}px;top:${y - 20}px;color:${color};max-width:${Math.max(200, innerWidth - x - 12)}px`;
+    campo.size = 30;
+    casilla = { campo, punto: [x + dx, y + dy], tono: color };
+    campo.addEventListener("keydown", e => {
+      if (e.key === "Enter") fijarTexto();
+      else if (e.key === "Escape") fijarTexto(false);
+      e.stopPropagation();
+    });
+    campo.addEventListener("blur", () => { if (casilla?.campo === campo) fijarTexto(); });
+    raiz.append(campo);
+    campo.focus();
+  }
+
+  lienzo.addEventListener("pointerdown", e => {
+    mostrarFiguras(false);
+    if (e.button !== 0 || herramienta === "laser") return;
+    if (herramienta === "texto") { e.preventDefault(); escribir(e.clientX, e.clientY); return; }
+    const [dx, dy] = desplazado();
+    const trazo = { tipo: herramienta, color, puntos: [[e.clientX + dx, e.clientY + dy]] };
+    trazos().push(trazo);
+    if (!SELLOS[herramienta]) {                             // los sellos se ponen con un solo clic
+      lienzo.setPointerCapture(e.pointerId);
+      actual = trazo;
+    }
     pintar();
   });
   lienzo.addEventListener("pointermove", e => {
     if (!actual) return;
     const [dx, dy] = desplazado();
-    actual.puntos.push([e.clientX + dx, e.clientY + dy]);
+    const punto = [e.clientX + dx, e.clientY + dy];
+    if (FIGURAS.includes(actual.tipo)) actual.puntos[1] = punto;
+    else actual.puntos.push(punto);
     pintar();
   });
   const soltar = () => { actual = null; };
   lienzo.addEventListener("pointerup", soltar);
   lienzo.addEventListener("pointercancel", soltar);
 
+  const figuras = raiz.querySelector('[data-a="figuras"]'), desplegable = raiz.querySelector(".pz-menu");
+  function mostrarFiguras(si) {
+    desplegable.hidden = !si;
+    figuras.setAttribute("aria-expanded", si);
+  }
+
   function marcar() {
     raiz.className = `${herramienta}${tablero ? " tablero" : ""}`;
     raiz.querySelectorAll("[data-h]").forEach(b => b.setAttribute("aria-pressed", b.dataset.h === herramienta));
     raiz.querySelectorAll("[data-color]").forEach(b => b.setAttribute("aria-pressed", b.dataset.color === color));
     raiz.querySelector('[data-a="tablero"]').setAttribute("aria-pressed", tablero);
+    const dibujo = DIBUJOS.find(d => d[0] === herramienta);
+    figuras.textContent = dibujo ? `${dibujo[1]} ${dibujo[3]} ▴` : "▭ Figuras ▴";
+    figuras.setAttribute("aria-pressed", !!dibujo);
     pintar();
   }
 
   function elegir(h) {
+    fijarTexto();
+    mostrarFiguras(false);
     herramienta = h;
     actual = null;
     marcar();
@@ -243,6 +351,7 @@
   }
 
   function abrir(si) {
+    fijarTexto();
     raiz.hidden = !si;
     boton.setAttribute("aria-pressed", si);
     actual = null;
@@ -251,38 +360,58 @@
   }
 
   const ACCIONES = {
-    tablero() { tablero = !tablero; if (tablero && herramienta === "mouse") herramienta = "lapiz"; actual = null; marcar(); },
-    deshacer() { trazos().pop(); pintar(); },
-    limpiar() { trazos().length = 0; pintar(); },
+    figuras() { mostrarFiguras(desplegable.hidden); },
+    tablero() { fijarTexto(); tablero = !tablero; if (tablero && herramienta === "mouse") herramienta = "lapiz"; actual = null; marcar(); },
+    deshacer() { fijarTexto(); trazos().pop(); pintar(); },
+    limpiar() { fijarTexto(false); trazos().length = 0; pintar(); },
     cerrar() { abrir(false); },
   };
 
   raiz.querySelector(".pz-barra").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.a !== "figuras") mostrarFiguras(false);
     if (b.dataset.h) elegir(b.dataset.h);
-    else if (b.dataset.color) { color = b.dataset.color; if (herramienta !== "lapiz" && herramienta !== "resaltador") herramienta = "lapiz"; marcar(); }
+    else if (b.dataset.color) colorear(b.dataset.color);
     else ACCIONES[b.dataset.a]();
     b.blur();
   });
+
+  function colorear(tono) {
+    color = tono;
+    if (casilla) { casilla.tono = tono; casilla.campo.style.color = tono; casilla.campo.focus(); }
+    if (["laser", "borrador", "bien", "mal", "mouse"].includes(herramienta)) elegir("lapiz");
+    else marcar();
+  }
 
   // En captura, para que las teclas de la pizarra no lleguen a la página mientras está abierta.
   window.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (raiz.hidden) return;
+    if (casilla && e.target === casilla.campo) return;       // está escribiendo en la pizarra
     if (herramienta === "mouse" && e.target.matches("input, textarea, select")) return;   // está escribiendo en la página
     const tecla = e.key.toUpperCase();
-    const h = HERRAMIENTAS.find(x => x[2] === tecla);
+    const h = [...HERRAMIENTAS, ...DIBUJOS].find(x => x[2] === tecla);
     if (h) elegir(h[0]);
-    else if (COLORES[tecla - 1]) { color = COLORES[tecla - 1]; if (herramienta !== "resaltador") herramienta = "lapiz"; marcar(); }
+    else if (COLORES[tecla - 1]) colorear(COLORES[tecla - 1]);
     else if (tecla === "B") ACCIONES.tablero();
     else if (tecla === "Z") ACCIONES.deshacer();
     else if (tecla === "DELETE") ACCIONES.limpiar();
+    else if (tecla === "ESCAPE" && !desplegable.hidden) mostrarFiguras(false);
     else if (tecla === "ESCAPE") ACCIONES.cerrar();
     else return;
     e.preventDefault();
     e.stopPropagation();
   }, true);
+
+  const letra = document.createElement("script");
+  letra.src = new URL("pizarra-letra.js", origen).href;
+  letra.onload = () => Promise.all(window.PIZARRA_LETRA.map((datos, i) => {
+    const cara = new FontFace(`PzLetra${i}`, `url(data:font/woff2;base64,${datos})`);
+    document.fonts.add(cara);
+    return cara.load();
+  })).then(() => { if (!raiz.hidden) pintar(); });
+  document.head.append(letra);
 
   const boton = document.createElement("button");
   boton.type = "button";
@@ -294,7 +423,7 @@
   else (document.querySelector("header") || document.body).append(boton);
 
   window.addEventListener("resize", () => { medirCapa(); if (!raiz.hidden) medir(); });
-  window.addEventListener("scroll", () => { if (!raiz.hidden) pintar(); }, { passive: true });
+  window.addEventListener("scroll", () => { if (!raiz.hidden) { fijarTexto(); pintar(); } }, { passive: true });
   // Al cambiar de tema, lo dibujado sobre la página ya no coincide con nada.
-  window.addEventListener("hashchange", () => { trazosPagina = []; if (!raiz.hidden) pintar(); });
+  window.addEventListener("hashchange", () => { fijarTexto(false); trazosPagina = []; if (!raiz.hidden) pintar(); });
 })();

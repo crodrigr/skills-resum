@@ -25,8 +25,9 @@
     #pizarra canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9000; touch-action: none; cursor: crosshair; }
     #pizarra-laser { position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; z-index: 9002; pointer-events: none; }
     html.pz-senalando, html.pz-senalando *, #pizarra.laser canvas { cursor: none !important; user-select: none !important; }
-    #pizarra.tablero canvas { background: #fff; }
-    #pizarra.tablero .pz-escribir { background: #fffffff2; }
+    #pizarra.blanco canvas { background: #fff; }
+    #pizarra.blanco .pz-escribir { background: #fffffff2; }
+    #pizarra.fondo canvas { background: var(--pz-fondo); }
     #pizarra.texto canvas { cursor: text; }
     #pizarra.mouse canvas { pointer-events: none; }
     #pizarra .pz-escribir { position: fixed; z-index: 9001; min-width: 12rem; padding: 0 .2rem; background: #0d0f1fee; border: 1px dashed currentColor;
@@ -58,7 +59,8 @@
       <button type="button" data-h="borrador" title="Tecla E">🧽 Borrar</button>
       <button type="button" data-h="mouse" title="Usar la página sin cerrar la pizarra · Tecla V" aria-label="Usar la página">🖱️</button>
       ${COLORES.map((c, i) => `<button type="button" class="pz-color" data-color="${c}" style="--c:${c}" aria-label="Color ${i + 1}" title="Tecla ${i + 1}"></button>`).join("")}
-      <button type="button" data-a="tablero" title="Pizarra en blanco · Tecla B">⬜ En blanco</button>
+      <button type="button" data-a="tablero" title="Pizarra blanca · Tecla B" aria-label="Pizarra blanca">⬜</button>
+      <button type="button" data-a="fondo" title="Pizarra del color de la página · Tecla D" aria-label="Pizarra del color de la página">⬛</button>
       <button type="button" data-a="deshacer" title="Deshacer · Tecla Z" aria-label="Deshacer">↩️</button>
       <button type="button" data-a="limpiar" title="Limpiar · Tecla Supr" aria-label="Limpiar">🗑️</button>
       <button type="button" data-a="cerrar" title="Cerrar · Tecla Esc" aria-label="Cerrar">✖</button>
@@ -78,7 +80,7 @@
   const ESPERA = 180;                              // milisegundos sostenidos para que salga el láser
 
   const trazos = () => tablero ? trazosTablero : trazosPagina;
-  const tinta = tono => tablero ? EN_BLANCO[tono] : tono;
+  const tinta = tono => tablero === "blanco" ? EN_BLANCO[tono] : tono;   // tablero: false, "blanco" o "fondo"
   // Sobre la página los trazos se guardan con el desplazamiento, para que suban y bajen con el texto.
   const desplazado = () => tablero ? [0, 0] : [window.scrollX, window.scrollY];
 
@@ -201,8 +203,9 @@
   }
   // Con la pizarra abierta el clic izquierdo dibuja o escribe, salvo con «Láser» o «Usar la página».
   const conLaser = () => raiz.hidden || herramienta === "laser" || herramienta === "mouse";
-  // Las barras de botones y los campos de texto se comportan como siempre.
-  const esControl = e => !!e.target.closest?.("header, .pz-barra, input, textarea, select");
+  // Sobre todo lo que se pulsa (botones, enlaces, ramas del mapa, campos) el ratón se comporta como siempre:
+  // el láser no puede comerse un clic lento o con un pequeño movimiento.
+  const esControl = e => !!e.target.closest?.("header, .pz-barra, #mc-menu, #mc-abrir, input, textarea, select, button, a, summary, label, iframe, [role=button], [data-rama], h2[tabindex]");
   const enBarraDesplazamiento = e => {
     const el = e.target;
     return el.clientWidth > 0 && (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)
@@ -334,14 +337,17 @@
   }
 
   function marcar() {
-    raiz.className = `${herramienta}${tablero ? " tablero" : ""}`;
+    raiz.className = `${herramienta}${tablero ? ` ${tablero}` : ""}`;
+    const pagina = getComputedStyle(document.body).backgroundColor;          // cada curso puede tener el suyo
+    raiz.style.setProperty("--pz-fondo", pagina === "rgba(0, 0, 0, 0)" ? "#161933" : pagina);
     raiz.querySelectorAll("[data-h]").forEach(b => b.setAttribute("aria-pressed", b.dataset.h === herramienta));
     raiz.querySelectorAll("[data-color]").forEach(b => {
       b.style.setProperty("--c", tinta(b.dataset.color));
       b.setAttribute("aria-pressed", b.dataset.color === color);
     });
     if (casilla) casilla.campo.style.color = tinta(casilla.tono);
-    raiz.querySelector('[data-a="tablero"]').setAttribute("aria-pressed", tablero);
+    raiz.querySelector('[data-a="tablero"]').setAttribute("aria-pressed", tablero === "blanco");
+    raiz.querySelector('[data-a="fondo"]').setAttribute("aria-pressed", tablero === "fondo");
     const dibujo = DIBUJOS.find(d => d[0] === herramienta);
     figuras.textContent = dibujo ? `${dibujo[1]} ${dibujo[3]} ▴` : "▭ Figuras ▴";
     figuras.setAttribute("aria-pressed", !!dibujo);
@@ -367,9 +373,19 @@
     else apagar();
   }
 
+  // Pulsar la pizarra que ya está puesta la quita.
+  function ponerTablero(cual) {
+    fijarTexto();
+    tablero = tablero === cual ? false : cual;
+    if (tablero && herramienta === "mouse") herramienta = "lapiz";
+    actual = null;
+    marcar();
+  }
+
   const ACCIONES = {
     figuras() { mostrarFiguras(desplegable.hidden); },
-    tablero() { fijarTexto(); tablero = !tablero; if (tablero && herramienta === "mouse") herramienta = "lapiz"; actual = null; marcar(); },
+    tablero() { ponerTablero("blanco"); },
+    fondo() { ponerTablero("fondo"); },
     deshacer() { fijarTexto(); trazos().pop(); pintar(); },
     limpiar() { fijarTexto(false); trazos().length = 0; pintar(); },
     cerrar() { abrir(false); },
@@ -403,6 +419,7 @@
     if (h) elegir(h[0]);
     else if (COLORES[tecla - 1]) colorear(COLORES[tecla - 1]);
     else if (tecla === "B") ACCIONES.tablero();
+    else if (tecla === "D") ACCIONES.fondo();
     else if (tecla === "Z") ACCIONES.deshacer();
     else if (tecla === "DELETE") ACCIONES.limpiar();
     else if (tecla === "ESCAPE" && !desplegable.hidden) mostrarFiguras(false);

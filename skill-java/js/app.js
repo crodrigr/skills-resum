@@ -134,6 +134,29 @@
     modal.scrollTop = 0;
   }
 
+  /* Caso real de un patrón: una rama puede traer varios, y se elige cuál ver. */
+  const APARTADOS_CASO = ["🧩 El problema", "😖 Sin el patrón", "🎯 Para qué sirve", "💡 Por qué funciona", "🏪 Un caso real", "☕ Dónde lo verás en Java", "⚠️ Cuándo no usarlo"];
+  function verCaso(u, i) {
+    const lista = window.PATRONES[`${u.n}-${i}`];
+    const md = t => window.mdAHtml(t, colorear);
+    modal.style.setProperty("--c", COLORES[i % 6]);
+    modal.classList.add("ancho");
+    modal.innerHTML = `
+      <div class="modal-titulo">
+        <h2 id="modal-titulo">🎯 ${lista.map(p => escapar(p[0])).join(" · ")}</h2>
+        <button type="button" data-cerrar-modal aria-label="Cerrar">✖</button>
+      </div>
+      ${lista.length > 1 ? `<div class="botones" role="group" aria-label="Patrón">${lista.map((p, k) => `<button type="button" data-patron="${k}" aria-pressed="${k === 0}">${escapar(p[0])}</button>`).join("")}</div>` : ""}
+      ${lista.map((p, k) => `<div data-vista-patron="${k}" ${k ? "hidden" : ""}>${p.slice(1).map((t, n) => `<h3>${APARTADOS_CASO[n]}</h3><div class="md">${md(t)}</div>`).join("")}</div>`).join("")}
+      <div class="botones"><button type="button" class="principal" data-cerrar-modal>Entendido</button></div>`;
+    modal.querySelectorAll("[data-patron]").forEach(b => b.addEventListener("click", () => {
+      modal.querySelectorAll("[data-patron]").forEach(x => x.setAttribute("aria-pressed", x === b));
+      modal.querySelectorAll("[data-vista-patron]").forEach(v => { v.hidden = v.dataset.vistaPatron !== b.dataset.patron; });
+    }));
+    modal.showModal();
+    modal.scrollTop = 0;
+  }
+
   const botonCodigo = cual => `<button type="button" class="mas" data-codigo="${cual}" aria-haspopup="dialog">🧩 Explicar código</button>`;
 
   function explicar(u, cual) {      // cual: ejemplo, solucion, c<rama> o m<rama>
@@ -474,6 +497,7 @@
         ${nombreCompleto(u, elegida)}
         <p>${texto(rama[2])}</p>
         <p><button type="button" class="mas" data-mas="${elegida}" aria-haspopup="dialog">📖 Ver más</button>
+          ${window.PATRONES?.[`${u.n}-${elegida}`] ? `<button type="button" class="mas" data-caso="${elegida}" aria-haspopup="dialog">🎯 Caso real</button>` : ""}
           ${u.n === 1 && rama[0] === "Datos" ? `<button type="button" class="mas" data-tipos aria-haspopup="dialog">📊 Ver todos los tipos de datos</button>` : ""}</p>
         ${cuerpoConcepto(c, elegida)}`;
       panel.querySelector("[data-cerrar]").addEventListener("click", () => resaltar(elegida));
@@ -832,6 +856,8 @@
       contenido.querySelectorAll("#paso-ejercicios .propuesto").forEach(d => { d.hidden = k !== "todos" && d.dataset.nivel !== k; });
     }
     if (e.target.closest("[data-tipos]")) verTipos();
+    const caso = e.target.closest("[data-caso]");
+    if (caso) verCaso(unidades.find(x => `#u${x.n}` === location.hash), Number(caso.dataset.caso));
     const mas = e.target.closest("[data-mas]");
     if (mas) verMas(unidades.find(x => `#u${x.n}` === location.hash), mas.dataset.mas === "" ? null : Number(mas.dataset.mas));
   });

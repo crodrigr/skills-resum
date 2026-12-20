@@ -41,30 +41,32 @@
   const comando = n => n === 18 ? "java -cp mysql-connector-j.jar " : "java ";
 
   const figura = svg => svg ? `
-    <div class="figura" data-zoom="1">
+    <div class="figura" data-zoom="1" hidden>
       <div class="figura-barra">
         <span class="rotulo">📐 Diagrama de clases</span>
-        <button type="button" data-ver aria-expanded="false">👁️ Mostrar</button>
-        <span class="zoom" hidden>
+        <span class="zoom">
           <button type="button" data-escala="-1" aria-label="Alejar" title="Alejar">➖</button>
           <output>100%</output>
           <button type="button" data-escala="1" aria-label="Acercar" title="Acercar">➕</button>
           <button type="button" data-escala="0" title="Volver al tamaño pequeño">↺</button>
         </span>
       </div>
-      <div class="uml" hidden style="--ancho:${svg.match(/width="(\d+)"/)[1]}">${svg}</div>
+      <div class="uml" style="--ancho:${svg.match(/width="(\d+)"/)[1]}">${svg}</div>
     </div>` : "";
+
+  // El botón «📐 Diagrama» va junto a «Ver más» y «Caso real»; muestra u oculta los diagramas de su zona.
+  const botonDiagrama = `<button type="button" class="mas" data-diagrama aria-pressed="false">📐 Diagrama</button>`;
+  function conmutarDiagrama(boton, zona) {
+    const figuras = zona.querySelectorAll(".figura");
+    const ver = figuras[0]?.hidden;
+    figuras.forEach(f => { f.hidden = !ver; });
+    boton.setAttribute("aria-pressed", !!ver);
+    if (ver) figuras[0].scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 
   function accionDiagrama(boton) {
     const fig = boton.closest(".figura");
     const lienzo = fig.querySelector(".uml");
-    if (boton.hasAttribute("data-ver")) {
-      lienzo.hidden = !lienzo.hidden;
-      fig.querySelector(".zoom").hidden = lienzo.hidden;
-      boton.textContent = lienzo.hidden ? "👁️ Mostrar" : "🙈 Ocultar";
-      boton.setAttribute("aria-expanded", !lienzo.hidden);
-      return;
-    }
     const paso = Number(boton.dataset.escala);
     const zoom = paso ? Math.min(3, Math.max(.6, Number(fig.dataset.zoom) * (paso > 0 ? 1.25 : .8))) : 1;
     fig.dataset.zoom = zoom;
@@ -432,6 +434,7 @@
           <button type="button" class="principal" id="btn-ver">▶ Ver ejecución</button>
           <button type="button" id="btn-copiar">📋 Copiar código</button>
           ${botonCodigo("ejemplo")}
+          ${u.diagrama ? botonDiagrama : ""}
         </div>
         <div class="laboratorio">
           <pre>${colorear(u.ejemplo)}</pre>
@@ -498,6 +501,7 @@
         <p>${texto(rama[2])}</p>
         <p><button type="button" class="mas" data-mas="${elegida}" aria-haspopup="dialog">📖 Ver más</button>
           ${window.PATRONES?.[`${u.n}-${elegida}`] ? `<button type="button" class="mas" data-caso="${elegida}" aria-haspopup="dialog">🎯 Caso real</button>` : ""}
+          ${c.diagrama || c.mal?.diagrama ? botonDiagrama : ""}
           ${u.n === 1 && rama[0] === "Datos" ? `<button type="button" class="mas" data-tipos aria-haspopup="dialog">📊 Ver todos los tipos de datos</button>` : ""}</p>
         ${cuerpoConcepto(c, elegida)}`;
       panel.querySelector("[data-cerrar]").addEventListener("click", () => resaltar(elegida));
@@ -824,8 +828,10 @@
   }
 
   contenido.addEventListener("click", e => {
-    const boton = e.target.closest("[data-ver], [data-escala]");
+    const boton = e.target.closest("[data-escala]");
     if (boton) accionDiagrama(boton);
+    const diag = e.target.closest("[data-diagrama]");
+    if (diag) conmutarDiagrama(diag, diag.closest("#detalle, #paso-ejemplo"));
     const codigo = e.target.closest("[data-codigo]");
     if (codigo) explicar(unidades.find(x => `#u${x.n}` === location.hash), codigo.dataset.codigo);
     const abrir = e.target.closest("[data-abrir]");

@@ -15,6 +15,8 @@
   const LETRA = `30px ${FAMILIA}`;
   const origen = document.currentScript.src;
   const COLORES = ["#ff4d4f", "#ffd43b", "#51cf66", "#4dabf7", "#ffffff"];
+  // Sobre fondo blanco los colores claros no se leen: cada uno tiene su versión oscura (el blanco pasa a negro).
+  const EN_BLANCO = { "#ff4d4f": "#e03131", "#ffd43b": "#e8890c", "#51cf66": "#2f9e44", "#4dabf7": "#1971c2", "#ffffff": "#1e1e1e" };
   const DURA_RASTRO = 700;                       // milisegundos que tarda en apagarse el láser
 
   const estilo = document.createElement("style");
@@ -23,7 +25,8 @@
     #pizarra canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9000; touch-action: none; cursor: crosshair; }
     #pizarra-laser { position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; z-index: 9002; pointer-events: none; }
     html.pz-senalando, html.pz-senalando *, #pizarra.laser canvas { cursor: none !important; user-select: none !important; }
-    #pizarra.tablero canvas { background: #0d0f1f; }
+    #pizarra.tablero canvas { background: #fff; }
+    #pizarra.tablero .pz-escribir { background: #fffffff2; }
     #pizarra.texto canvas { cursor: text; }
     #pizarra.mouse canvas { pointer-events: none; }
     #pizarra .pz-escribir { position: fixed; z-index: 9001; min-width: 12rem; padding: 0 .2rem; background: #0d0f1fee; border: 1px dashed currentColor;
@@ -38,7 +41,7 @@
       background: #191c38; border: 1px solid #3b3f7a; box-shadow: 0 8px 30px #000a; }
     #pizarra .pz-barra button { font: inherit; font-size: .9rem; cursor: pointer; color: #e8ebff; background: #121429; border: 1px solid #3b3f7a; border-radius: 9px; padding: .35rem .7rem; }
     html body #pizarra .pz-barra button[aria-pressed="true"] { background: #5a2fd0; border-color: #fff; }
-    #pizarra .pz-barra button.pz-color { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; background: var(--c); border: 3px solid #191c38; }
+    #pizarra .pz-barra button.pz-color { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; background: var(--c); border: 3px solid #191c38; box-shadow: 0 0 0 1px #9da4e7; }
     html body #pizarra .pz-barra button.pz-color[aria-pressed="true"] { background: var(--c); border-color: #fff; }`;
   document.head.append(estilo);
 
@@ -55,7 +58,7 @@
       <button type="button" data-h="borrador" title="Tecla E">🧽 Borrar</button>
       <button type="button" data-h="mouse" title="Usar la página sin cerrar la pizarra · Tecla V" aria-label="Usar la página">🖱️</button>
       ${COLORES.map((c, i) => `<button type="button" class="pz-color" data-color="${c}" style="--c:${c}" aria-label="Color ${i + 1}" title="Tecla ${i + 1}"></button>`).join("")}
-      <button type="button" data-a="tablero" title="Pizarra en blanco · Tecla B">⬛ En blanco</button>
+      <button type="button" data-a="tablero" title="Pizarra en blanco · Tecla B">⬜ En blanco</button>
       <button type="button" data-a="deshacer" title="Deshacer · Tecla Z" aria-label="Deshacer">↩️</button>
       <button type="button" data-a="limpiar" title="Limpiar · Tecla Supr" aria-label="Limpiar">🗑️</button>
       <button type="button" data-a="cerrar" title="Cerrar · Tecla Esc" aria-label="Cerrar">✖</button>
@@ -75,6 +78,7 @@
   const ESPERA = 180;                              // milisegundos sostenidos para que salga el láser
 
   const trazos = () => tablero ? trazosTablero : trazosPagina;
+  const tinta = tono => tablero ? EN_BLANCO[tono] : tono;
   // Sobre la página los trazos se guardan con el desplazamiento, para que suban y bajen con el texto.
   const desplazado = () => tablero ? [0, 0] : [window.scrollX, window.scrollY];
 
@@ -136,12 +140,12 @@
       g.globalCompositeOperation = t.tipo === "borrador" ? "destination-out" : "source-over";
       g.globalAlpha = t.tipo === "resaltador" ? .35 : 1;
       g.lineWidth = { lapiz: 4, resaltador: 22, borrador: 34 }[t.tipo];
-      g.strokeStyle = t.color;
+      g.strokeStyle = t.tipo === "resaltador" && t.color !== "#ffffff" ? t.color : tinta(t.color);
       const [x, y] = t.puntos[0], [xf, yf] = t.puntos.at(-1);
       if (t.tipo === "texto") {
         g.font = LETRA;
         g.textBaseline = "middle";
-        g.fillStyle = t.color;
+        g.fillStyle = tinta(t.color);
         g.fillText(t.texto, x - dx, y - dy);
       } else if (SELLOS[t.tipo]) sello(t.tipo, x - dx, y - dy);
       else if (FIGURAS.includes(t.tipo)) { g.lineWidth = 4; figura(t.tipo, x - dx, y - dy, xf - dx, yf - dy); }
@@ -285,7 +289,7 @@
     const campo = document.createElement("input");
     campo.className = "pz-escribir";
     campo.setAttribute("aria-label", "Texto de la pizarra");
-    campo.style.cssText = `left:${x - 4}px;top:${y - 20}px;color:${color};max-width:${Math.max(200, innerWidth - x - 12)}px`;
+    campo.style.cssText = `left:${x - 4}px;top:${y - 20}px;color:${tinta(color)};max-width:${Math.max(200, innerWidth - x - 12)}px`;
     campo.size = 30;
     casilla = { campo, punto: [x + dx, y + dy], tono: color };
     campo.addEventListener("keydown", e => {
@@ -332,7 +336,11 @@
   function marcar() {
     raiz.className = `${herramienta}${tablero ? " tablero" : ""}`;
     raiz.querySelectorAll("[data-h]").forEach(b => b.setAttribute("aria-pressed", b.dataset.h === herramienta));
-    raiz.querySelectorAll("[data-color]").forEach(b => b.setAttribute("aria-pressed", b.dataset.color === color));
+    raiz.querySelectorAll("[data-color]").forEach(b => {
+      b.style.setProperty("--c", tinta(b.dataset.color));
+      b.setAttribute("aria-pressed", b.dataset.color === color);
+    });
+    if (casilla) casilla.campo.style.color = tinta(casilla.tono);
     raiz.querySelector('[data-a="tablero"]').setAttribute("aria-pressed", tablero);
     const dibujo = DIBUJOS.find(d => d[0] === herramienta);
     figuras.textContent = dibujo ? `${dibujo[1]} ${dibujo[3]} ▴` : "▭ Figuras ▴";
@@ -379,7 +387,7 @@
 
   function colorear(tono) {
     color = tono;
-    if (casilla) { casilla.tono = tono; casilla.campo.style.color = tono; casilla.campo.focus(); }
+    if (casilla) { casilla.tono = tono; casilla.campo.style.color = tinta(tono); casilla.campo.focus(); }
     if (["laser", "borrador", "bien", "mal", "mouse"].includes(herramienta)) elegir("lapiz");
     else marcar();
   }

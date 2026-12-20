@@ -384,14 +384,21 @@
 
   /* Paso con sus archivos completos: se copia cada uno y se reemplaza el que ya se tenía. */
   function integrado(s) {
-    const verificar = (sinDocente(s.cuerpo).match(/^### +Verificación\s*$[\s\S]*?(?=^### |$(?![\s\S]))/m) || [""])[0];
-    return `<p class="ayuda">Copia cada archivo entero y reemplaza el que tenías. Lo nuevo de este paso va marcado con <b>+</b>.</p>
+    const cuerpo = sinDocente(s.cuerpo);
+    const verificar = (cuerpo.match(/^### +Verificación\s*$[\s\S]*?(?=^### |$(?![\s\S]))/m) || [""])[0];
+    // cómo probar el paso: el párrafo «Probá» (o ▶️) y las listas que le siguen
+    const probar = cuerpo.match(/^(?:\*\*🔍 Probá|▶️).*(?:\n(?!\n|```|#).*)*(?:\n\n(?:- .*(?:\n|$))+)?/gm) || [];
+    const hayCambios = s.completos.some(a => a.nuevas.length || a.cambiadas.length);
+    return `<p class="ayuda">Copia cada archivo entero y reemplaza el que tenías.</p>
+      ${hayCambios ? `<p class="leyenda"><span class="nuevo">🆕 Verde: nuevo en este paso</span><span class="cambiado">✏️ Amarillo: cambió en este paso</span><span>Sin color: ya lo tenías</span></p>` : ""}
       ${s.completos.map(a => {
-        const nuevas = new Set(a.nuevas);
+        const nuevas = new Set(a.nuevas), cambiadas = new Set(a.cambiadas);
         const lineas = window.colorear(a.codigo, a.ruta.split(".").pop()).split("\n")
-          .map((l, k) => `<span class="linea${nuevas.has(k) ? " nuevo" : ""}">${l}\n</span>`).join("");
-        return `<div class="codigo-visible"><p>📄 <code>${escapar(a.ruta)}</code></p><pre class="cambios">${lineas}</pre></div>`;
+          .map((l, k) => `<span class="linea${nuevas.has(k) ? " nuevo" : cambiadas.has(k) ? " cambiado" : ""}">${l}\n</span>`).join("");
+        const estado = a.estreno ? "archivo nuevo" : a.nuevas.length || a.cambiadas.length ? "mismo archivo, sigue creciendo" : "sin cambios";
+        return `<div class="codigo-visible"><p>📄 <code>${escapar(a.ruta)}</code> <small>· ${estado}</small></p><pre class="cambios">${lineas}</pre></div>`;
       }).join("")}
+      ${probar.length ? `<div class="md verificar">${window.mdAHtml(probar.join("\n\n"), colorear)}</div>` : ""}
       ${verificar ? `<div class="md verificar">${window.mdAHtml(verificar, colorear)}</div>` : ""}`;
   }
 

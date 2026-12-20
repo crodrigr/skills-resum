@@ -86,9 +86,13 @@ body.clase dialog { width: min(48rem, 94vw); }
 .marca.cambia { background: #1c2041; }
 pre.cambios .linea { display: block; position: relative; padding-left: 1.3rem; min-width: 100%; width: max-content; }
 pre.cambios .linea::before { position: absolute; left: .2rem; font-weight: 700; }
-pre.cambios .nuevo { background: #405f1f33; }
+pre.cambios .nuevo { background: #2f9e4447; box-shadow: inset 4px 0 0 #51cf66; }
 pre.cambios .nuevo::before { content: "+"; color: #9ece6a; }
-pre.cambios .cambiado { background: #5f431b38; }
+pre.cambios .cambiado { background: #f08c0040; box-shadow: inset 4px 0 0 #ffc043; }
+.leyenda { display: flex; flex-wrap: wrap; gap: .5rem; font-size: .85rem; }
+.leyenda span { padding: .15rem .6rem; border-radius: 6px; border: 1px solid var(--linea); }
+.leyenda .nuevo { background: #2f9e4447; border-color: #51cf66; }
+.leyenda .cambiado { background: #f08c0040; border-color: #ffc043; }
 pre.cambios .cambiado::before { content: "~"; color: #e0af68; }
 pre.cambios .quitada { background: #5719252e; text-decoration: line-through; opacity: .75; user-select: none; }
 pre.cambios .quitada::before { content: "−"; color: #f7768e; }

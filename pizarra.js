@@ -9,6 +9,8 @@
   // Las figuras van en un desplegable para que la barra quede corta: [herramienta, icono, tecla, nombre].
   const DIBUJOS = [["recta", "╱", "N", "Línea"], ["flecha", "➜", "F", "Flecha"], ["cuadro", "▭", "C", "Rectángulo"],
                    ["ovalo", "◯", "O", "Óvalo"], ["bien", "✅", "K", "Marcar bien"], ["mal", "❌", "X", "Marcar mal"]];
+  // Fondos de la pizarra: [id, icono, tecla, nombre]. Sin fondo se ve la página.
+  const FONDOS = [["blanco", "⬜", "B", "Blanca"], ["fondo", "⬛", "D", "Color de la página"], ["cuadro", "▦", "G", "Cuadriculada"]];
   const FIGURAS = ["recta", "flecha", "cuadro", "ovalo"], SELLOS = { bien: "#2fbf4a", mal: "#ff3b3b" };
   // La letra manuscrita viene partida en varios trozos; el navegador busca cada carácter en el que lo tenga.
   const FAMILIA = [0, 1, 2, 3, 4, 5, 6].map(i => `PzLetra${i}`).join(", ") + ', "Comic Neue", cursive';
@@ -27,15 +29,19 @@
     html.pz-senalando, html.pz-senalando *, #pizarra.laser canvas { cursor: none !important; user-select: none !important; }
     #pizarra.blanco canvas { background: #fff; }
     #pizarra.blanco .pz-escribir { background: #fffffff2; }
+    #pizarra.cuadro canvas { background-color: #fff; background-size: 32px 32px;
+      background-image: linear-gradient(#c9d6ea 1px, transparent 1px), linear-gradient(90deg, #c9d6ea 1px, transparent 1px); }
+    #pizarra.cuadro .pz-escribir { background: #fffffff2; }
     #pizarra.fondo canvas { background: var(--pz-fondo); }
     #pizarra.texto canvas { cursor: text; }
     #pizarra.mouse canvas { pointer-events: none; }
     #pizarra .pz-escribir { position: fixed; z-index: 9001; min-width: 12rem; padding: 0 .2rem; background: #0d0f1fee; border: 1px dashed currentColor;
       border-radius: 4px; outline: none; font: ${LETRA}; line-height: 40px; }
-    #pizarra .pz-figuras { display: flex; }
-    #pizarra .pz-menu { position: absolute; bottom: calc(100% + 8px); display: grid; grid-template-columns: repeat(2, 1fr); gap: .35rem; width: max-content;
+    #pizarra .pz-figuras { display: flex; position: relative; }
+    #pizarra .pz-menu { position: absolute; bottom: calc(100% + 8px); left: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: .35rem; width: max-content;
       padding: .45rem; border-radius: 12px; background: #191c38; border: 1px solid #3b3f7a; box-shadow: 0 8px 30px #000a; }
     #pizarra .pz-menu[hidden] { display: none; }
+    #pizarra .pz-menu-fondos { left: auto; right: 0; }
     html body #pizarra .pz-barra .pz-menu button { text-align: left; }
     #pizarra .pz-barra { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 9001; display: flex; flex-wrap: wrap;
       justify-content: center; gap: .35rem; width: max-content; max-width: calc(100vw - 24px); padding: .45rem; border-radius: 14px;
@@ -59,8 +65,13 @@
       <button type="button" data-h="borrador" title="Tecla E">🧽 Borrar</button>
       <button type="button" data-h="mouse" title="Usar la página sin cerrar la pizarra · Tecla V" aria-label="Usar la página">🖱️</button>
       ${COLORES.map((c, i) => `<button type="button" class="pz-color" data-color="${c}" style="--c:${c}" aria-label="Color ${i + 1}" title="Tecla ${i + 1}"></button>`).join("")}
-      <button type="button" data-a="tablero" title="Pizarra blanca · Tecla B" aria-label="Pizarra blanca">⬜</button>
-      <button type="button" data-a="fondo" title="Pizarra del color de la página · Tecla D" aria-label="Pizarra del color de la página">⬛</button>
+      <span class="pz-figuras">
+        <button type="button" data-a="fondos" aria-haspopup="true" aria-expanded="false" title="Fondo de la pizarra"></button>
+        <span class="pz-menu pz-menu-fondos" hidden>
+          ${FONDOS.map(([id, icono, tecla, nombre]) => `<button type="button" data-f="${id}" title="Tecla ${tecla}">${icono} ${nombre}</button>`).join("")}
+          <button type="button" data-f="" title="Volver a ver la página">📄 Ver la página</button>
+        </span>
+      </span>
       <button type="button" data-a="deshacer" title="Deshacer · Tecla Z" aria-label="Deshacer">↩️</button>
       <button type="button" data-a="limpiar" title="Limpiar · Tecla Supr" aria-label="Limpiar">🗑️</button>
       <button type="button" data-a="cerrar" title="Cerrar · Tecla Esc" aria-label="Cerrar">✖</button>
@@ -80,7 +91,7 @@
   const ESPERA = 180;                              // milisegundos sostenidos para que salga el láser
 
   const trazos = () => tablero ? trazosTablero : trazosPagina;
-  const tinta = tono => tablero === "blanco" ? EN_BLANCO[tono] : tono;   // tablero: false, "blanco" o "fondo"
+  const tinta = tono => tablero === "blanco" || tablero === "cuadro" ? EN_BLANCO[tono] : tono;   // tablero: false, "blanco", "fondo" o "cuadro"
   // Sobre la página los trazos se guardan con el desplazamiento, para que suban y bajen con el texto.
   const desplazado = () => tablero ? [0, 0] : [window.scrollX, window.scrollY];
 
@@ -307,6 +318,7 @@
 
   lienzo.addEventListener("pointerdown", e => {
     mostrarFiguras(false);
+    mostrarFondos(false);
     if (e.button !== 0 || herramienta === "laser") return;
     if (herramienta === "texto") { e.preventDefault(); escribir(e.clientX, e.clientY); return; }
     const [dx, dy] = desplazado();
@@ -330,10 +342,17 @@
   lienzo.addEventListener("pointerup", soltar);
   lienzo.addEventListener("pointercancel", soltar);
 
-  const figuras = raiz.querySelector('[data-a="figuras"]'), desplegable = raiz.querySelector(".pz-menu");
+  const figuras = raiz.querySelector('[data-a="figuras"]'), desplegable = raiz.querySelector(".pz-menu:not(.pz-menu-fondos)");
+  const fondos = raiz.querySelector('[data-a="fondos"]'), menuFondos = raiz.querySelector(".pz-menu-fondos");
   function mostrarFiguras(si) {
     desplegable.hidden = !si;
     figuras.setAttribute("aria-expanded", si);
+    if (si) mostrarFondos(false);
+  }
+  function mostrarFondos(si) {
+    menuFondos.hidden = !si;
+    fondos.setAttribute("aria-expanded", si);
+    if (si) mostrarFiguras(false);
   }
 
   function marcar() {
@@ -346,8 +365,10 @@
       b.setAttribute("aria-pressed", b.dataset.color === color);
     });
     if (casilla) casilla.campo.style.color = tinta(casilla.tono);
-    raiz.querySelector('[data-a="tablero"]').setAttribute("aria-pressed", tablero === "blanco");
-    raiz.querySelector('[data-a="fondo"]').setAttribute("aria-pressed", tablero === "fondo");
+    const fondo = FONDOS.find(f => f[0] === tablero);
+    fondos.textContent = `${fondo ? fondo[1] : "📄"} Fondo ▴`;
+    fondos.setAttribute("aria-pressed", !!fondo);
+    raiz.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === (tablero || "")));
     const dibujo = DIBUJOS.find(d => d[0] === herramienta);
     figuras.textContent = dibujo ? `${dibujo[1]} ${dibujo[3]} ▴` : "▭ Figuras ▴";
     figuras.setAttribute("aria-pressed", !!dibujo);
@@ -357,6 +378,7 @@
   function elegir(h) {
     fijarTexto();
     mostrarFiguras(false);
+    mostrarFondos(false);
     herramienta = h;
     actual = null;
     marcar();
@@ -373,10 +395,10 @@
     else apagar();
   }
 
-  // Pulsar la pizarra que ya está puesta la quita.
+  // Pulsar el fondo que ya está puesto lo quita; «Ver la página» también.
   function ponerTablero(cual) {
     fijarTexto();
-    tablero = tablero === cual ? false : cual;
+    tablero = cual && tablero !== cual ? cual : false;
     if (tablero && herramienta === "mouse") herramienta = "lapiz";
     actual = null;
     marcar();
@@ -384,8 +406,7 @@
 
   const ACCIONES = {
     figuras() { mostrarFiguras(desplegable.hidden); },
-    tablero() { ponerTablero("blanco"); },
-    fondo() { ponerTablero("fondo"); },
+    fondos() { mostrarFondos(menuFondos.hidden); },
     deshacer() { fijarTexto(); trazos().pop(); pintar(); },
     limpiar() { fijarTexto(false); trazos().length = 0; pintar(); },
     cerrar() { abrir(false); },
@@ -395,7 +416,9 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.a !== "figuras") mostrarFiguras(false);
-    if (b.dataset.h) elegir(b.dataset.h);
+    if (b.dataset.a !== "fondos") mostrarFondos(false);
+    if (b.dataset.f !== undefined) ponerTablero(b.dataset.f);
+    else if (b.dataset.h) elegir(b.dataset.h);
     else if (b.dataset.color) colorear(b.dataset.color);
     else ACCIONES[b.dataset.a]();
     b.blur();
@@ -418,11 +441,10 @@
     const h = [...HERRAMIENTAS, ...DIBUJOS].find(x => x[2] === tecla);
     if (h) elegir(h[0]);
     else if (COLORES[tecla - 1]) colorear(COLORES[tecla - 1]);
-    else if (tecla === "B") ACCIONES.tablero();
-    else if (tecla === "D") ACCIONES.fondo();
+    else if (FONDOS.some(f => f[2] === tecla)) ponerTablero(FONDOS.find(f => f[2] === tecla)[0]);
     else if (tecla === "Z") ACCIONES.deshacer();
     else if (tecla === "DELETE") ACCIONES.limpiar();
-    else if (tecla === "ESCAPE" && !desplegable.hidden) mostrarFiguras(false);
+    else if (tecla === "ESCAPE" && (!desplegable.hidden || !menuFondos.hidden)) { mostrarFiguras(false); mostrarFondos(false); }
     else if (tecla === "ESCAPE") ACCIONES.cerrar();
     else return;
     e.preventDefault();

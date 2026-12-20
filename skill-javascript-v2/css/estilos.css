@@ -358,6 +358,8 @@ body.clase .temas .tema { white-space: normal; }
 .editor pre span { font-style: normal; }
 .js-vivo .editor textarea { position: relative; display: block; width: 100%; overflow: auto; background: transparent; color: transparent; caret-color: #fff; resize: vertical; }
 .editor textarea::selection { background: #193e5459; }
+/* En modo clase la letra crece igual en el texto coloreado y en la casilla, para que el cursor quede en su sitio. */
+body.clase .editor pre, body.clase .js-vivo .editor textarea { font-size: 1.05rem; }
 pre .v { color: #bb9af7; }
 
 /* Proyecto terminado, en una ventana de navegador */

@@ -115,7 +115,7 @@ code { background: #181b37; border-radius: 4px; padding: .05rem .3rem; font-size
 .laboratorio { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .8rem; align-items: start; }
 pre { margin: 0 0 .6rem; background: #0c0d1b; color: #e5e7eb; border-radius: 10px; padding: .9rem; overflow: auto; font-size: .85rem; line-height: 1.5; max-height: 32rem; }
 body.clase pre { font-size: 1.05rem; max-height: none; }
-pre .k { color: #ff9e64; } pre .s { color: #9ece6a; } pre .c { color: #9da4e7; font-style: italic; } pre .t { color: #7dcfff; }
+pre .k { color: #ff9e64; } pre .s { color: #9ece6a; } pre .c { color: #9da4e7; font-style: italic; } pre .t { color: #7dcfff; } pre .n { color: #bb9af7; }
 .consola { background: #080912; color: #8ce99a; min-height: 8rem; white-space: pre-wrap; }
 .botones { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
 .pregunta { margin-bottom: .9rem; }

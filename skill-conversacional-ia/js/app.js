@@ -23,10 +23,30 @@
   const escapar = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const texto = t => escapar(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
 
-  const PATRON = /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|\b(abstract|boolean|break|case|catch|char|class|continue|default|do|double|else|enum|extends|false|final|finally|for|if|implements|import|int|interface|new|null|private|protected|public|record|return|static|super|switch|this|throw|throws|true|try|void|while)\b|\b([A-Z][a-zA-Z]+)\b/g;
+  const PATRON = /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|\b(abstract|boolean|break|case|catch|char|class|continue|default|do|double|else|enum|extends|false|final|finally|for|if|implements|import|int|interface|new|null|private|protected|public|record|return|static|super|switch|this|throw|throws|true|try|void|while|package|var|long|float|byte|short|instanceof|synchronized|assert|sealed|permits|yield)\b|\b([A-Z][a-zA-Z]+)\b/g;
   // XML (pom.xml): comentarios, textos entre comillas, etiquetas y atributos
   const PATRON_XML = /(<!--[\s\S]*?-->)|("[^"\n]*")|(<\?xml|\?>|<\/?[A-Za-z][\w:.-]*|\/?>)|([\w:.-]+(?==))/g;
+  // Otros lenguajes: cada grupo del patrón es un tipo de pieza (c comentario, s texto, k palabra clave, t nombre, n número o variable)
+  const hacer = partes => ({ clases: partes.map(p => p[0]), re: new RegExp(partes.map(p => `(${p[1]})`).join("|"), "gm") });
+  const CADENA = `"(?:\\\\.|[^"\\\\\\n])*"|'[^'\\n]*'`;
+  const SHELL = [["c", "#.*$"], ["s", CADENA], ["n", "\\$\\{[^}\\n]*\\}|\\$\\w+"],
+    ["k", "\\b(?:docker|compose|curl|mvn|mvnw|java|ollama|echo|cd|export|git|npm|sudo|mkdir|exec|pull|run|Invoke-RestMethod|Invoke-WebRequest|Write-Host)\\b"], ["t", "(?<=\\s)--?[A-Za-z][\\w-]*"]];
+  const OTROS = {
+    properties: hacer([["c", "^\\s*#.*$"], ["s", "(?<==)[^\\n]*"], ["t", "^[\\w.\\[\\]-]+(?=\\s*=)"]]),
+    json: hacer([["t", `"(?:\\\\.|[^"\\\\\\n])*"(?=\\s*:)`], ["s", `"(?:\\\\.|[^"\\\\\\n])*"`], ["k", "\\b(?:true|false|null)\\b"], ["n", "-?\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b"]]),
+    bash: hacer(SHELL), sh: hacer(SHELL), powershell: hacer(SHELL),
+  };
   function colorear(codigo, lengua = "java") {
+    if (OTROS[lengua]) {
+      const { clases, re } = OTROS[lengua];
+      let html = "", fin = 0;
+      for (const m of codigo.matchAll(re)) {
+        if (!m[0]) continue;
+        html += escapar(codigo.slice(fin, m.index)) + `<span class="${clases[m.slice(1).findIndex(x => x !== undefined)]}">${escapar(m[0])}</span>`;
+        fin = m.index + m[0].length;
+      }
+      return html + escapar(codigo.slice(fin));
+    }
     let html = "", fin = 0;
     for (const m of codigo.matchAll(lengua === "xml" ? PATRON_XML : PATRON)) {
       const clase = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "t";

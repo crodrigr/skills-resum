@@ -44,7 +44,7 @@
         i++;
         const t = cod.join("\n");
         html += lang === "mermaid" ? `<div class="diagrama"><pre class="mermaid">${esc(t.replace(/\\n/g, "<br/>"))}</pre></div>`
-          : `<pre class="${lang === "text" ? "consola" : ""}">${lang === "java" || lang === "xml" ? colorear(t, lang) : esc(t)}</pre>`;
+          : `<pre class="${lang === "text" ? "consola" : ""}">${["java", "xml", "properties", "json", "bash", "sh", "powershell"].includes(lang) ? colorear(t, lang) : esc(t)}</pre>`;
       } else if ((m = l.match(/^(#{1,6})\s+(.*)$/))) {          // título
         const n = Math.min(6, Math.max(3, m[1].length + 1));
         html += `<h${n}>${enLinea(m[2])}</h${n}>`; i++;

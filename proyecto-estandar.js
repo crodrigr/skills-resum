@@ -102,7 +102,10 @@
     const sec = nuevo("section", "pe-paso", `<h2>✅ Código completo</h2><p>Los ${mapa.size} archivos, con su última versión.</p>`);
     mapa.forEach((pre, nombre) => {
       const d = nuevo("details", "pe-nodo", `<summary></summary>`), b = nuevo("button", "mas", "📋 Copiar");
-      d.firstChild.textContent = `📄 ${nombre}`;
+      // Si el curso lo pide (window.PE_RUTA_DENTRO), el título lleva solo el archivo y la ruta va dentro.
+      const ruta = window.PE_RUTA_DENTRO ? window.PE_RUTA_DENTRO(nombre) : null;
+      d.firstChild.textContent = `📄 ${ruta ? nombre.split("/").pop() : nombre}`;
+      if (ruta) d.firstChild.after(ruta);
       b.type = "button";
       b.addEventListener("click", () => navigator.clipboard?.writeText(pre.textContent).then(() => { b.textContent = "✔ Copiado"; }));
       d.append(pre, b);

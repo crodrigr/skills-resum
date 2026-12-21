@@ -337,3 +337,4 @@ body.clase .temas .tema { white-space: normal; }
 .discreto { text-align: right; margin: 0; }
 .discreto a { color: var(--suave); opacity: .55; font-size: .8rem; text-decoration: none; padding: .4rem .8rem; }
 .discreto a:hover, .discreto a:focus-visible { opacity: 1; }
+.ruta-archivo { margin: .2rem 0 .5rem; color: var(--suave); font-size: .9rem; }

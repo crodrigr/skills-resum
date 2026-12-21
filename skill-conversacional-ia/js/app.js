@@ -379,7 +379,19 @@
   }
 
   /* Cada código queda plegado una sola vez. Los archivos llevan su ruta, para «Código completo». */
-  function plegarCodigo(raiz, archivos) {
+  // En el título va solo el archivo; dentro, la carpeta donde se guarda.
+  let proyectoActual = null;
+  const rutaEl = ruta => {
+    const raizP = INITIALIZR[proyectoActual?.id]?.artefacto || "";
+    const dir = ruta.includes("/") ? ruta.slice(0, ruta.lastIndexOf("/") + 1) : "";
+    const p = document.createElement("p");
+    p.className = "ruta-archivo";
+    p.innerHTML = `📁 Ruta: <code>${escapar(raizP ? `${raizP}/${dir}` : dir || ruta)}</code>${dir ? "" : " (raíz del proyecto)"}`;
+    return p;
+  };
+  window.PE_RUTA_DENTRO = rutaEl;                       // proyecto-estandar.js lo usa en «Código completo»
+
+  function plegarCodigo(raiz, archivos, g) {
     raiz.querySelectorAll(".con-copia").forEach(bloque => {
       const explica = [];
       let e = bloque.previousElementSibling;
@@ -402,6 +414,7 @@
         if (nombre && /completo/i.test(yaPlegado.querySelector("summary").textContent)) {
           archivos.set(buscar(nombre), codigo);
           fuenteDe(yaPlegado, buscar(nombre), codigo);
+          if (!yaPlegado.querySelector(":scope > .ruta-archivo")) yaPlegado.querySelector("summary").after(rutaEl(buscar(nombre)));
         }
         return;
       }
@@ -410,7 +423,7 @@
       d.append(s);
       bloque.before(d);
       if (!rotulo) {
-        s.textContent = /├──/.test(codigo) ? "🌳 Árbol del proyecto" : /^\s*(mvn|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(codigo) ? "⌨️ Comandos" : "📄 Código";
+        s.textContent = /[├└]── /.test(codigo) ? "🌳 Árbol: qué haces en este paso" : /^\s*(mvn|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(codigo) ? "⌨️ Comandos" : "📄 Código";
         d.append(bloque);
         return;
       }
@@ -419,8 +432,8 @@
       const suma = rotulo.textContent.includes("➕");
       const total = suma && archivos.has(completa) ? `${archivos.get(completa).replace(/\n+$/, "")}\n\n${codigo.replace(/^\n+/, "")}` : codigo;
       archivos.set(completa, total);
-      s.textContent = `${suma ? "➕ Añade al final de" : "📄"} ${completa}`;
-      d.append(...explica, bloque);
+      s.textContent = `${suma ? "➕ Añade al final de" : "📄"} ${completa.split("/").pop()}`;
+      d.append(rutaEl(completa), ...explica, bloque);
       fuenteDe(d, completa, total);
       rotulo.remove();
     });
@@ -428,13 +441,26 @@
 
   /* Versión resumida de los proyectos del curso: solo árbol, títulos de archivo y código, sin explicaciones.
      El proyecto de n8n no tiene código: conserva títulos, capturas, listas y tablas de configuración. */
-  function resumir(md, g, requisitos = false) {
+  function resumir(md, g, requisitos = false, conservarArbol = false) {
     const conCodigo = g.id !== "rag" && !requisitos;
     const sal = [];
-    let enCodigo = false;
+    let enCodigo = false, bloque = [];
+    // los comandos (mvn, curl, docker…) se dan por sabidos: en los proyectos con código no se muestran
+    const esComando = b => /^\s*```(bash|sh|shell|powershell|cmd)\b/.test(b[0]) || /^\s*```\s*$/.test(b[0]) && /^\s*(mvn|\.\/mvnw|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(b[1] || "");
     for (const linea of md.split("\n")) {
-      if (/^\s*```/.test(linea)) { enCodigo = !enCodigo; sal.push(linea); continue; }
-      if (enCodigo || /^#{2,6} /.test(linea) || /^\s*<\/?(details|summary)\b/.test(linea) || linea.trim() === "") { sal.push(linea); continue; }
+      if (/^\s*```/.test(linea)) {
+        if (!enCodigo) { enCodigo = true; bloque = [linea]; continue; }
+        enCodigo = false;
+        bloque.push(linea);
+        const esArbol = /[├└]── /.test(bloque.join("\n"));
+        // en cada paso va un solo árbol, el que se arma arriba; los que traía el texto se quitan
+        // diagramas de flechas («Tú → Controller → Modelo…») también se quitan: el código ya dice lo mismo
+        const esFlujo = /^\s*```(text)?\s*$/.test(bloque[0]) && !esArbol && bloque.slice(1, -1).some(x => x.includes("→")) && !bloque.slice(1, -1).some(x => /[{};=]/.test(x));
+        if (!(g.id !== "rag" && (esComando(bloque) || esFlujo || (esArbol && !conservarArbol)))) sal.push(...bloque);
+        continue;
+      }
+      if (enCodigo) { bloque.push(linea); continue; }
+      if (/^#{2,6} /.test(linea) || /^\s*<\/?(details|summary)\b/.test(linea) || linea.trim() === "") { sal.push(linea); continue; }
       if (!conCodigo && /^(!\[|\s*([-*]|\d+\.) |\|)/.test(linea)) sal.push(linea);
       else if (!conCodigo && !requisitos && linea.length <= 170 && !linea.startsWith(">")) sal.push(linea);   // n8n: solo las indicaciones cortas
     }
@@ -453,13 +479,56 @@
     contexto: { grupo: "com.example", artefacto: "ejemplo-contexto", nombre: "OpenRouter", paquete: "com.example.openrouter" },
     narrador: { grupo: "com.example", artefacto: "openrouter", nombre: "OpenRouter", paquete: "com.example.openrouter" },
   };
-  function crearProyecto(g, md) {
+  /* Archivos que toca un paso, en orden: los que se crean o escriben (📄, ➕) y los «Ver X completo». */
+  function rutasDe(md) {
+    const rutas = [];
+    for (const l of md.split("\n")) {
+      const m = l.match(/^#{3,6}\s*(?:📄|➕)\s*[^`]*`([^`]+)`/) || l.match(/<summary>📄 Ver <code>([^<]+)<\/code>/);
+      if (m && !rutas.includes(m[1])) rutas.push(m[1]);
+    }
+    return rutas;
+  }
+
+  /* Árbol del proyecto al llegar a cada paso: ⭐ lo que se crea en él, ✏️ lo que se cambia. */
+  function arbolesDe(g, pasos) {
+    const raiz = INITIALIZR[g.id]?.artefacto;
+    if (!raiz) return null;
+    const vistos = [];
+    const marca = (r, nuevos, cambian) => nuevos.has(r) ? " ⭐" : cambian.has(r) ? " ✏️" : "";
+    return pasos.map(p => {
+      const antes = new Set(vistos), nuevos = new Set(), cambian = new Set();
+      rutasDe(p.md).forEach(r => {
+        const completa = r.includes("/") ? r : vistos.find(v => v.endsWith(`/${r}`)) || r;
+        if (antes.has(completa)) cambian.add(completa);
+        else { if (!vistos.includes(completa)) vistos.push(completa); nuevos.add(completa); }
+      });
+      if (!vistos.length) return "";
+      const base = {};
+      vistos.forEach(r => { const partes = r.split("/"), nombre = partes.pop(); partes.reduce((n, c) => (n[c + "/"] ??= {}), base)[nombre] = r; });
+      const lineas = [`${raiz}/        (⭐ nuevo · ✏️ cambia en este paso)`];
+      const bajar = (nodo, margen) => Object.entries(nodo).forEach(([nombre, hijo], i, todos) => {
+        while (typeof hijo === "object") {                       // una carpeta dentro de otra se junta en una línea
+          const dentro = Object.entries(hijo);
+          if (dentro.length !== 1 || typeof dentro[0][1] !== "object") break;
+          nombre += dentro[0][0]; hijo = dentro[0][1];
+        }
+        const ultimo = i === todos.length - 1;
+        lineas.push(margen + (ultimo ? "└── " : "├── ") + nombre + (typeof hijo === "string" ? marca(hijo, nuevos, cambian) : ""));
+        if (typeof hijo === "object") bajar(hijo, margen + (ultimo ? "    " : "│   "));
+      });
+      bajar(base, "");
+      return lineas.join("\n");
+    });
+  }
+  const bloqueArbol = a => a ? `\`\`\`text\n${a}\n\`\`\`\n\n` : "";
+
+  function crearProyecto(g, md, arbolPaso) {
     const d = INITIALIZR[g.id];
     if (!d) return resumir(md, g);
     // El árbol es el segundo punto del paso: el del propio paso si lo trae; si no, el del proyecto completo.
     const FENCE_ARBOL = /```text\n(?:(?!```)[\s\S])*?├──(?:(?!```)[\s\S])*?```/;
     const propio = md.match(FENCE_ARBOL), general = g.arbol.match(FENCE_ARBOL);
-    const arbol = (propio || general)?.[0] || "";
+    const arbol = arbolPaso ? bloqueArbol(arbolPaso).trim() : (propio || general)?.[0] || "";
     if (propio) md = md.replace(propio[0], "").replace(/\*\*🌳 Así va tu proyecto\*\*[^\n]*\n/, "");
     const sinCarpetas = md.replace(/```(?:bash|sh)?\n(?:(?!```)[\s\S])*?mkdir(?:(?!```)[\s\S])*?```/g, "")
       .replace(/(#### )📄 Crea (`(?:pom\.xml|src\/main\/resources\/application\.properties|[^`]*Application\.java)`)/g, "$1📄 Reemplaza $2");
@@ -488,7 +557,9 @@ ${resumir(sinCarpetas, g)}`;
   }
 
   function proyecto(g) {
+    proyectoActual = g;
     const { pasos } = pasosDe(g);
+    const arboles = arbolesDe(g, pasos);                 // el árbol va primero en cada paso
     const extras = [];                                   // «Si algo falla», «Retos»… son explicaciones: no se muestran
     const plegable = (rol, titulo, cuerpo, num) => `<details class="bloque paso-plegable" data-pe-rol="${rol}" ${num === undefined ? "" : `data-pe-num="${num}"`}><summary><h2>${titulo}</h2></summary>${cuerpo}</details>`;
     const primero = Number(pasos[0]?.titulo.match(/Paso (\d+)/)?.[1] ?? 1);
@@ -500,12 +571,12 @@ ${resumir(sinCarpetas, g)}`;
       </section>
       ${plegable("intro", "🧰 Necesitas", `${md(resumir(g.necesitas, g, true))}
         <div class="flujo">${g.flujo.map(t => `<span>${escapar(t)}</span>`).join("<b>→</b>")}</div>`)}
-      ${plegable("intro", g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(resumir(g.arbol, g)))}
-      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(i === 0 ? crearProyecto(g, p.md) : resumir(p.md, g)), primero + i)).join("")}
+      ${plegable("intro", g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(resumir(g.arbol, g, false, true)))}
+      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(i === 0 ? crearProyecto(g, p.md, arboles?.[0]) : bloqueArbol(arboles?.[i]) + resumir(p.md, g)), primero + i)).join("")}
       ${extras.map(p => plegable("extra", texto(p.titulo), md(p.md))).join("")}`;
     botonesCopiar(contenido);
     const archivos = new Map();
-    contenido.querySelectorAll(".paso-plegable > .md").forEach(c => plegarCodigo(c, archivos));
+    contenido.querySelectorAll(".paso-plegable > .md").forEach(c => plegarCodigo(c, archivos, g));
   }
 
   /* ---------- ❓ Preguntas: cuestionarios por tema, al azar o completos ---------- */

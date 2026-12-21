@@ -100,6 +100,13 @@
 
   function codigoCompleto(mapa) {
     const sec = nuevo("section", "pe-paso", `<h2>✅ Código completo</h2><p>Los ${mapa.size} archivos, con su última versión.</p>`);
+    if (window.PE_ARBOL_FINAL) {                    // el curso puede poner el árbol final del proyecto al principio
+      const d = nuevo("details", "pe-nodo", `<summary>🌳 Árbol final del proyecto</summary>`), pre = nuevo("pre", "consola");
+      pre.textContent = window.PE_ARBOL_FINAL;
+      d.open = true;
+      d.append(pre);
+      sec.append(d);
+    }
     mapa.forEach((pre, nombre) => {
       const d = nuevo("details", "pe-nodo", `<summary></summary>`), b = nuevo("button", "mas", "📋 Copiar");
       // Si el curso lo pide (window.PE_RUTA_DENTRO), el título lleva solo el archivo y la ruta va dentro.

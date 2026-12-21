@@ -560,6 +560,8 @@ ${resumir(sinCarpetas, g)}`;
     proyectoActual = g;
     const { pasos } = pasosDe(g);
     const arboles = arbolesDe(g, pasos);                 // el árbol va primero en cada paso
+    // «Código completo» abre con el árbol final, sin marcas de qué es nuevo
+    window.PE_ARBOL_FINAL = (arboles?.filter(Boolean).pop() || "").replace(/ {2,}\(⭐ nuevo[^\n]*/, "").replace(/ [⭐✏️]+(?=\n|$)/gu, "");
     const extras = [];                                   // «Si algo falla», «Retos»… son explicaciones: no se muestran
     const plegable = (rol, titulo, cuerpo, num) => `<details class="bloque paso-plegable" data-pe-rol="${rol}" ${num === undefined ? "" : `data-pe-num="${num}"`}><summary><h2>${titulo}</h2></summary>${cuerpo}</details>`;
     const primero = Number(pasos[0]?.titulo.match(/Paso (\d+)/)?.[1] ?? 1);

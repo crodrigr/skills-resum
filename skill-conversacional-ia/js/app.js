@@ -444,7 +444,8 @@
       d.append(s);
       bloque.before(d);
       if (!rotulo) {
-        s.textContent = /[├└]── /.test(codigo) ? "🌳 Árbol: qué haces en este paso" : /^\s*(mvn|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(codigo) ? "⌨️ Comandos" : "📄 Código";
+        const previo = d.previousElementSibling?.querySelector(":scope > summary")?.textContent || "";
+        s.textContent = /[├└]── /.test(codigo) ? "🌳 Árbol: qué haces en este paso" : /^\s*curl\b/.test(codigo) ? "🧪 Prueba con curl" : previo.startsWith("🧪") ? "📤 Respuesta esperada" : /^\s*(mvn|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(codigo) ? "⌨️ Comandos" : "📄 Código";
         d.append(bloque);
         return;
       }
@@ -466,8 +467,8 @@
     const conCodigo = g.id !== "rag" && !requisitos;
     const sal = [];
     let enCodigo = false, bloque = [];
-    // los comandos (mvn, curl, docker…) se dan por sabidos: en los proyectos con código no se muestran
-    const esComando = b => /^\s*```(bash|sh|shell|powershell|cmd)\b/.test(b[0]) || /^\s*```\s*$/.test(b[0]) && /^\s*(mvn|\.\/mvnw|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(b[1] || "");
+    // los comandos (mvn, docker…) se dan por sabidos y no se muestran; los curl de prueba de cada API sí
+    const esComando = b => !b.some(x => /\bcurl\b/.test(x)) && /^\s*```(bash|sh|shell|powershell|cmd)\b/.test(b[0]) || /^\s*```\s*$/.test(b[0]) && /^\s*(mvn|\.\/mvnw|docker|ollama|mkdir|cd|export|git|npm)\b/.test(b[1] || "");
     for (const linea of md.split("\n")) {
       if (/^\s*```/.test(linea)) {
         if (!enCodigo) { enCodigo = true; bloque = [linea]; continue; }
@@ -577,6 +578,22 @@ ${arbol}
 ${resumir(sinCarpetas, g)}`;
   }
 
+  /* Pasos que exponen una API y no traían su curl de prueba. */
+  const CURL_EXTRA = {
+    biblioteca: { 3: `curl -s localhost:8080/api/asistente/prompt` },
+    contexto: {
+      3: `curl -s -X POST http://localhost:8085/api/ai/ask \\\n  -H "Content-Type: application/json" \\\n  -d '{"question":"¿Por qué mi nota final es 3.8?"}'`,
+      4: `curl -s -X POST http://localhost:8085/api/ai/ask \\\n  -H "Content-Type: application/json" \\\n  -d '{"question":"¿Por qué mi nota final es 3.8?"}'`,
+      5: `curl -s -X POST http://localhost:8085/api/ai/ask \\\n  -H "Content-Type: application/json" \\\n  -d '{"question":"¿Cuántas faltas tengo?"}'`,
+      8: `curl -s -X POST http://localhost:8085/api/ai/ask \\\n  -H "Content-Type: application/json" \\\n  -d '{"question":"¿Y el examen?"}'`,
+    },
+    narrador: { 3: `curl -s -X POST http://localhost:8080/api/ai/ask \\\n  -H "Content-Type: application/json" \\\n  -d '{"question":"Cuéntame un cuento sobre un dragón que tenía miedo de volar."}'` },
+  };
+  const curlExtra = (g, p, texto) => {
+    const c = CURL_EXTRA[g.id]?.[Number(p.titulo.match(/Paso (\d+)/)?.[1])];
+    return c && !/\bcurl\b/.test(texto) ? `\n\n\`\`\`bash\n${c}\n\`\`\`` : "";
+  };
+
   function proyecto(g) {
     proyectoActual = g;
     const { pasos } = pasosDe(g);
@@ -595,7 +612,7 @@ ${resumir(sinCarpetas, g)}`;
       ${plegable("intro", "🧰 Necesitas", `${md(resumir(g.necesitas, g, true))}
         <div class="flujo">${g.flujo.map(t => `<span>${escapar(t)}</span>`).join("<b>→</b>")}</div>`)}
       ${plegable("intro", g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(resumir(g.arbol, g, false, true)))}
-      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(i === 0 ? crearProyecto(g, p.md, arboles?.[0]) : bloqueArbol(arboles?.[i]) + resumir(p.md, g)), primero + i)).join("")}
+      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(((cuerpo) => cuerpo + curlExtra(g, p, cuerpo))(i === 0 ? crearProyecto(g, p.md, arboles?.[0]) : bloqueArbol(arboles?.[i]) + resumir(p.md, g))), primero + i)).join("")}
       ${extras.map(p => plegable("extra", texto(p.titulo), md(p.md))).join("")}`;
     botonesCopiar(contenido);
     const archivos = new Map();

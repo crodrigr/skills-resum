@@ -334,3 +334,6 @@ body.clase .temas .tema { white-space: normal; }
 
 /* Prácticas dentro del menú del curso */
 #menu a.sub { padding-left: 1.6rem; font-size: .88rem; }
+.discreto { text-align: right; margin: 0; }
+.discreto a { color: var(--suave); opacity: .2; text-decoration: none; padding: .4rem .8rem; }
+.discreto a:hover, .discreto a:focus-visible { opacity: 1; }

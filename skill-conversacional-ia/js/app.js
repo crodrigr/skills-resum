@@ -13,6 +13,9 @@
     ["06-asistente-api", "🤖", "Asistente con API", "Una pregunta: página web, un solo controlador en Spring Boot y n8n.", "#0c8599"],
   ];
 
+  // Prácticas que no salen en el menú ni en las tarjetas: se llega a ellas con el enlace discreto de «Prácticas y proyectos».
+  const OCULTAS = [["05-proyecto-final-basico", "🛠️", "Soporte TI con IA y RAG"]];
+
   const leer = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAVE)) || []); } catch { return new Set(); } };
   const hechas = leer();
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...hechas])); } catch { /* sin almacenamiento */ } };
@@ -351,7 +354,8 @@
       <section class="bloque">
         <h2>🏗️ Proyectos del curso</h2>
         <div class="tarjetas">${PROY.map(g => relacionada(`j:${g.id}`)).join("")}</div>
-      </section>`;
+      </section>
+      <p class="discreto"><a href="#practica/${OCULTAS[0][0]}" title="Proyecto final completo" aria-label="Proyecto final completo">·</a></p>`;
   }
 
   /* Proyectos del curso con la forma de «Soporte TI»: aquí se preparan los bloques y
@@ -502,10 +506,10 @@
     const h = location.hash;
     if (contenido.querySelector("#practica") && /^#(p\d+|problemas|arbol)$/.test(h)) return;   // enlaces internos de la práctica
     const pr = h.match(/^#practica\/([\w-]+)$/)?.[1];
-    if (pr && PRACTICAS.some(p => p[0] === pr)) {
+    if (pr && [...PRACTICAS, ...OCULTAS].some(p => p[0] === pr)) {
       practica(pr);
       pintarMenu(pr);
-      const p = PRACTICAS.find(x => x[0] === pr);
+      const p = [...PRACTICAS, ...OCULTAS].find(x => x[0] === pr);
       document.title = `${p[2]} · IA conversacional`;
       window.scrollTo(0, 0);
       return;

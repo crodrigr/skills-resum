@@ -24,9 +24,11 @@
   const texto = t => escapar(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
 
   const PATRON = /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|\b(abstract|boolean|break|case|catch|char|class|continue|default|do|double|else|enum|extends|false|final|finally|for|if|implements|import|int|interface|new|null|private|protected|public|record|return|static|super|switch|this|throw|throws|true|try|void|while)\b|\b([A-Z][a-zA-Z]+)\b/g;
-  function colorear(codigo) {
+  // XML (pom.xml): comentarios, textos entre comillas, etiquetas y atributos
+  const PATRON_XML = /(<!--[\s\S]*?-->)|("[^"\n]*")|(<\?xml|\?>|<\/?[A-Za-z][\w:.-]*|\/?>)|([\w:.-]+(?==))/g;
+  function colorear(codigo, lengua = "java") {
     let html = "", fin = 0;
-    for (const m of codigo.matchAll(PATRON)) {
+    for (const m of codigo.matchAll(lengua === "xml" ? PATRON_XML : PATRON)) {
       const clase = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "t";
       html += escapar(codigo.slice(fin, m.index)) + `<span class="${clase}">${escapar(m[0])}</span>`;
       fin = m.index + m[0].length;
@@ -408,7 +410,7 @@
       d.append(s);
       bloque.before(d);
       if (!rotulo) {
-        s.textContent = /^\s*(mvn|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(codigo) ? "⌨️ Comandos" : "📄 Código";
+        s.textContent = /├──/.test(codigo) ? "🌳 Árbol del proyecto" : /^\s*(mvn|curl|docker|ollama|mkdir|cd|export|git|npm)\b/.test(codigo) ? "⌨️ Comandos" : "📄 Código";
         d.append(bloque);
         return;
       }
@@ -445,6 +447,46 @@
     return util.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 
+  /* Paso 0 de los proyectos con Spring Boot: el proyecto se genera en start.spring.io, no con mkdir. */
+  const INITIALIZR = {
+    biblioteca: { grupo: "com.curso", artefacto: "asistente-biblioteca", nombre: "asistente", paquete: "com.curso.asistente" },
+    contexto: { grupo: "com.example", artefacto: "ejemplo-contexto", nombre: "OpenRouter", paquete: "com.example.openrouter" },
+    narrador: { grupo: "com.example", artefacto: "openrouter", nombre: "OpenRouter", paquete: "com.example.openrouter" },
+  };
+  function crearProyecto(g, md) {
+    const d = INITIALIZR[g.id];
+    if (!d) return resumir(md, g);
+    // El árbol es el segundo punto del paso: el del propio paso si lo trae; si no, el del proyecto completo.
+    const FENCE_ARBOL = /```text\n(?:(?!```)[\s\S])*?├──(?:(?!```)[\s\S])*?```/;
+    const propio = md.match(FENCE_ARBOL), general = g.arbol.match(FENCE_ARBOL);
+    const arbol = (propio || general)?.[0] || "";
+    if (propio) md = md.replace(propio[0], "").replace(/\*\*🌳 Así va tu proyecto\*\*[^\n]*\n/, "");
+    const sinCarpetas = md.replace(/```(?:bash|sh)?\n(?:(?!```)[\s\S])*?mkdir(?:(?!```)[\s\S])*?```/g, "")
+      .replace(/(#### )📄 Crea (`(?:pom\.xml|src\/main\/resources\/application\.properties|[^`]*Application\.java)`)/g, "$1📄 Reemplaza $2");
+    return `#### 🌱 Crea el proyecto en Spring Initializr
+
+Entra en <https://start.spring.io>, rellena estos datos, pulsa **Generate**, descomprime el \`.zip\` y ábrelo en tu editor.
+
+| Campo | Valor |
+|---|---|
+| Project | Maven |
+| Language | Java |
+| Spring Boot | 4.1.x (la más reciente de la 4.1) |
+| Group | \`${d.grupo}\` |
+| Artifact | \`${d.artefacto}\` |
+| Name | \`${d.nombre}\` |
+| Package name | \`${d.paquete}\` |
+| Packaging | Jar |
+| Java | 21 |
+| Dependencies | **Spring Web** |
+
+Desde aquí, todas las rutas son relativas a la carpeta \`${d.artefacto}/\`.
+
+${arbol}
+
+${resumir(sinCarpetas, g)}`;
+  }
+
   function proyecto(g) {
     const { pasos } = pasosDe(g);
     const extras = [];                                   // «Si algo falla», «Retos»… son explicaciones: no se muestran
@@ -459,7 +501,7 @@
       ${plegable("intro", "🧰 Necesitas", `${md(resumir(g.necesitas, g, true))}
         <div class="flujo">${g.flujo.map(t => `<span>${escapar(t)}</span>`).join("<b>→</b>")}</div>`)}
       ${plegable("intro", g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(resumir(g.arbol, g)))}
-      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(resumir(p.md, g)), primero + i)).join("")}
+      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(i === 0 ? crearProyecto(g, p.md) : resumir(p.md, g)), primero + i)).join("")}
       ${extras.map(p => plegable("extra", texto(p.titulo), md(p.md))).join("")}`;
     botonesCopiar(contenido);
     const archivos = new Map();

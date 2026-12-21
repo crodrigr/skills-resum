@@ -422,7 +422,8 @@
         const f = document.createElement("pre");
         f.dataset.fuente = "";
         f.hidden = true;
-        f.textContent = total;
+        const lengua = { java: "java", xml: "xml", properties: "properties", json: "json", sh: "bash" }[ruta.split(".").pop()];
+        if (lengua) f.innerHTML = colorear(total, lengua); else f.textContent = total;   // «Código completo» también lleva color
         caja.dataset.archivo = ruta;
         caja.append(f);
       };

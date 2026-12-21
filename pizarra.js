@@ -66,12 +66,13 @@
       <button type="button" data-t="0" title="Borrar · Tecla Supr" aria-label="Borrar lo seleccionado">🗑️</button>
     </div>
     <div class="pz-barra" role="toolbar" aria-label="Pizarra">
-      ${HERRAMIENTAS.slice(0, -2).map(([id, texto, tecla]) => `<button type="button" data-h="${id}" title="${id === "elegir" ? "Seleccionar: mover, agrandar o achicar · " : id === "resaltador" ? "Resaltar · " : ""}Tecla ${tecla}">${texto}</button>`).join("")}
+      ${HERRAMIENTAS.slice(0, -2).filter(h => h[0] !== "elegir").map(([id, texto, tecla]) => `<button type="button" data-h="${id}" title="${id === "resaltador" ? "Resaltar · " : ""}Tecla ${tecla}">${texto}</button>`).join("")}
       <span class="pz-figuras">
         <button type="button" data-a="figuras" aria-haspopup="true" aria-expanded="false" title="Figuras y marcas"></button>
         <span class="pz-menu" hidden>${DIBUJOS.map(([id, icono, tecla, nombre]) => `<button type="button" data-h="${id}" title="Tecla ${tecla}">${icono} ${nombre}</button>`).join("")}</span>
       </span>
       <button type="button" data-h="borrador" title="Borrar · Tecla E" aria-label="Borrar">🧽</button>
+      <button type="button" data-h="elegir" title="Seleccionar: mover, agrandar o achicar · Tecla S" aria-label="Seleccionar">↖️</button>
       <button type="button" data-h="mouse" title="Usar la página sin cerrar la pizarra · Tecla V" aria-label="Usar la página">🖱️</button>
       ${COLORES.map((c, i) => `<button type="button" class="pz-color" data-color="${c}" style="--c:${c}" aria-label="Color ${i + 1}" title="Tecla ${i + 1}"></button>`).join("")}
       <span class="pz-figuras">

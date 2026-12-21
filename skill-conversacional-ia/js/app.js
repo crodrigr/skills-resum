@@ -62,8 +62,7 @@
     menu.innerHTML = `<a href="#inicio" class="${actual ? "" : "activa"}">${icono("mapa")} Mapa del curso</a>` +
       unidades.map(u => `<a href="#u${u.n}" class="${u.n === actual ? "activa" : ""} ${hechas.has(u.n) ? "hecha" : ""}">${icono("tema")} ${u.n}. ${escapar(u.titulo)}</a>`).join("") +
       `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">${icono("pregunta")} Preguntas (${window.PREGUNTAS.length})</a>` +
-      `<a href="#proyectos" class="${actual === "proyectos" ? "activa" : ""}">${icono("proyecto")} Prácticas y proyectos</a>` +
-      PRACTICAS.map(([d, e, t]) => `<a href="#practica/${d}" class="sub ${actual === d ? "activa" : ""}">${e} ${escapar(t)}</a>`).join("");
+      `<a href="#proyectos" class="${actual === "proyectos" ? "activa" : ""}">${icono("proyecto")} Prácticas y proyectos</a>`;
   }
 
   const tarjeta = (href, emoji, titulo, frase, color) =>
@@ -355,7 +354,7 @@
         <h2>🏗️ Proyectos del curso</h2>
         <div class="tarjetas">${PROY.map(g => relacionada(`j:${g.id}`)).join("")}</div>
       </section>
-      <p class="discreto"><a href="#practica/${OCULTAS[0][0]}" title="Proyecto final completo" aria-label="Proyecto final completo">·</a></p>`;
+      <p class="discreto"><a href="#practica/${OCULTAS[0][0]}" title="Proyecto final completo" aria-label="Proyecto final completo (docente)">🔒 docente</a></p>`;
   }
 
   /* Proyectos del curso con la forma de «Soporte TI»: aquí se preparan los bloques y
@@ -445,6 +444,134 @@
     contenido.querySelectorAll(".paso-plegable > .md").forEach(c => plegarCodigo(c, archivos));
   }
 
+  /* ---------- ❓ Preguntas: cuestionarios por tema, al azar o completos ---------- */
+  const TIPOS_P = { seleccion: "Selección", multiple: "Selección múltiple", abierta: "Abierta" };
+  const barajar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const enLineaMd = t => { const h = window.mdAHtml(t, colorear); return /^<p>.*<\/p>$/s.test(h) && h.indexOf("</p>") === h.length - 4 ? h.slice(3, -4) : h; };
+
+  function preguntas(arg) {
+    const banco = window.PREGUNTAS || [];
+    const porUnidad = {};
+    banco.forEach(q => porUnidad[q.u] = (porUnidad[q.u] || 0) + 1);
+    const elegida = Number(arg) || 0;
+    contenido.innerHTML = `
+      <section class="bloque" id="preg-raiz">
+        <h1>${icono("pregunta")} Preguntas</h1>
+        <p class="frase">${banco.length} preguntas de las ${unidades.length} unidades, cada una con su respuesta. Crea un cuestionario a tu medida.</p>
+        <div class="preg-config">
+          <fieldset>
+            <legend>${icono("tema")} Temas <button type="button" class="enlace" data-temas="todos">todos</button> · <button type="button" class="enlace" data-temas="ninguno">ninguno</button></legend>
+            <div class="temas">
+              ${unidades.map(u => `<label class="tema"><input type="checkbox" name="tema" value="${u.n}" ${!elegida || elegida === u.n ? "checked" : ""}> ${icono("tema")} ${u.n}. ${escapar(u.titulo)} <span>${porUnidad[u.n] || 0}</span></label>`).join("")}
+            </div>
+          </fieldset>
+          <div class="preg-fila">
+            <fieldset>
+              <legend>${icono("lista")} Tipo</legend>
+              ${Object.entries(TIPOS_P).map(([k, t]) => `<label><input type="checkbox" name="tipo" value="${k}" checked> ${t}</label>`).join("")}
+            </fieldset>
+            <fieldset>
+              <legend>${icono("numero")} Cuántas</legend>
+              <select id="preg-cuantas">${[5, 10, 15, 20, 30].map(n => `<option value="${n}" ${n === 10 ? "selected" : ""}>${n} preguntas</option>`).join("")}<option value="0">Todas las que coincidan</option></select>
+            </fieldset>
+            <fieldset>
+              <legend>${icono("azar")} Orden</legend>
+              <label><input type="radio" name="orden" value="azar" checked> Aleatorio</label>
+              <label><input type="radio" name="orden" value="curso"> Como en el curso</label>
+            </fieldset>
+          </div>
+          <p class="preg-cuenta" id="preg-cuenta" aria-live="polite"></p>
+          <div class="botones">
+            <button type="button" class="principal" id="preg-crear">${icono("jugar")} Crear cuestionario</button>
+            <button type="button" id="preg-azar">${icono("azar")} 10 al azar de todo</button>
+            <button type="button" id="preg-todas">${icono("lista")} Todas las preguntas</button>
+          </div>
+        </div>
+      </section>
+      <section id="preg-resultado"></section>`;
+    const raiz = document.getElementById("preg-raiz"), salida = document.getElementById("preg-resultado");
+    const marcados = n => [...raiz.querySelectorAll(`[name=${n}]:checked`)].map(i => i.value);
+    const coinciden = () => { const t = marcados("tema").map(Number), k = marcados("tipo"); return banco.filter(q => t.includes(q.u) && k.includes(q.tipo)); };
+    const contar = () => { const n = coinciden().length; document.getElementById("preg-cuenta").textContent = `${n} pregunta${n === 1 ? "" : "s"} con esta selección`; document.getElementById("preg-crear").disabled = !n; };
+    raiz.addEventListener("change", contar);
+    raiz.querySelectorAll("[data-temas]").forEach(b => b.addEventListener("click", () => { raiz.querySelectorAll("[name=tema]").forEach(i => i.checked = b.dataset.temas === "todos"); contar(); }));
+    contar();
+
+    const crear = lista => cuestionario(salida, lista);
+    document.getElementById("preg-crear").addEventListener("click", () => {
+      let l = coinciden();
+      l = raiz.querySelector("[name=orden]:checked").value === "azar" ? barajar(l) : l;
+      const n = Number(document.getElementById("preg-cuantas").value);
+      crear(n ? l.slice(0, n) : l);
+    });
+    document.getElementById("preg-azar").addEventListener("click", () => crear(barajar(banco).slice(0, 10)));
+    document.getElementById("preg-todas").addEventListener("click", () => crear(banco));
+    if (elegida) crear(barajar(banco.filter(q => q.u === elegida)));
+  }
+
+  function cuestionario(salida, lista) {
+    const estado = lista.map(() => ({ hecha: false, ok: null }));
+    const tarjeta = (q, i) => `
+      <article class="pregunta-card" data-i="${i}">
+        <header><span class="num">${i + 1}</span><span class="chip-p">Unidad ${q.u}</span><span class="chip-t">${TIPOS_P[q.tipo]}</span><span class="resultado" aria-live="polite"></span></header>
+        <div class="md enun-p">${window.mdAHtml(q.q, colorear)}</div>
+        ${q.tipo === "abierta"
+          ? `<textarea placeholder="Escribe aquí tu respuesta (opcional)" aria-label="Tu respuesta"></textarea>`
+          : `<div class="opciones">${q.o.map(([l, t]) => `<label class="opcion" data-l="${l}"><input type="${q.tipo === "multiple" ? "checkbox" : "radio"}" name="p${i}" value="${l}"><b>${l}</b><span>${enLineaMd(t)}</span></label>`).join("")}</div>
+             ${q.tipo === "multiple" ? `<p class="ayuda">Marca todas las correctas.</p>` : ""}`}
+        <div class="botones">
+          ${q.tipo === "abierta" ? "" : `<button type="button" class="principal" data-p="comprobar">✔ Comprobar</button>`}
+          <button type="button" data-p="ver">👁️ Ver respuesta</button>
+        </div>
+        <div class="respuesta" hidden>
+          <h4>🔑 ${q.tipo === "abierta" ? "Respuesta modelo" : "Respuesta"}</h4>
+          <div class="md">${window.mdAHtml(q.r.replace(/^\*\*Respuesta modelo\*\*:?\s*/, ""), colorear)}</div>
+          ${q.tipo === "abierta" ? `<div class="botones"><button type="button" data-p="supe">✅ La sabía</button><button type="button" data-p="repasar">🔁 A repasar</button></div>` : ""}
+        </div>
+      </article>`;
+    salida.innerHTML = `
+      <div class="bloque preg-marcador">
+        <div><b id="pm-texto"></b><div class="sol-prog"><i id="pm-barra"></i></div></div>
+        <div class="botones"><button type="button" id="pm-barajar">${icono("azar")} Barajar</button><button type="button" id="pm-reiniciar">↺ Empezar de nuevo</button></div>
+      </div>
+      <div class="preg-lista">${lista.map(tarjeta).join("")}</div>`;
+
+    const marcador = () => {
+      const hechas = estado.filter(e => e.hecha).length, ok = estado.filter(e => e.ok).length;
+      document.getElementById("pm-texto").textContent = `${lista.length} pregunta${lista.length === 1 ? "" : "s"} · respondidas ${hechas} · acertadas ${ok}`;
+      document.getElementById("pm-barra").style.width = `${hechas / lista.length * 100}%`;
+    };
+    const resolver = (card, i, ok) => {
+      estado[i] = { hecha: true, ok };
+      const r = card.querySelector(".resultado");
+      r.textContent = ok ? "🎉 ¡Correcto!" : "❌ Revisa la respuesta";
+      r.className = "resultado " + (ok ? "bien" : "mal");
+      card.querySelector(".respuesta").hidden = false;
+      marcador();
+    };
+    salida.querySelector(".preg-lista").addEventListener("click", e => {
+      const b = e.target.closest("[data-p]");
+      if (!b) return;
+      const card = b.closest(".pregunta-card"), i = Number(card.dataset.i), q = lista[i], que = b.dataset.p;
+      if (que === "ver") { const r = card.querySelector(".respuesta"); r.hidden = !r.hidden; b.textContent = r.hidden ? "👁️ Ver respuesta" : "🙈 Ocultar respuesta"; return; }
+      if (que === "supe" || que === "repasar") { resolver(card, i, que === "supe"); return; }
+      const elegidas = [...card.querySelectorAll("input:checked")].map(x => x.value);
+      if (!elegidas.length) { const r = card.querySelector(".resultado"); r.textContent = "Elige al menos una opción"; r.className = "resultado"; return; }
+      card.querySelectorAll(".opcion").forEach(o => {
+        const l = o.dataset.l, esOk = q.ok.includes(l), marcada = elegidas.includes(l);
+        o.classList.toggle("correcta", esOk);
+        o.classList.toggle("incorrecta", marcada && !esOk);
+        o.querySelector("input").disabled = true;
+      });
+      resolver(card, i, elegidas.length === q.ok.length && elegidas.every(l => q.ok.includes(l)));
+      b.disabled = true;
+    });
+    document.getElementById("pm-barajar").addEventListener("click", () => cuestionario(salida, barajar(lista)));
+    document.getElementById("pm-reiniciar").addEventListener("click", () => cuestionario(salida, lista));
+    marcador();
+    salida.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   /* Las prácticas con Ollama, n8n y Qdrant traen su propio paso a paso (js/practicas/<id>.js).
      Se pintan aquí dentro y sus scripts trabajan solo sobre #practica, sin tocar el resto de la página. */
   const limpiezas = [];
@@ -508,7 +635,7 @@
     const pr = h.match(/^#practica\/([\w-]+)$/)?.[1];
     if (pr && [...PRACTICAS, ...OCULTAS].some(p => p[0] === pr)) {
       practica(pr);
-      pintarMenu(pr);
+      pintarMenu("proyectos");
       const p = [...PRACTICAS, ...OCULTAS].find(x => x[0] === pr);
       document.title = `${p[2]} · IA conversacional`;
       window.scrollTo(0, 0);

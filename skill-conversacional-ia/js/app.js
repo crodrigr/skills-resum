@@ -424,8 +424,30 @@
     });
   }
 
+  /* Versión resumida de los proyectos del curso: solo árbol, títulos de archivo y código, sin explicaciones.
+     El proyecto de n8n no tiene código: conserva títulos, capturas, listas y tablas de configuración. */
+  function resumir(md, g, requisitos = false) {
+    const conCodigo = g.id !== "rag" && !requisitos;
+    const sal = [];
+    let enCodigo = false;
+    for (const linea of md.split("\n")) {
+      if (/^\s*```/.test(linea)) { enCodigo = !enCodigo; sal.push(linea); continue; }
+      if (enCodigo || /^#{2,6} /.test(linea) || /^\s*<\/?(details|summary)\b/.test(linea) || linea.trim() === "") { sal.push(linea); continue; }
+      if (!conCodigo && /^(!\[|\s*([-*]|\d+\.) |\|)/.test(linea)) sal.push(linea);
+      else if (!conCodigo && !requisitos && linea.length <= 170 && !linea.startsWith(">")) sal.push(linea);   // n8n: solo las indicaciones cortas
+    }
+    // un título sin nada debajo (solo otro título, o el final) se quita
+    const util = sal.filter((l, i) => {
+      if (!/^#{2,6} /.test(l)) return true;
+      const sig = sal.slice(i + 1).find(x => x.trim() !== "");
+      return sig !== undefined && !/^#{2,6} /.test(sig) && !/^\s*<\/details>/.test(sig);
+    });
+    return util.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
   function proyecto(g) {
-    const { pasos, extras } = pasosDe(g);
+    const { pasos } = pasosDe(g);
+    const extras = [];                                   // «Si algo falla», «Retos»… son explicaciones: no se muestran
     const plegable = (rol, titulo, cuerpo, num) => `<details class="bloque paso-plegable" data-pe-rol="${rol}" ${num === undefined ? "" : `data-pe-num="${num}"`}><summary><h2>${titulo}</h2></summary>${cuerpo}</details>`;
     const primero = Number(pasos[0]?.titulo.match(/Paso (\d+)/)?.[1] ?? 1);
     contenido.innerHTML = `
@@ -434,10 +456,10 @@
         <h1>${g.emoji} ${escapar(g.titulo)}</h1>
         <p class="frase">${g.flujo.map(escapar).join(" → ")}</p>
       </section>
-      ${plegable("intro", "🎯 Qué vas a construir", `${md(g.entrada)}<h4>🧰 Necesitas</h4>${md(g.necesitas)}
+      ${plegable("intro", "🧰 Necesitas", `${md(resumir(g.necesitas, g, true))}
         <div class="flujo">${g.flujo.map(t => `<span>${escapar(t)}</span>`).join("<b>→</b>")}</div>`)}
-      ${plegable("intro", g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(g.arbol))}
-      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(p.md), primero + i)).join("")}
+      ${plegable("intro", g.id === "rag" ? "🧩 La arquitectura" : "🌳 El árbol del proyecto", md(resumir(g.arbol, g)))}
+      ${pasos.map((p, i) => plegable("paso", texto(p.titulo.replace(ROTULO_PASO, "")), md(resumir(p.md, g)), primero + i)).join("")}
       ${extras.map(p => plegable("extra", texto(p.titulo), md(p.md))).join("")}`;
     botonesCopiar(contenido);
     const archivos = new Map();

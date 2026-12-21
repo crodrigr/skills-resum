@@ -1,9 +1,9 @@
-/* Pizarra de clase: lápiz, resaltador, texto, figuras, sellos ✔ ✖ y borrador, sobre la página o sobre una pizarra en blanco.
+/* Pizarra de clase: seleccionar (mover y cambiar de tamaño), lápiz, resaltador, texto, figuras, sellos ✔ ✖ y borrador, sobre la página o sobre una pizarra en blanco.
    Puntero láser, siempre disponible: se sostiene el clic izquierdo (Mayús + arrastrar: seleccionar texto).
    Con la pizarra abierta, para señalar se elige «Láser» en su barra.
    Se incluye con <script src="../pizarra.js"></script>; añade su botón a la barra del curso. */
 (() => {
-  const HERRAMIENTAS = [["laser", "🔴 Láser", "L"], ["lapiz", "✏️ Lápiz", "P"], ["resaltador", "🖍️ Resaltar", "R"],
+  const HERRAMIENTAS = [["laser", "🔴 Láser", "L"], ["elegir", "↖️", "S"], ["lapiz", "✏️ Lápiz", "P"], ["resaltador", "🖍️", "R"],
                         ["texto", "🔤 Texto", "T"],
                         ["borrador", "🧽 Borrar", "E"], ["mouse", "🖱️ Usar la página", "V"]];
   // Las figuras van en un desplegable para que la barra quede corta: [herramienta, icono, tecla, nombre].
@@ -34,6 +34,10 @@
     #pizarra.cuadro .pz-escribir { background: #fffffff2; }
     #pizarra.fondo canvas { background: var(--pz-fondo); }
     #pizarra.texto canvas { cursor: text; }
+    #pizarra.elegir canvas { cursor: default; }
+    #pizarra .pz-sel { position: fixed; z-index: 9001; display: flex; gap: .25rem; padding: .25rem; border-radius: 10px; background: #191c38; border: 1px solid #3b3f7a; box-shadow: 0 8px 30px #000a; }
+    #pizarra .pz-sel[hidden] { display: none; }
+    #pizarra .pz-sel button { font: inherit; font-size: .95rem; cursor: pointer; color: #e8ebff; background: #121429; border: 1px solid #3b3f7a; border-radius: 8px; padding: .25rem .6rem; }
     #pizarra.mouse canvas { pointer-events: none; }
     #pizarra .pz-escribir { position: fixed; z-index: 9001; min-width: 12rem; padding: 0 .2rem; background: #0d0f1fee; border: 1px dashed currentColor;
       border-radius: 4px; outline: none; font: ${LETRA}; line-height: 40px; }
@@ -56,13 +60,18 @@
   raiz.id = "pizarra";
   raiz.hidden = true;
   raiz.innerHTML = `<canvas></canvas>
+    <div class="pz-sel" hidden role="toolbar" aria-label="Objeto seleccionado">
+      <button type="button" data-t="0.8" title="Achicar · Tecla -" aria-label="Achicar">➖</button>
+      <button type="button" data-t="1.25" title="Agrandar · Tecla +" aria-label="Agrandar">➕</button>
+      <button type="button" data-t="0" title="Borrar · Tecla Supr" aria-label="Borrar lo seleccionado">🗑️</button>
+    </div>
     <div class="pz-barra" role="toolbar" aria-label="Pizarra">
-      ${HERRAMIENTAS.slice(0, -2).map(([id, texto, tecla]) => `<button type="button" data-h="${id}" title="Tecla ${tecla}">${texto}</button>`).join("")}
+      ${HERRAMIENTAS.slice(0, -2).map(([id, texto, tecla]) => `<button type="button" data-h="${id}" title="${id === "elegir" ? "Seleccionar: mover, agrandar o achicar · " : id === "resaltador" ? "Resaltar · " : ""}Tecla ${tecla}">${texto}</button>`).join("")}
       <span class="pz-figuras">
         <button type="button" data-a="figuras" aria-haspopup="true" aria-expanded="false" title="Figuras y marcas"></button>
         <span class="pz-menu" hidden>${DIBUJOS.map(([id, icono, tecla, nombre]) => `<button type="button" data-h="${id}" title="Tecla ${tecla}">${icono} ${nombre}</button>`).join("")}</span>
       </span>
-      <button type="button" data-h="borrador" title="Tecla E">🧽 Borrar</button>
+      <button type="button" data-h="borrador" title="Borrar · Tecla E" aria-label="Borrar">🧽</button>
       <button type="button" data-h="mouse" title="Usar la página sin cerrar la pizarra · Tecla V" aria-label="Usar la página">🖱️</button>
       ${COLORES.map((c, i) => `<button type="button" class="pz-color" data-color="${c}" style="--c:${c}" aria-label="Color ${i + 1}" title="Tecla ${i + 1}"></button>`).join("")}
       <span class="pz-figuras">
@@ -136,12 +145,12 @@
     g.stroke();
   }
 
-  function sello(tipo, x, y) {
-    g.lineWidth = 8;
+  function sello(tipo, x, y, s = 1) {
+    g.lineWidth = 8 * s;
     g.strokeStyle = SELLOS[tipo];
     g.beginPath();
-    if (tipo === "bien") { g.moveTo(x - 18, y); g.lineTo(x - 5, y + 14); g.lineTo(x + 20, y - 16); }
-    else { g.moveTo(x - 15, y - 15); g.lineTo(x + 15, y + 15); g.moveTo(x + 15, y - 15); g.lineTo(x - 15, y + 15); }
+    if (tipo === "bien") { g.moveTo(x - 18 * s, y); g.lineTo(x - 5 * s, y + 14 * s); g.lineTo(x + 20 * s, y - 16 * s); }
+    else { g.moveTo(x - 15 * s, y - 15 * s); g.lineTo(x + 15 * s, y + 15 * s); g.moveTo(x + 15 * s, y - 15 * s); g.lineTo(x - 15 * s, y + 15 * s); }
     g.stroke();
   }
 
@@ -156,16 +165,126 @@
       g.strokeStyle = t.tipo === "resaltador" && t.color !== "#ffffff" ? t.color : tinta(t.color);
       const [x, y] = t.puntos[0], [xf, yf] = t.puntos.at(-1);
       if (t.tipo === "texto") {
-        g.font = LETRA;
+        g.font = letraDe(t);
         g.textBaseline = "middle";
         g.fillStyle = tinta(t.color);
         g.fillText(t.texto, x - dx, y - dy);
-      } else if (SELLOS[t.tipo]) sello(t.tipo, x - dx, y - dy);
+      } else if (SELLOS[t.tipo]) sello(t.tipo, x - dx, y - dy, t.escala);
       else if (FIGURAS.includes(t.tipo)) { g.lineWidth = 4; figura(t.tipo, x - dx, y - dy, xf - dx, yf - dy); }
       else linea(t.puntos, dx, dy);
     }
     g.globalCompositeOperation = "source-over";
     g.globalAlpha = 1;
+    pintarSeleccion();
+  }
+
+  // ─── Seleccionar: mover, agrandar, achicar y borrar un objeto ───
+  const letraDe = t => `${30 * (t.escala || 1)}px ${FAMILIA}`;
+  let elegido = null, gesto = null;
+
+  // Rectángulo que ocupa un objeto: [izquierda, arriba, derecha, abajo].
+  function caja(t) {
+    const s = t.escala || 1, [x, y] = t.puntos[0];
+    if (t.tipo === "texto") {
+      g.save();
+      g.font = letraDe(t);
+      const ancho = g.measureText(t.texto).width;
+      g.restore();
+      return [x, y - 20 * s, x + ancho, y + 20 * s];
+    }
+    if (SELLOS[t.tipo]) return [x - 22 * s, y - 20 * s, x + 24 * s, y + 20 * s];
+    const xs = t.puntos.map(p => p[0]), ys = t.puntos.map(p => p[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+
+  function distancia([px, py], [ax, ay], [bx, by]) {
+    const largo = (bx - ax) ** 2 + (by - ay) ** 2;
+    const k = largo ? Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / largo)) : 0;
+    return Math.hypot(px - ax - k * (bx - ax), py - ay - k * (by - ay));
+  }
+
+  // El objeto de más arriba que esté bajo el punto (lo borrado con el borrador no se elige).
+  function tocado(p) {
+    return trazos().findLast(t => {
+      if (t.tipo === "borrador") return false;
+      if (["lapiz", "resaltador", "recta", "flecha"].includes(t.tipo))
+        return t.puntos.some((a, i) => distancia(p, a, t.puntos[i + 1] || a) < 14);
+      const [x1, y1, x2, y2] = caja(t);
+      return p[0] >= x1 - 8 && p[0] <= x2 + 8 && p[1] >= y1 - 8 && p[1] <= y2 + 8;
+    }) || null;
+  }
+
+  function pintarSeleccion() {
+    if (!trazos().includes(elegido)) elegido = null;
+    const barra = raiz.querySelector(".pz-sel");
+    barra.hidden = !elegido;
+    if (!elegido) return;
+    const [dx, dy] = desplazado();
+    const [x1, y1, x2, y2] = caja(elegido);
+    const izq = x1 - dx - 8, arriba = y1 - dy - 8, der = x2 - dx + 8, abajo = y2 - dy + 8;
+    g.save();
+    g.strokeStyle = "#7c5cff";
+    g.lineWidth = 2;
+    g.setLineDash([6, 5]);
+    g.strokeRect(izq, arriba, der - izq, abajo - arriba);
+    g.setLineDash([]);
+    g.fillStyle = "#fff";
+    g.beginPath();
+    g.rect(der - 7, abajo - 7, 14, 14);                     // agarradera para cambiar el tamaño
+    g.fill();
+    g.stroke();
+    g.restore();
+    barra.style.left = `${Math.max(8, Math.min(izq, innerWidth - 150))}px`;
+    barra.style.top = `${Math.max(8, arriba > 56 ? arriba - 50 : abajo + 12)}px`;
+  }
+
+  // Escala un objeto desde un punto fijo; «base» es la copia de cómo estaba al empezar.
+  function escalar(t, base, factor, [ax, ay]) {
+    let f = factor;
+    if (t.tipo === "texto" || SELLOS[t.tipo]) f = Math.max(.4, Math.min(8, (base.escala || 1) * factor)) / (base.escala || 1);
+    else {
+      const [x1, y1, x2, y2] = caja(base);
+      f = Math.max(f, 12 / Math.max(x2 - x1, y2 - y1, 1));
+    }
+    t.escala = (base.escala || 1) * f;
+    t.puntos = base.puntos.map(([x, y]) => [ax + (x - ax) * f, ay + (y - ay) * f]);
+  }
+
+  function cambiarTamano(factor) {
+    if (!elegido) return;
+    recordar();
+    const [x1, y1, x2, y2] = caja(elegido);
+    escalar(elegido, structuredClone(elegido), factor, [(x1 + x2) / 2, (y1 + y2) / 2]);
+    alFondoDeLaLista(elegido);
+    pintar();
+  }
+
+  function borrarElegido() {
+    if (!elegido) return;
+    recordar();
+    trazos().splice(trazos().indexOf(elegido), 1);
+    pintar();
+  }
+
+  // Lo que se transforma pasa al final, para que un borrado anterior no lo tape en su sitio nuevo.
+  function alFondoDeLaLista(t) {
+    const lista = trazos();
+    lista.push(...lista.splice(lista.indexOf(t), 1));
+  }
+
+  // Deshacer: antes de cada cambio se guarda cómo estaba la lista.
+  const historia = { pagina: [], tablero: [] };
+  const pasado = () => historia[tablero ? "tablero" : "pagina"];
+  function recordar() {
+    pasado().push(structuredClone(trazos()));
+    if (pasado().length > 80) pasado().shift();
+  }
+  function deshacer() {
+    const antes = pasado().pop();
+    if (!antes) return;
+    trazos().splice(0, trazos().length, ...antes);
+    elegido = null;
+    pintar();
   }
 
   function pintarLaser() {
@@ -216,7 +335,7 @@
   const conLaser = () => raiz.hidden || herramienta === "laser" || herramienta === "mouse";
   // Sobre todo lo que se pulsa (botones, enlaces, ramas del mapa, campos) el ratón se comporta como siempre:
   // el láser no puede comerse un clic lento o con un pequeño movimiento.
-  const esControl = e => !!e.target.closest?.("header, .pz-barra, #mc-menu, #mc-abrir, input, textarea, select, button, a, summary, label, iframe, [role=button], [data-rama], h2[tabindex]");
+  const esControl = e => !!e.target.closest?.("header, .pz-barra, .pz-sel, #mc-menu, #mc-abrir, input, textarea, select, button, a, summary, label, iframe, [role=button], [data-rama], h2[tabindex]");
   const enBarraDesplazamiento = e => {
     const el = e.target;
     return el.clientWidth > 0 && (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)
@@ -293,7 +412,7 @@
     if (!casilla) return;
     const { campo, punto, tono } = casilla;
     casilla = null;
-    if (guardar && campo.value.trim()) trazos().push({ tipo: "texto", color: tono, texto: campo.value, puntos: [punto] });
+    if (guardar && campo.value.trim()) recordar(), trazos().push({ tipo: "texto", color: tono, texto: campo.value, puntos: [punto] });
     campo.remove();
     pintar();
   }
@@ -322,7 +441,20 @@
     if (e.button !== 0 || herramienta === "laser") return;
     if (herramienta === "texto") { e.preventDefault(); escribir(e.clientX, e.clientY); return; }
     const [dx, dy] = desplazado();
+    if (herramienta === "elegir") {
+      const p = [e.clientX + dx, e.clientY + dy];
+      const c = elegido && caja(elegido);
+      const enAgarradera = c && Math.hypot(p[0] - c[2] - 8, p[1] - c[3] - 8) < 16;
+      if (!enAgarradera) elegido = tocado(p);
+      if (elegido) {
+        lienzo.setPointerCapture(e.pointerId);
+        gesto = { agrandar: !!enAgarradera, desde: p, base: structuredClone(elegido), caja: caja(elegido), hecho: false };
+      }
+      pintar();
+      return;
+    }
     const trazo = { tipo: herramienta, color, puntos: [[e.clientX + dx, e.clientY + dy]] };
+    recordar();
     trazos().push(trazo);
     if (!SELLOS[herramienta]) {                             // los sellos se ponen con un solo clic
       lienzo.setPointerCapture(e.pointerId);
@@ -331,14 +463,38 @@
     pintar();
   });
   lienzo.addEventListener("pointermove", e => {
-    if (!actual) return;
     const [dx, dy] = desplazado();
+    if (gesto) {
+      const p = [e.clientX + dx, e.clientY + dy];
+      if (!gesto.hecho) {
+        if (Math.hypot(p[0] - gesto.desde[0], p[1] - gesto.desde[1]) < 3) return;
+        recordar();
+        alFondoDeLaLista(elegido);
+        gesto.hecho = true;
+      }
+      if (gesto.agrandar) {
+        const [x1, y1, x2, y2] = gesto.caja;
+        escalar(elegido, gesto.base, Math.hypot(p[0] - x1, p[1] - y1) / Math.max(1, Math.hypot(x2 - x1, y2 - y1)), [x1, y1]);
+      } else {
+        elegido.puntos = gesto.base.puntos.map(([x, y]) => [x + p[0] - gesto.desde[0], y + p[1] - gesto.desde[1]]);
+      }
+      pintar();
+      return;
+    }
+    if (!actual) return;
     const punto = [e.clientX + dx, e.clientY + dy];
     if (FIGURAS.includes(actual.tipo)) actual.puntos[1] = punto;
     else actual.puntos.push(punto);
     pintar();
   });
-  const soltar = () => { actual = null; };
+  const soltar = () => { actual = gesto = null; };
+  raiz.querySelector(".pz-sel").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const f = Number(b.dataset.t);
+    f ? cambiarTamano(f) : borrarElegido();
+    b.blur();
+  });
   lienzo.addEventListener("pointerup", soltar);
   lienzo.addEventListener("pointercancel", soltar);
 
@@ -380,7 +536,7 @@
     mostrarFiguras(false);
     mostrarFondos(false);
     herramienta = h;
-    actual = null;
+    actual = gesto = elegido = null;
     marcar();
     apagar();
     if (h === "laser") alFrente();
@@ -399,6 +555,7 @@
   function ponerTablero(cual) {
     fijarTexto();
     tablero = cual && tablero !== cual ? cual : false;
+    gesto = elegido = null;
     if (tablero && herramienta === "mouse") herramienta = "lapiz";
     actual = null;
     marcar();
@@ -407,12 +564,12 @@
   const ACCIONES = {
     figuras() { mostrarFiguras(desplegable.hidden); },
     fondos() { mostrarFondos(menuFondos.hidden); },
-    deshacer() { fijarTexto(); trazos().pop(); pintar(); },
-    limpiar() { fijarTexto(false); trazos().length = 0; pintar(); },
+    deshacer() { fijarTexto(); deshacer(); },
+    limpiar() { fijarTexto(false); if (trazos().length) recordar(); trazos().length = 0; pintar(); },
     cerrar() { abrir(false); },
   };
 
-  raiz.querySelector(".pz-barra").addEventListener("click", e => {
+  raiz.querySelector(":scope > .pz-barra").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.a !== "figuras") mostrarFiguras(false);
@@ -426,8 +583,9 @@
 
   function colorear(tono) {
     color = tono;
+    if (elegido && !SELLOS[elegido.tipo]) { recordar(); elegido.color = tono; }
     if (casilla) { casilla.tono = tono; casilla.campo.style.color = tinta(tono); casilla.campo.focus(); }
-    if (["laser", "borrador", "bien", "mal", "mouse"].includes(herramienta)) elegir("lapiz");
+    if (["laser", "borrador", "bien", "mal", "mouse"].concat(elegido ? [] : ["elegir"]).includes(herramienta)) elegir("lapiz");
     else marcar();
   }
 
@@ -443,6 +601,10 @@
     else if (COLORES[tecla - 1]) colorear(COLORES[tecla - 1]);
     else if (FONDOS.some(f => f[2] === tecla)) ponerTablero(FONDOS.find(f => f[2] === tecla)[0]);
     else if (tecla === "Z") ACCIONES.deshacer();
+    else if (elegido && (tecla === "+" || tecla === "=")) cambiarTamano(1.25);
+    else if (elegido && tecla === "-") cambiarTamano(.8);
+    else if (elegido && (tecla === "DELETE" || tecla === "BACKSPACE")) borrarElegido();
+    else if (elegido && tecla === "ESCAPE") { elegido = null; pintar(); }
     else if (tecla === "DELETE") ACCIONES.limpiar();
     else if (tecla === "ESCAPE" && (!desplegable.hidden || !menuFondos.hidden)) { mostrarFiguras(false); mostrarFondos(false); }
     else if (tecla === "ESCAPE") ACCIONES.cerrar();
@@ -472,5 +634,5 @@
   window.addEventListener("resize", () => { medirCapa(); if (!raiz.hidden) medir(); });
   window.addEventListener("scroll", () => { if (!raiz.hidden) { fijarTexto(); pintar(); } }, { passive: true });
   // Al cambiar de tema, lo dibujado sobre la página ya no coincide con nada.
-  window.addEventListener("hashchange", () => { fijarTexto(false); trazosPagina = []; if (!raiz.hidden) pintar(); });
+  window.addEventListener("hashchange", () => { fijarTexto(false); trazosPagina = []; historia.pagina = []; elegido = gesto = null; if (!raiz.hidden) pintar(); });
 })();

@@ -59,14 +59,15 @@
     menu.innerHTML = `<a href="#inicio" class="${actual ? "" : "activa"}">${icono("mapa")} Mapa del curso</a>` +
       unidades.map(u => `<a href="#u${u.n}" class="${u.n === actual ? "activa" : ""} ${hechas.has(u.n) ? "hecha" : ""}">${icono("tema")} ${u.n}. ${escapar(u.titulo)}</a>`).join("") +
       `<a href="#preguntas" class="${actual === "preguntas" ? "activa" : ""}">${icono("pregunta")} Preguntas (${window.PREGUNTAS.length})</a>` +
-      `<a href="#proyectos" class="${actual === "proyectos" ? "activa" : ""}">${icono("proyecto")} Prácticas y proyectos</a>`;
+      `<a href="#proyectos" class="${actual === "proyectos" ? "activa" : ""}">${icono("proyecto")} Prácticas y proyectos</a>` +
+      PRACTICAS.map(([d, e, t]) => `<a href="#practica/${d}" class="sub ${actual === d ? "activa" : ""}">${e} ${escapar(t)}</a>`).join("");
   }
 
   const tarjeta = (href, emoji, titulo, frase, color) =>
     `<a class="tarjeta" href="${href}" style="--c:${color}"><b>${emoji} ${escapar(titulo)}</b><span>${escapar(frase)}</span></a>`;
   const relacionada = ref => {
     const [tipo, id] = ref.split(":");
-    if (tipo === "p") { const [d, e, t, f, c] = PRACTICAS.find(p => p[0] === id); return tarjeta(`${d}/index.html`, e, t, f, c); }
+    if (tipo === "p") { const [d, e, t, f, c] = PRACTICAS.find(p => p[0] === id); return tarjeta(`#practica/${d}`, e, t, f, c); }
     const g = PROY.find(p => p.id === id);
     return tarjeta(`#proyecto/${g.id}`, g.emoji, g.titulo, g.intro, "#0c8599");
   };
@@ -440,8 +441,77 @@
     contenido.querySelectorAll(".paso-plegable > .md").forEach(c => plegarCodigo(c, archivos));
   }
 
+  /* Las prácticas con Ollama, n8n y Qdrant traen su propio paso a paso (js/practicas/<id>.js).
+     Se pintan aquí dentro y sus scripts trabajan solo sobre #practica, sin tocar el resto de la página. */
+  const limpiezas = [];
+  let intento = 0;
+
+  function practica(id) {
+    const mio = ++intento;
+    const pintar = () => { if (mio === intento) pintarPractica(id); };
+    contenido.innerHTML = `<section class="bloque"><p>Cargando la práctica…</p></section>`;
+    if (window.PRACTICAS_VISTA?.[id]) return pintar();
+    const s = document.createElement("script");
+    s.src = `js/practicas/${id}.js`;
+    s.onload = pintar;
+    s.onerror = () => { contenido.innerHTML = `<section class="bloque"><p>No se pudo cargar la práctica. <a href="#proyectos">← Prácticas y proyectos</a></p></section>`; };
+    document.head.append(s);
+  }
+
+  function pintarPractica(id) {
+    const d = window.PRACTICAS_VISTA[id];
+    soltarPractica();
+    const estilo = document.createElement("style");
+    estilo.id = "practica-css";
+    estilo.textContent = `${d.css}\n#practica { background: none; font: inherit; }\n#practica .paso { display: block; }`;
+    document.head.append(estilo);
+    contenido.innerHTML = `<div id="practica">
+      <section class="bloque cabecera-practica">
+        <p><a href="#proyectos">← Prácticas y proyectos</a></p>
+        <h1>${d.titulo}</h1>
+        <p class="frase">${d.sub}</p>
+      </section>${d.html}</div>`;
+    const raiz = contenido.querySelector("#practica");
+    Object.assign(raiz.dataset, d.datos);
+    const seguro = (f, vacio) => s => { try { return f(s); } catch { return vacio; } };
+    const propios = {
+      body: raiz,
+      querySelector: seguro(s => raiz.querySelector(s), null),
+      querySelectorAll: seguro(s => raiz.querySelectorAll(s), []),
+      getElementById: i => raiz.querySelector(`#${CSS.escape(i)}`),
+      addEventListener: (t, f, o) => raiz.addEventListener(t, f, o),
+    };
+    const doc = new Proxy(document, {
+      get: (o, k) => k in propios ? propios[k] : typeof o[k] === "function" ? o[k].bind(o) : o[k],
+    });
+    const lugar = { pathname: `/practica/${id}`, get hash() { return /^#practica\//.test(location.hash) ? "" : location.hash; } };
+    const escuchar = (tipo, f, o) => {
+      window.addEventListener(tipo, f, o);
+      limpiezas.push(() => window.removeEventListener(tipo, f, o));
+    };
+    try { new Function("document", "location", "addEventListener", d.scripts.join("\n;\n"))(doc, lugar, escuchar); }
+    catch (err) { console.error("Práctica", id, err); }
+  }
+
+  function soltarPractica() {
+    limpiezas.splice(0).forEach(f => f());
+    document.getElementById("practica-css")?.remove();
+  }
+
   function navegar() {
     const h = location.hash;
+    if (contenido.querySelector("#practica") && /^#(p\d+|problemas|arbol)$/.test(h)) return;   // enlaces internos de la práctica
+    const pr = h.match(/^#practica\/([\w-]+)$/)?.[1];
+    if (pr && PRACTICAS.some(p => p[0] === pr)) {
+      practica(pr);
+      pintarMenu(pr);
+      const p = PRACTICAS.find(x => x[0] === pr);
+      document.title = `${p[2]} · IA conversacional`;
+      window.scrollTo(0, 0);
+      return;
+    }
+    intento++;
+    soltarPractica();
     const u = unidades.find(x => `#u${x.n}` === h);
     const g = PROY.find(x => `#proyecto/${x.id}` === h);
     const preg = h.match(/^#preguntas(?:\/(\d+))?$/);

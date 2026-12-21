@@ -331,3 +331,6 @@ body.clase .temas .tema { white-space: normal; }
 .flujo b { color: #9ca3af; }
 .avance-proy { height: 10px; background: #191d3b; border-radius: 9px; overflow: hidden; margin-top: .8rem; }
 .avance-proy i { display: block; height: 100%; width: 0; background: #40c057; transition: width .4s; }
+
+/* Prácticas dentro del menú del curso */
+#menu a.sub { padding-left: 1.6rem; font-size: .88rem; }
